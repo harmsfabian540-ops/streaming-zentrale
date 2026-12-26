@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Streaming-Zentrale</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Film oder Serie suchen, sehen wo es läuft, direkt in der richtigen App öffnen.">
+<meta name="theme-color" content="#170a0e">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Streaming">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- Die App darf nur mit TMDB und Wikidata sprechen, mit niemandem sonst. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.themoviedb.org https://www.wikidata.org; img-src 'self' data: https://image.tmdb.org; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="view" tabindex="-1"></main>
+<nav id="tabs" aria-label="Hauptmenü">
+  <button data-tab="start"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Start</button>
+  <button data-tab="suche"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Suche</button>
+  <button data-tab="zufall" class="dice"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/></svg>Zufall</button>
+  <button data-tab="liste"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>Merkliste</button>
+  <button data-tab="mehr"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Optionen</button>
+</nav>
+<div id="shade" hidden></div>
+<section id="sheet" role="dialog" aria-modal="true" aria-label="Details" tabindex="-1" hidden></section>
+<section id="pick" role="dialog" aria-modal="true" aria-label="Dienst auswählen" tabindex="-1" hidden></section>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>Die Streaming-Zentrale braucht JavaScript.</noscript>
+<script src="links.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
