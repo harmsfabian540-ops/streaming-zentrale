@@ -46,6 +46,10 @@ main>*{margin-inline:18px}
 .karte small{color:var(--dim);font-size:13px}
 .lade{background:linear-gradient(100deg,var(--box) 30%,var(--box2) 50%,var(--box) 70%) 0/300% 100%;animation:lade 1.3s linear infinite}
 @keyframes lade{from{background-position:100% 0}to{background-position:-50% 0}}
+/* Alle ansehen */
+.zwei{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-inline:18px}
+.zwei button,.zurueck{min-height:44px;color:var(--gold);font-weight:700}
+.raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 12px;margin-top:12px}
 /* Suche */
 .feld{width:100%;min-height:54px;border:2px solid #6a3643;border-radius:16px;background:var(--box);padding:0 16px;font-size:18px;outline-offset:2px}
 .feld::placeholder{color:#b8938f}

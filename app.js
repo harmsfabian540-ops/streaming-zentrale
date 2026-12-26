@@ -12,7 +12,7 @@ let key = speicher.lies('key', '');
 let an = speicher.lies('dienste', alleDienste).filter(d => DIENSTE[d]);
 let liste = speicher.lies('liste', []);
 let tab = 'start', blatt = null;
-const start = { dienst: '', genre: '' };
+const start = { dienst: '', genre: '', alle: '', sort: 'beliebt' };
 const zufall = { typ: '', dienst: '', genre: '', max: 0 };
 let suchtext = '', listenFilter = 'offen';
 
@@ -229,12 +229,41 @@ const schluesselBox = willkommen => `<section class="box"><h2>${willkommen ? 'Ei
  <input class="feld" id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="TMDB-Schlüssel" placeholder="Schlüssel hier einfügen">
  <button class="btn rot" data-a="key">Prüfen und speichern</button>${key && !willkommen ? '<button class="btn" data-a="key-weg">Schlüssel löschen</button>' : ''}</section>`;
 
+/* Alle Titel meiner Dienste als endloses Raster */
+const heute = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
+async function zeigeAlle(v, ich) {
+  const typ = start.alle, film = typ === 'movie', wort = film ? 'Filme' : 'Serien', datum = film ? 'primary_release_date' : 'first_air_date';
+  const sort = { beliebt: {}, neu: { sort_by: datum + '.desc', [datum + '.lte']: heute() }, gut: { sort_by: 'vote_average.desc', 'vote_count.gte': 200 } }[start.sort];
+  v.innerHTML = `<button class="zurueck" data-a="alle-zu">‹ Zurück</button><h1>Alle ${wort}</h1><p class="dim" id="anzahl" style="margin-top:4px">Zähle …</p>
+   ${chips('start.sort', [['beliebt', 'Beliebt'], ['neu', 'Neueste'], ['gut', 'Beste']], start.sort, 'Sortierung')}${dienstChips('start.dienst', start.dienst)}${genreChips('start.genre', start.genre)}
+   <div class="raster" id="raster">${lader(6)}</div><div id="ende" style="min-height:90px"></div>`;
+  const el = $('#raster'), ende = $('#ende'), da = new Set(); let seite = 0, seiten = 1, laedt = false;
+  const lade = async () => {
+    if (laedt || seite >= seiten || ich !== lauf) return; laedt = true;
+    try {
+      const j = await entdecke(typ, start, { ...sort, page: seite + 1 }); if (ich !== lauf) return;
+      if (!seite) { el.innerHTML = ''; $('#anzahl').textContent = `${(j.total_results || 0).toLocaleString('de-DE')} ${wort} gefunden`; }
+      seite++; seiten = Math.min(j.total_pages, 500); // Mehr als 500 Seiten gibt TMDB nicht heraus.
+      el.insertAdjacentHTML('beforeend', j.results.filter(x => !da.has(x.id) && da.add(x.id)).map(x => karte(normal(x, typ))).join(''));
+      ende.innerHTML = da.size ? (seite >= seiten ? '<p class="dim mitte" style="padding:24px">Das war’s. Abspann!</p>' : '') : leer('Leerer Saal', 'Mit diesem Filter läuft gerade nichts.');
+    } catch (e) { if (ich === lauf) { if (!seite) el.innerHTML = ''; ende.innerHTML = `<div class="stapel" style="margin-inline:18px"><p>${esc(fehlertext(e))}</p><button class="btn" data-a="alle-mehr">Weiter laden</button></div>`; mehrLaden = lade; } laedt = false; return; }
+    laedt = false;
+    if (ende.getBoundingClientRect().top < innerHeight + 900) lade();
+  };
+  // Bei jedem Scrollen nachsehen, damit auch schnelles Wischen das Nachladen nie abhängt.
+  const wisch = () => { if (ich !== lauf) return removeEventListener('scroll', wisch); if (seite && !ende.querySelector('button') && ende.getBoundingClientRect().top < innerHeight + 900) lade(); };
+  addEventListener('scroll', wisch, { passive: true });
+  await lade();
+}
+let mehrLaden = null;
+
 const seiten = {
   async start(v, ich) {
+    if (key && an.length && start.alle) return zeigeAlle(v, ich);
     if (!key) { v.innerHTML = `<h1 class="auf">Streaming-Zentrale</h1><p class="dim auf" style="margin-top:8px">Schluss mit 40 Minuten Suchen für 20 Minuten Film.</p>${schluesselBox(true)}`; return; }
     if (!an.length) { v.innerHTML = `<h1>Streaming-Zentrale</h1>` + leer('Kein Dienst an', 'Ohne Dienst kein Kino. Schalte unter „Optionen“ mindestens einen ein.'); return; }
     v.innerHTML = `<h1>Streaming-Zentrale</h1>${dienstChips('start.dienst', start.dienst)}${genreChips('start.genre', start.genre)}<div id="held"></div>
-     ${[['f', 'Beliebte Filme'], ['s', 'Beliebte Serien'], ['g', 'Richtig gut bewertet']].map(([i, t]) => `<section style="margin-inline:0" id="s-${i}"><h2 class="kopf" style="margin-inline:18px">${t}</h2><div class="reihe" id="r-${i}">${lader(4)}</div></section>`).join('')}`;
+     ${[['f', 'Beliebte Filme'], ['s', 'Beliebte Serien'], ['g', 'Richtig gut bewertet']].map(([i, t]) => `<section style="margin-inline:0" id="s-${i}"><div class="kopf zwei"><h2>${t}</h2>${i === 'g' ? '' : `<button data-a="alle" data-typ="${i === 'f' ? 'movie' : 'tv'}">Alle ansehen</button>`}</div><div class="reihe" id="r-${i}">${lader(4)}</div></section>`).join('')}`;
     const quellen = { f: ['movie', {}], s: ['tv', {}], g: ['movie', { sort_by: 'vote_average.desc', 'vote_count.gte': 1000 }] };
     const erg = await Promise.allSettled(Object.entries(quellen).map(async ([i, [typ, extra]]) => {
       const j = await entdecke(typ, start, extra); if (ich !== lauf) return;
@@ -243,7 +272,7 @@ const seiten = {
       if (!j.results.length) { $('#s-' + i).hidden = true; return 0; }
       el.innerHTML = neu(j.results);
       el.onscroll = async () => {
-        if (laedt || seite >= Math.min(j.total_pages, 15) || el.scrollLeft + el.clientWidth < el.scrollWidth - 600) return;
+        if (laedt || seite >= Math.min(j.total_pages, 500) || el.scrollLeft + el.clientWidth < el.scrollWidth - 600) return;
         laedt = true; try { const n = await entdecke(typ, start, { ...extra, page: seite + 1 }); seite++; el.insertAdjacentHTML('beforeend', neu(n.results)); } catch {} laedt = false;
       };
       if (i === 'f' || (i === 's' && !$('#held').innerHTML)) {
@@ -370,6 +399,8 @@ const taten = {
   zu: () => history.back(), wurf: wuerfle, 'pick-zu': () => { $('#pick').hidden = true; },
   waehlen: () => zeigeAuswahl(blatt ? blatt.f : wurf.f),
   mehr: b => { b.disabled = true; b.textContent = 'Lade …'; suchen(+b.dataset.seite); },
+  alle: b => { start.alle = b.dataset.typ; history.pushState({ alle: 1 }, ''); zeichne(); },
+  'alle-zu': () => history.back(), 'alle-mehr': () => mehrLaden && mehrLaden(),
   merken() { const f = blatt.f; if (gemerkt(f.typ, f.id)) vergiss(f.typ, f.id); else { merke(f); toast('Gemerkt! Jetzt musst du es nur noch gucken.'); } malFuss(); },
   gesehen() { const f = blatt.f, g = gemerkt(f.typ, f.id); if (g) { g.gesehen = !g.gesehen; sichere(); } else merke(f, true); malFuss(); },
   'l-gesehen': b => { const x = finde(b.dataset.id); x.gesehen = !x.gesehen; sichere(); zeichne(true); toast(x.gesehen ? 'Abgehakt. Und, war’s gut?' : 'Wieder auf „offen“ gesetzt.'); },
@@ -395,7 +426,7 @@ document.addEventListener('click', e => {
     setTimeout(() => { $('#pick').hidden = true; }, 400); return;
   }
   const b = e.target.closest('button'); if (!b) { if (e.target.id === 'shade') history.back(); return; }
-  if (b.dataset.tab) { tab = b.dataset.tab; zeichne(); if (tab === 'suche') $('#q').focus(); }
+  if (b.dataset.tab) { tab = b.dataset.tab; start.alle = ''; zeichne(); if (tab === 'suche') $('#q').focus(); }
   else if (b.dataset.auf) { const [t, i] = b.dataset.auf.split('/'); oeffne(t, +i); }
   else if (b.dataset.chip) {
     const [wo, was] = b.dataset.chip.split('.'), w = b.dataset.wert;
@@ -412,8 +443,8 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (!$('#pick').hidden) $('#pick').hidden = true; else if (blatt) history.back(); }
 });
 document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
-addEventListener('popstate', e => { const s = e.state && e.state.blatt; if (s) { const [t, i] = s.split('/'); oeffne(t, +i, true); } else if (blatt) schliesse(); });
-if (history.state && history.state.blatt) history.replaceState(null, '');
+addEventListener('popstate', e => { const s = e.state && e.state.blatt; if (s) { const [t, i] = s.split('/'); oeffne(t, +i, true); } else if (blatt) schliesse(); else if (start.alle && !(e.state && e.state.alle)) { start.alle = ''; if (tab === 'start') zeichne(); } });
+if (history.state && (history.state.blatt || history.state.alle)) history.replaceState(null, '');
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 zeichne();
