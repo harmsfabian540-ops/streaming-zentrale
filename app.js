@@ -480,6 +480,14 @@ document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.targ
 addEventListener('popstate', e => { const s = e.state && e.state.blatt; if (s) { const [t, i] = s.split('/'); oeffne(t, +i, true); } else if (blatt) schliesse(); else if (start.alle && !(e.state && e.state.alle)) { start.alle = ''; if (tab === 'start') zeichne(); } });
 if (history.state && (history.state.blatt || history.state.alle)) history.replaceState(null, '');
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  // Neue Fassung da? Dann einmal neu laden, aber niemanden mitten in etwas unterbrechen.
+  const sw = navigator.serviceWorker; let hatte = !!sw.controller;
+  sw.addEventListener('controllerchange', () => {
+    if (!hatte) { hatte = true; return; }
+    if (tab === 'start' && !blatt && !start.alle && key) location.reload(); else toast('Es gibt eine neue Version.', 'Neu laden', () => location.reload());
+  });
+  sw.register('sw.js', { updateViaCache: 'none' }).then(reg => document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); })).catch(() => {});
+}
 zeichne();
 }
