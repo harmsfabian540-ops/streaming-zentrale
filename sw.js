@@ -1,6 +1,6 @@
 /* Sorgt dafür, dass die App auch ohne Netz startet. TMDB- und Wikidata-Antworten
    (und damit der Schlüssel) werden hier nie gespeichert, nur App-Dateien und Poster. */
-const APP = 'sz-app-2', BILDER = 'sz-bilder-1';
+const APP = 'sz-app-3', BILDER = 'sz-bilder-1';
 const DATEIEN = ['./', 'index.html', 'style.css', 'links.js', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(APP).then(c => c.addAll(DATEIEN))); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys()

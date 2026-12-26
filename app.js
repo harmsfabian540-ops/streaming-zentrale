@@ -137,7 +137,7 @@ function losKnopf(f) {
   return `<a class="btn los" ${linkAttr(l, d, f.titel)}>Jetzt ansehen<small>${esc(DIENSTE[d].name)}: ${f.ids ? WEG[l.art] : 'suche den direkten Weg …'}</small></a>`;
 }
 function zeigeAuswahl(f) {
-  $('#pick').innerHTML = `<h2>Wo darf’s sein?</h2>${f.meine.map(d => { const l = baueLink(d, f.ids, f.titel, f.typ); return `<a class="btn los" style="background:${DIENSTE[d].farbe}" ${linkAttr(l, d, f.titel)}>${DIENSTE[d].name}<small>${WEG[l.art]}</small></a>`; }).join('')}<button class="btn" data-a="pick-zu">Doch nicht</button>`;
+  $('#pick').innerHTML = `<h2>Wo darf’s sein?</h2>${f.meine.map(d => { const l = baueLink(d, f.ids, f.titel, f.typ); return `<a class="btn los" style="background:${DIENSTE[d].farbe};color:#fff" ${linkAttr(l, d, f.titel)}>${DIENSTE[d].name}<small>${WEG[l.art]}</small></a>`; }).join('')}<button class="btn" data-a="pick-zu">Doch nicht</button>`;
   $('#pick').hidden = false; $('#pick').focus();
 }
 
@@ -234,8 +234,8 @@ const heute = () => { const d = new Date(); return [d.getFullYear(), d.getMonth(
 async function zeigeAlle(v, ich) {
   const typ = start.alle, film = typ === 'movie', wort = film ? 'Filme' : 'Serien', datum = film ? 'primary_release_date' : 'first_air_date';
   const sort = { beliebt: {}, neu: { sort_by: datum + '.desc', [datum + '.lte']: heute() }, gut: { sort_by: 'vote_average.desc', 'vote_count.gte': 200 } }[start.sort];
-  v.innerHTML = `<button class="zurueck" data-a="alle-zu">‹ Zurück</button><h1>Alle ${wort}</h1><p class="dim" id="anzahl" style="margin-top:4px">Zähle …</p>
-   ${chips('start.sort', [['beliebt', 'Beliebt'], ['neu', 'Neueste'], ['gut', 'Beste']], start.sort, 'Sortierung')}${dienstChips('start.dienst', start.dienst)}${genreChips('start.genre', start.genre)}
+  v.innerHTML = `<button class="zurueck" data-a="alle-zu">‹ Zurück</button><h1>${start.genre ? esc(start.genre) : 'Alle ' + wort}</h1><p class="dim" id="anzahl" style="margin-top:4px">Zähle …</p>
+   ${chips('start.alle', [['movie', 'Filme'], ['tv', 'Serien']], typ, 'Art')}${chips('start.sort', [['beliebt', 'Beliebt'], ['neu', 'Neueste'], ['gut', 'Beste']], start.sort, 'Sortierung')}${dienstChips('start.dienst', start.dienst)}${genreChips('start.genre', start.genre)}
    <div class="raster" id="raster">${lader(6)}</div><div id="ende" style="min-height:90px"></div>`;
   const el = $('#raster'), ende = $('#ende'), da = new Set(); let seite = 0, seiten = 1, laedt = false;
   const lade = async () => {
@@ -257,35 +257,68 @@ async function zeigeAlle(v, ich) {
 }
 let mehrLaden = null;
 
+const FARBEN = ['#e8433f', '#0f8f86', '#f08a24', '#3d63dd', '#b8327f', '#4f8f2f', '#7a4fd0', '#c9541d'];
+const gruss = () => { const d = new Date(), h = d.getHours(), t = d.toLocaleDateString('de-DE', { weekday: 'long' }); return h < 5 ? 'Noch wach? Respekt.' : `${t}${h < 11 ? 'morgen' : h < 14 ? 'mittag' : h < 18 ? 'nachmittag' : 'abend'}, bester Platz im Haus.`; };
+
+/* Plakat-Karussell: Das mittlere Plakat ist groß und färbt den Hintergrund. */
+function deck(el, a, ich) {
+  if (a.length > 2) [a[0], a[1]] = [a[1], a[0]]; // Nummer 1 startet in der Mitte
+  el.innerHTML = a.map(x => `<button class="karte" data-auf="${x.typ}/${x.id}" aria-label="${esc(x.titel)}">${poster(x, 'w500')}</button>`).join('');
+  const k = [...el.children], ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches; let mitte = -1, bildlauf = 0;
+  const zeige = i => {
+    if (i === mitte) return; mitte = i; const x = a[i];
+    $('#info').innerHTML = `<h2>${esc(x.titel)}</h2><p>${[x.jahr, note(x.note)].filter(Boolean).join(' · ')}</p><div><button class="btn los" data-auf="${x.typ}/${x.id}">Ansehen</button><button class="btn" data-a="alle" data-typ="movie">Alle Filme</button></div>`;
+    const u = bild(x.poster, 'w92'), am = $('#ambi'); if (!u) return;
+    const im = new Image(); im.alt = ''; im.onload = () => { if (mitte !== i || ich !== lauf) return; am.append(im); requestAnimationFrame(() => im.classList.add('da')); setTimeout(() => { while (am.children.length > 1 && am.lastChild === im) am.firstChild.remove(); }, 700); }; im.src = u;
+  };
+  const male = () => {
+    bildlauf = 0; if (ich !== lauf) return; const m = el.scrollLeft + el.clientWidth / 2; let best = 0, bd = 1e9;
+    k.forEach((c, i) => { const d = (c.offsetLeft + c.offsetWidth / 2 - m) / c.offsetWidth, e = Math.min(1.4, Math.abs(d)); if (Math.abs(d) < bd) { bd = Math.abs(d); best = i; }
+      if (!ruhig) c.firstElementChild.style.transform = `translateY(${e * 16}px) rotate(${Math.max(-1.4, Math.min(1.4, d)) * 4}deg) scale(${1 - e * .12})`; });
+    zeige(best);
+  };
+  el.addEventListener('scroll', () => { if (!bildlauf) bildlauf = requestAnimationFrame(male); }, { passive: true });
+  const start0 = k[Math.min(1, k.length - 1)]; el.style.scrollSnapType = 'none'; el.scrollLeft = start0.offsetLeft + start0.offsetWidth / 2 - el.clientWidth / 2; el.style.scrollSnapType = ''; male();
+}
+
 const seiten = {
   async start(v, ich) {
     if (key && an.length && start.alle) return zeigeAlle(v, ich);
     if (!key) { v.innerHTML = `<h1 class="auf">Streaming-Zentrale</h1><p class="dim auf" style="margin-top:8px">Schluss mit 40 Minuten Suchen für 20 Minuten Film.</p>${schluesselBox(true)}`; return; }
     if (!an.length) { v.innerHTML = `<h1>Streaming-Zentrale</h1>` + leer('Kein Dienst an', 'Ohne Dienst kein Kino. Schalte unter „Optionen“ mindestens einen ein.'); return; }
-    v.innerHTML = `<h1>Streaming-Zentrale</h1>${dienstChips('start.dienst', start.dienst)}${genreChips('start.genre', start.genre)}<div id="held"></div>
-     ${[['f', 'Beliebte Filme'], ['s', 'Beliebte Serien'], ['g', 'Richtig gut bewertet']].map(([i, t]) => `<section style="margin-inline:0" id="s-${i}"><div class="kopf zwei"><h2>${t}</h2>${i === 'g' ? '' : `<button data-a="alle" data-typ="${i === 'f' ? 'movie' : 'tv'}">Alle ansehen</button>`}</div><div class="reihe" id="r-${i}">${lader(4)}</div></section>`).join('')}`;
-    const quellen = { f: ['movie', {}], s: ['tv', {}], g: ['movie', { sort_by: 'vote_average.desc', 'vote_count.gte': 1000 }] };
+    const offen = liste.filter(x => !x.gesehen).slice(0, 12), alle = typ => `<button data-a="alle" data-typ="${typ}">Alle ansehen</button>`;
+    v.innerHTML = `<div id="ambi" aria-hidden="true"></div>
+     <header class="gruss"><p>${gruss()}</p><h1>Was läuft heute?</h1></header>
+     <div class="dienste" role="group" aria-label="Dienst">${an.map(d => `<button data-chip="start.dienst" data-wert="${d}" aria-pressed="${start.dienst === d}" style="--f:${DIENSTE[d].farbe}">${DIENSTE[d].name.replace(' ', '<br>')}</button>`).join('')}</div>
+     <section id="s-f"><div class="deck" id="r-f">${'<div class="karte"><div class="poster lade"></div></div>'.repeat(3)}</div><div id="info"></div></section>
+     ${offen.length ? `<section><div class="kopf zwei"><h2>Wolltest du noch gucken</h2><button data-tab="liste">Zur Liste</button></div><div class="reihe klein-r">${offen.map(karte).join('')}</div></section>` : ''}
+     <section id="s-s"><div class="kopf zwei"><h2>Top 10 Serien</h2>${alle('tv')}</div><div class="reihe zehn" id="r-s">${lader(3)}</div></section>
+     <section><div class="kopf zwei"><h2>Worauf hast du Lust?</h2></div><div class="genres">${Object.keys(GENRES).map((g, n) => `<button data-a="genre" data-genre="${g}" style="--f:${FARBEN[n % FARBEN.length]}"><b>${g}</b></button>`).join('')}</div></section>
+     <section id="s-k"><div class="kopf zwei"><h2>Noch schnell vorm Bett</h2><span class="dim klein">unter 100 Min.</span></div><div class="reihe breit" id="r-k">${lader(2)}</div></section>
+     <section id="s-g"><div class="kopf zwei"><h2>Richtig gut bewertet</h2></div><div class="bento" id="r-g">${lader(5)}</div></section>`;
+    const quellen = { f: ['movie', {}], s: ['tv', {}], k: ['movie', { 'with_runtime.lte': 100, 'with_runtime.gte': 60, 'vote_count.gte': 100 }], g: ['movie', { sort_by: 'vote_average.desc', 'vote_count.gte': 1000 }] }, topf = [];
     const erg = await Promise.allSettled(Object.entries(quellen).map(async ([i, [typ, extra]]) => {
-      const j = await entdecke(typ, start, extra); if (ich !== lauf) return;
-      const el = $('#r-' + i), da = new Set(); let seite = 1, laedt = false;
-      const neu = r => r.filter(x => !da.has(x.id) && da.add(x.id)).map(x => karte(normal(x, typ))).join('');
-      if (!j.results.length) { $('#s-' + i).hidden = true; return 0; }
-      el.innerHTML = neu(j.results);
-      el.onscroll = async () => {
-        if (laedt || seite >= Math.min(j.total_pages, 500) || el.scrollLeft + el.clientWidth < el.scrollWidth - 600) return;
-        laedt = true; try { const n = await entdecke(typ, start, { ...extra, page: seite + 1 }); seite++; el.insertAdjacentHTML('beforeend', neu(n.results)); } catch {} laedt = false;
-      };
-      if (i === 'f' || (i === 's' && !$('#held').innerHTML)) {
-        const h = normal(j.results.find(x => x.poster_path) || j.results[0], typ);
-        if (i === 'f' || !$('#held').innerHTML) $('#held').outerHTML = `<button class="held auf" id="held" data-auf="${h.typ}/${h.id}"><img alt="" src="${bild(h.poster || h.hinter, 'w780')}"><span><b>${esc(h.titel)}</b>${[h.jahr, note(h.note)].filter(Boolean).join(' · ')}</span></button>`;
-      }
-      return j.results.length;
+      const j = await entdecke(typ, { dienst: start.dienst, genre: '' }, extra); if (ich !== lauf) return;
+      const a = j.results.map(x => normal(x, typ)), el = $('#r-' + i);
+      if (!a.length) { $('#s-' + i).hidden = true; return 0; }
+      topf.push(...j.results.map(x => ({ g: x.genre_ids || [], typ, poster: x.poster_path })));
+      if (i === 'f') deck(el, a.slice(0, 10), ich);
+      else if (i === 's') el.innerHTML = a.slice(0, 10).map((x, n) => `<button class="karte" data-auf="${x.typ}/${x.id}"><span class="zahl">${n + 1}</span>${poster(x)}<b>${esc(x.titel)}</b></button>`).join('');
+      else if (i === 'k') el.innerHTML = a.map(x => `<button class="quer" data-auf="${x.typ}/${x.id}">${bild(x.hinter || x.poster, 'w780') ? `<img loading="lazy" alt="" src="${bild(x.hinter || x.poster, 'w780')}">` : ''}<span><b>${esc(x.titel)}</b>${[x.jahr, note(x.note)].filter(Boolean).join(' · ')}</span></button>`).join('');
+      else el.innerHTML = a.slice(0, 5).map(x => `<button data-auf="${x.typ}/${x.id}" aria-label="${esc(x.titel)}">${poster(x, 'w500')}<span class="note">${note(x.note)}</span></button>`).join('');
+      return a.length;
     }));
     if (ich !== lauf) return;
     const kaputt = erg.find(e => e.status === 'rejected');
-    if (erg.every(e => e.status === 'rejected')) v.innerHTML = '<h1>Streaming-Zentrale</h1>' + problem(kaputt.reason);
-    else { if (kaputt) document.querySelectorAll('.reihe').forEach(r => { if (r.querySelector('.lade')) r.parentElement.hidden = true; });
-      if (erg.every(e => !e.value)) v.insertAdjacentHTML('beforeend', leer('Leerer Saal', 'Mit diesem Filter läuft gerade nichts. Probier ein anderes Genre.')); }
+    if (erg.every(e => e.status === 'rejected')) { v.innerHTML = '<h1>Streaming-Zentrale</h1>' + problem(kaputt.reason); return; }
+    if (kaputt) v.querySelectorAll('.lade').forEach(x => { x.closest('section').hidden = true; });
+    if (erg.every(e => !e.value)) v.insertAdjacentHTML('beforeend', leer('Leerer Saal', 'Bei diesem Dienst finde ich gerade nichts.'));
+    // Jede Genre-Kachel bekommt ein Poster, das gerade wirklich bei deinen Diensten läuft.
+    const weg = new Set();
+    v.querySelectorAll('[data-genre]').forEach(b => {
+      const g = GENRES[b.dataset.genre], x = topf.find(x => bild(x.poster, 'w185') && !weg.has(x.poster) && x.g.includes(g[x.typ === 'movie' ? 0 : 1]));
+      if (x) { weg.add(x.poster); b.insertAdjacentHTML('beforeend', `<img loading="lazy" alt="" src="${bild(x.poster, 'w185')}">`); }
+    });
   },
 
   suche(v) {
@@ -387,7 +420,7 @@ async function wuerfle() {
     if (z.dienst) f.meine = [z.dienst];
     ich.f = f;
     const mal = () => { if (da()) w.innerHTML = `<button class="walze" style="display:block" data-auf="${f.typ}/${f.id}" aria-label="Details zu ${esc(f.titel)}">${poster(f, 'w500', false)}</button><div class="mitte"><h2>${esc(f.titel)}</h2><p class="dim">${[art(f.typ), f.jahr, dauer(f), note(f.note)].filter(Boolean).join(' · ')}</p></div><div class="stapel">${losKnopf(f)}</div>`; };
-    mal(); knopf.innerHTML = 'Noch mal würfeln'; knopf.style.background = 'var(--box2)'; sucheIds(f, mal);
+    mal(); knopf.innerHTML = 'Noch mal würfeln'; knopf.style.cssText = 'background:var(--box2);color:var(--ink)'; sucheIds(f, mal);
   } catch (e) { if (da()) w.innerHTML = e.message === 'keine-dienste' ? leer('Kein Dienst an', 'Schalte unter „Optionen“ mindestens einen ein.') : leer('Filmriss!', esc(fehlertext(e))); }
   finally { knopf.disabled = false; }
 }
@@ -399,7 +432,8 @@ const taten = {
   zu: () => history.back(), wurf: wuerfle, 'pick-zu': () => { $('#pick').hidden = true; },
   waehlen: () => zeigeAuswahl(blatt ? blatt.f : wurf.f),
   mehr: b => { b.disabled = true; b.textContent = 'Lade …'; suchen(+b.dataset.seite); },
-  alle: b => { start.alle = b.dataset.typ; history.pushState({ alle: 1 }, ''); zeichne(); },
+  alle: b => { start.genre = ''; start.alle = b.dataset.typ; history.pushState({ alle: 1 }, ''); zeichne(); },
+  genre: b => { const g = b.dataset.genre; start.genre = g; start.alle = GENRES[g][0] === null ? 'tv' : 'movie'; history.pushState({ alle: 1 }, ''); zeichne(); },
   'alle-zu': () => history.back(), 'alle-mehr': () => mehrLaden && mehrLaden(),
   merken() { const f = blatt.f; if (gemerkt(f.typ, f.id)) vergiss(f.typ, f.id); else { merke(f); toast('Gemerkt! Jetzt musst du es nur noch gucken.'); } malFuss(); },
   gesehen() { const f = blatt.f, g = gemerkt(f.typ, f.id); if (g) { g.gesehen = !g.gesehen; sichere(); } else merke(f, true); malFuss(); },
@@ -432,7 +466,7 @@ document.addEventListener('click', e => {
     const [wo, was] = b.dataset.chip.split('.'), w = b.dataset.wert;
     if (wo === 'liste') { listenFilter = w; return zeichne(true); }
     if (wo === 'zufall') { zufall[was] = was === 'max' ? +w : w; b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
-    start[was] = w; const x = [...document.querySelectorAll('.chips')].map(c => c.scrollLeft); zeichne(true); document.querySelectorAll('.chips').forEach((c, i) => { c.scrollLeft = x[i]; });
+    if (was === 'dienst' && !start.alle && start.dienst === w) start.dienst = ''; else start[was] = w; const x = [...document.querySelectorAll('.chips')].map(c => c.scrollLeft); zeichne(true); document.querySelectorAll('.chips').forEach((c, i) => { c.scrollLeft = x[i]; });
   } else if (taten[b.dataset.a]) taten[b.dataset.a](b);
 });
 document.addEventListener('input', e => { if (e.target.id === 'q') { suchtext = e.target.value; clearTimeout(suchUhr); suchUhr = setTimeout(() => { scrollTo(0, 0); suchen(); }, 350); } });
