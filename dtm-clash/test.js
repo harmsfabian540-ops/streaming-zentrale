@@ -1,4 +1,4 @@
-// node test.js [strecke|balance]: fährt viele Rennen ohne Grafik und prüft, ob die Balance stimmt
+// node test.js [strecke|balance|karriere]: fährt viele Rennen ohne Grafik und prüft, ob die Balance stimmt
 const D=require('./data.js'),Sim=require('./sim.js'),assert=require('assert');
 const J=(m,a)=>Math.max(5,m+(Math.random()*2-1)*a);
 function rennen(S,ich,plan,rand){ const feld=D.FAHRER.map((f,i)=>{const w=i<2?'ich':i<4?'gegner':'',m=w==='ich'?ich:35;return{fahrer:f,werte:f.werte.map(()=>J(w==='ich'?ich+12:47,5)),auto:{leistung:J(m,4),aero:J(m,4),grip:J(m,4),zuv:J(m,4),box:J(m,4)},wer:w}});
@@ -6,4 +6,8 @@ function rennen(S,ich,plan,rand){ const feld=D.FAHRER.map((f,i)=>{const w=i<2?'i
 const nur=process.argv[2];for(const t of D.STRECKEN.filter(t=>!nur||t.id===nur)){ const S=Sim.baueStrecke(t); let ov=0,dn=0,sc=0,t1=0,ge=0,sp=0,st=0,fe=0,N=12; for(let i=0;i<N;i++){const [r,e]=rennen(S,35,true);t1+=r.t;ov+=r.autos.reduce((a,c)=>a+Math.abs(c.endplatz-c.start),0)/21;for(const x of r.ereignisse){sc+=x.art==='sc';dn+=x.art==='aus';fe+=x.art==='fehler'}sp+=e[9].gesamt-e[0].gesamt;st+=r.autos.reduce((a,c)=>a+c.stopps,0)/21;ge+=Math.min(...r.autos.map(c=>c.sprit))}
  console.log(t.id.padEnd(13),'Runde',S.rundenzeit.toFixed(1),'Dauer',(t1/N).toFixed(0),'Platzwechsel',(ov/N).toFixed(1),'Ausfälle',(dn/N).toFixed(1),'SC',(sc/N).toFixed(1),'Fehler',(fe/N).toFixed(1),'P1-P10',(sp/N).toFixed(1),'Stopps',(st/N).toFixed(2),'minSprit',(ge/N).toFixed(0)); }
 if(!nur||nur==='balance'){const S=Sim.baueStrecke(D.STRECKEN[0]); for(const lv of [25,35,45]){let w=0,p=0;for(let i=0;i<60;i++){const e=rennen(S,lv,true)[1],s=x=>e.filter(c=>c.wer===x).reduce((a,c)=>a+(D.PUNKTE[c.endplatz-1]||0),0);w+=s('ich')>s('gegner');p+=e.filter(c=>c.wer==='ich').reduce((a,c)=>a+c.endplatz,0)/2}console.log('Auto',lv,'gegen 35: Siege',(w/60*100).toFixed(0)+'%','Platz',(p/60).toFixed(1))}
+}
+
+if(process.argv[2]==='karriere'){ // eigenes Team gegen das Feld der ersten Saison
+ for(const [a,f] of [[24,38],[27,56],[33,45],[42,52]].filter((_,i)=>!process.argv[3]||i==process.argv[3])){let p=0,n=16;for(let k=0;k<n;k++){const S=Sim.baueStrecke(D.STRECKEN[k%8]),mk=(x,y)=>({auto:{leistung:J(x,4),aero:J(x,4),grip:J(x,4),zuv:J(x,4),box:J(x,4)},werte:[0,0,0,0,0,0].map(()=>J(y,4))}),feld=[...D.TALENTE.slice(0,2).map(x=>({fahrer:x,wer:'ich',...mk(a,f)})),...D.FAHRER.map(x=>({fahrer:x,wer:'',...mk(36,50)}))],r=Sim.neu(S,Sim.qualifying(feld).map(x=>x.e),{},Sim.wetter(S));r.autos.forEach(c=>c.auto_=true);while(!r.ende)Sim.schritt(r,1/30);p+=Math.min(...Sim.ergebnis(r).filter(c=>c.wer).map(c=>c.endplatz))}console.log('Karriere, Auto',a,'Fahrer',f,'bester Platz im Schnitt',(p/n).toFixed(1))}
 }

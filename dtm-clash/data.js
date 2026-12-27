@@ -23,7 +23,20 @@ const FAHRER = [
   [16,'Timo Glock','GLO','Dörr Motorsport','McLaren 720S GT3 Evo','mid',['#14161c','#ff7a14','#ffffff'],30,0,[36,41,40,39,40,41]],
   [19,'Maximilian Paul','PAU','TGI Team by GRT','Lamborghini Temerario GT3','mid',['#ffffff','#2fae3f','#111318'],14,0,[39,36,34,36,36,42]],
   [8,'Nicolas Baert','BAE','Comtoyou Racing','Aston Martin Vantage GT3','front',['#c8e63c','#0d5c49','#0d5c49'],8,0,[36,36,35,36,37,36]],
-].map(a => ({nr:a[0],name:a[1],kurz:a[2],team:a[3],auto:a[4],bau:a[5],farben:a[6],punkte:a[7],selten:a[8],werte:a[9]}));
+].map(a => ({nr:a[0],name:a[1],kurz:a[2],team:a[3],auto:a[4],bau:a[5],farben:a[6],punkte:a[7],selten:a[8],werte:a[9],werbung:({91:'Manthey',90:'Manthey',80:'Ravenol',48:'Mann-Filter',22:'adidas',84:'febi',3:'Shell Helix',11:'Schubert',14:'Emil Frey',69:'Emil Frey',7:'Comtoyou',8:'Comtoyou',25:'Dörr',16:'Dörr',36:'HRT Ford',64:'HRT Ford',130:'Red Bull',10:'ABT',63:'GRT',19:'GRT',29:'Land'})[a[0]],marke:{Porsche:'porsche','Mercedes-AMG':'mercedes',BMW:'bmw',Ferrari:'ferrari',Aston:'aston',McLaren:'mclaren',Ford:'ford',Lamborghini:'lamborghini'}[a[4].split(' ')[0]]}));
+// Eigene Fahrer: frei erfunden. Team, Auto und Farben kommen aus der Karriere.
+const TALENTE = [
+  [5,'Levin Harkort','HAR','de',2,21],[77,'Mika Solvander','SOL','fi',2,20],[44,'Elia Rovantini','ROV','it',2,19],[27,'Noé Carsault','CAR','fr',2,22],[99,'Jannik Brevendahl','BRE','dk',2,20],
+  [12,'Tilda Rosenquist','ROS','se',1,19],[18,'Ruben Tasselaar','TAS','nl',1,21],[23,'Kaya Demirhal','DEM','de',1,20],[31,'Oskar Wielinski','WLI','pl',1,22],[33,'Matteo Brunhart','BRU','ch',1,19],[42,'Lio Stadlhuber','STA','at',1,20],[55,'Hanna Kesselring','KES','de',1,18],[66,'Tomás Averedo','AVE','es',1,21],[71,'Finlay Marwick','MRW','gb',1,20],
+  [17,'Joris Vandermolen','VMO','be',0,19],[21,'Ben Kaltwasser','KWA','de',0,18],[38,'Emil Sonnfeld','SON','de',0,18],[57,'Paul Drechsel','DRE','de',0,19],[72,'Luca Zanderino','ZAN','it',0,18],[88,'Nele Achterberg','ACH','de',0,18],[96,'Aron Feldmoser','FEM','at',0,19],
+].map((a,i)=>({nr:a[0],name:a[1],kurz:a[2],land:a[3],selten:a[4],alter:a[5],eigen:true,werte:FAHRER[i].werte.map((_,k,w)=>w[(k+i)%6])}));
+const LAND = {de:['Deutschland','#111','#d00','#fc0'],fi:['Finnland','#fff','#1550a5','#fff'],it:['Italien','#0a8f4a','#fff','#d22'],fr:['Frankreich','#1a3f9c','#fff','#e2232e'],dk:['Dänemark','#c8102e','#fff','#c8102e'],se:['Schweden','#0a5ca8','#fc0','#0a5ca8'],nl:['Niederlande','#ae1c28','#fff','#21468b'],pl:['Polen','#fff','#fff','#dc143c'],ch:['Schweiz','#d52b1e','#fff','#d52b1e'],at:['Österreich','#ed2939','#fff','#ed2939'],es:['Spanien','#c60b1e','#ffc400','#c60b1e'],gb:['Großbritannien','#012169','#fff','#c8102e'],be:['Belgien','#111','#fae042','#ed2939']};
+// Marken für die Karriere: Bonus auf Leistung, Aero, Grip, Zuverlässigkeit, Boxenstopp
+const MARKEN = {
+  porsche:['Porsche','911 GT3 R',[0,0,3,1,0],'Viel Grip'], bmw:['BMW','M4 GT3 Evo',[1,1,1,1,0],'Ausgeglichen'], mercedes:['Mercedes-AMG','GT3',[1,0,0,4,0],'Sehr zuverlässig'], ferrari:['Ferrari','296 GT3 Evo',[2,2,0,0,0],'Schnell überall'],
+  lamborghini:['Lamborghini','Temerario GT3',[4,0,0,0,0],'Viel Leistung'], mclaren:['McLaren','720S GT3 Evo',[0,4,0,0,0],'Starke Aero'], aston:['Aston Martin','Vantage GT3',[0,2,2,0,0],'Gut in Kurven'], ford:['Ford','Mustang GT3 Evo',[2,0,0,0,5],'Schnelle Boxencrew'],
+};
+const LACKE = [['#e0202b','#ffffff','#111318'],['#1746b8','#ffffff','#ff7a14'],['#111318','#d8a531','#ffffff'],['#ffffff','#e0202b','#1746b8'],['#ff7a14','#111318','#ffffff'],['#7a1fd1','#ffd21f','#ffffff'],['#0f8a5f','#ffffff','#d9e021'],['#aeb6c4','#1746b8','#111318']];
 const WERTE = ['Überholen','Verteidigen','Konstanz','Reifen','Sprit','Regen'];
 const SELTEN = ['Gewöhnlich','Selten','Episch'];
 
@@ -61,6 +74,6 @@ const KISTEN = {
   gold:{name:'Meister-Kiste',zeit:10800,karten:50,stapel:5,muenzen:[800,1400],credits:[8,16],chance:[.5,.36,.14],preis:240},
 };
 const PUNKTE = [25,20,16,13,11,10,9,8,7,6,5,4,3,2,1], QUALI_PUNKTE = [3,2,1];
-// Eigene Bilder: Datei in bilder/ legen und hier eintragen, z. B. autos:{91:'bilder/auto-91.png'}
+// Eigene Bilder: Datei in bilder/ legen und hier mit Startnummer eintragen, z. B. fahrer:{17:'bilder/fahrer-17.png'}
 const BILDER = {autos:{}, fahrer:{}, strecken:{}};
-if (typeof module !== 'undefined') module.exports = {FAHRER,TEILE,STRECKEN,SERIEN,KISTEN,PUNKTE};
+if (typeof module !== 'undefined') module.exports = {FAHRER,TALENTE,TEILE,STRECKEN,SERIEN,KISTEN,PUNKTE};
