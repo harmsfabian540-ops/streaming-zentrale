@@ -37,6 +37,19 @@ const MARKEN = {
   lamborghini:['Lamborghini','Temerario GT3',[4,0,0,0,0],'Viel Leistung'], mclaren:['McLaren','720S GT3 Evo',[0,4,0,0,0],'Starke Aero'], aston:['Aston Martin','Vantage GT3',[0,2,2,0,0],'Gut in Kurven'], ford:['Ford','Mustang GT3 Evo',[2,0,0,0,5],'Schnelle Boxencrew'],
 };
 const LACKE = [['#e0202b','#ffffff','#111318'],['#1746b8','#ffffff','#ff7a14'],['#111318','#d8a531','#ffffff'],['#ffffff','#e0202b','#1746b8'],['#ff7a14','#111318','#ffffff'],['#7a1fd1','#ffd21f','#ffffff'],['#0f8a5f','#ffffff','#d9e021'],['#aeb6c4','#1746b8','#111318']];
+// Karriere: der Winter-Fahrermarkt. Alle Wechsel im Spiel sind erfunden.
+const GRUENDE = ['Vertrag nicht verlängert','besseres Angebot bekommen','Streit mit dem Team über die Strategie','unzufrieden mit dem Auto','sucht eine neue Herausforderung','das Team wollte einen Neuanfang','mit dem Renningenieur zerstritten'];
+const ENDE = ['möchte mehr Zeit für die Familie','hört nach langer Karriere auf','wechselt auf die Langstrecke','arbeitet künftig als Berater im Fahrerlager'];
+const ROUTINIERS = [16,80,10,7,11,3]; // nur diese können im Spiel ihre Karriere beenden
+const NEULINGE = [[4,'Tim Rosenau','RSN'],[15,'Felipe Arantz','ARA'],[28,'Moritz Helmbrecht','HEL'],[39,'Dario Fenzoni','FEN'],[50,'Sven Aldermann','ALD'],[61,'Loic Marchetaud','MCH']];
+// Belohnungspass: Erfahrung für die nächste Stufe und Belohnung je Stufe
+const PASS_STUFEN = 40, passBedarf = n => 120+n*10;
+const passLohn = n => n===40?{t:'Epischer Fahrer sicher',a:'epik'}:n%10===0?{t:'Meister-Kiste',a:'gold'}:n%5===0?{t:'Podium-Kiste',a:'silber'}:n%5===1?{t:`${200+n*40} Münzen`,a:'m',n:200+n*40}:n%5===2?{t:'Boxen-Kiste',a:'bronze'}:n%5===3?{t:`${8+Math.floor(n/2)} Credits`,a:'c',n:8+Math.floor(n/2)}:{t:`${4+Math.floor(n/4)} Fahrerkarten`,a:'k',n:4+Math.floor(n/4)};
+// Teamzentrale: vier Gebäude mit je fünf Stufen
+const ZENTRALE = [['crew','Boxencrew','Schnellere Stopps'],['wind','Windkanal','Mehr Aerodynamik und Grip'],['akad','Fahrerakademie','Alle deine Fahrer werden besser'],['fans','Fanshop','Mehr Münzen nach jedem Rennen']];
+const ZENTRALE_KOSTEN = [1500,4000,9000,18000,35000];
+// Abzeichen: [Text, Messwert, Ziel, Credits]
+const ABZEICHEN = [['Erstes Rennen','rennen',1,10],['25 Rennen','rennen',25,30],['100 Rennen','rennen',100,100],['50 Autos überholt','ueber',50,25],['500 Autos überholt','ueber',500,100],['Erstes Podium','podien',1,40],['10 Podien','podien',10,80],['Erster Sieg','siege',1,60],['10 Siege','siege',10,150],['Doppelsieg','doppel',1,150],['Sieg im Regen','regen',1,80],['10-mal vor dem Rivalen','rivale',10,60],['Meister der DTM','titel',1,300]];
 const WERTE = ['Überholen','Verteidigen','Konstanz','Reifen','Sprit','Regen'];
 const SELTEN = ['Gewöhnlich','Selten','Episch'];
 
@@ -60,8 +73,8 @@ const STRECKEN = [
   {id:'lausitz',name:'Lausitzring',ort:'Klettwitz',land:'Deutschland',datum:'19.–21. Juni',real:93,laenge:1350,runden:8,regen:.2,welt:'wald',huegel:0,pkt:[[40,88],[62,88],[82,86],[92,76],[86,66],[72,64],[66,54],[76,44],[88,38],[90,24],[78,14],[62,16],[54,28],[46,38],[36,32],[34,18],[22,12],[10,20],[10,38],[20,50],[24,62],[12,70],[10,82],[20,88]]},
   {id:'norisring',name:'Norisring',ort:'Nürnberg',land:'Deutschland',datum:'3.–5. Juli',real:52,laenge:920,runden:12,regen:.2,welt:'stadt',huegel:0,pkt:[[45,70],[70,70],[88,68],[94,60],[88,53],[74,52],[60,50],[52,44],[42,40],[30,42],[14,42],[6,50],[6,62],[14,70],[28,70]]},
   {id:'oschersleben',name:'Motorsport Arena',ort:'Oschersleben',land:'Deutschland',datum:'24.–26. Juli',real:84,laenge:1280,runden:8,regen:.25,welt:'wald',huegel:1.5,pkt:[[60,88],[38,88],[18,86],[12,76],[22,70],[34,72],[42,64],[34,54],[18,50],[10,38],[16,24],[30,20],[40,30],[50,40],[60,34],[62,20],[74,12],[88,16],[90,30],[78,40],[76,54],[88,62],[92,76],[82,87]]},
-  {id:'nuerburgring',name:'Nürburgring',ort:'Nürburg',land:'Deutschland',datum:'14.–16. August',real:86,laenge:1330,runden:8,regen:.5,welt:'berge',huegel:5,pkt:[[55,90],[35,90],[16,88],[10,79],[20,74],[28,66],[22,54],[12,44],[14,28],[24,14],[34,12],[36,24],[38,40],[48,46],[58,36],[66,20],[80,14],[90,22],[88,38],[78,50],[76,62],[86,68],[90,80],[80,90]]},
-  {id:'sachsenring',name:'Sachsenring',ort:'Hohenstein-Ernstthal',land:'Deutschland',datum:'11.–13. September',real:78,laenge:1230,runden:9,regen:.35,welt:'berge',huegel:6,pkt:[[38,88],[60,88],[80,87],[90,78],[80,70],[64,68],[60,58],[70,50],[86,46],[92,32],[82,18],[64,12],[46,16],[38,28],[28,38],[14,36],[6,46],[10,60],[22,66],[20,76],[12,82],[22,88]]},
+  {id:'nuerburgring',name:'Nürburgring',ort:'Nürburg',land:'Deutschland',datum:'14.–16. August',real:86,laenge:1330,runden:8,regen:.5,welt:'berge',huegel:5,pkt:[[55,90],[35,90],[17,89],[7,83],[9,74],[19,71],[27,64],[22,54],[12,44],[14,28],[24,14],[34,12],[36,24],[38,40],[48,46],[58,36],[66,20],[80,14],[90,22],[88,38],[78,50],[76,62],[86,68],[90,80],[80,90]]},
+  {id:'sachsenring',name:'Sachsenring',ort:'Hohenstein-Ernstthal',land:'Deutschland',datum:'11.–13. September',real:78,laenge:1230,runden:9,regen:.35,welt:'berge',huegel:6,pkt:[[38,88],[60,88],[80,88],[92,82],[91,71],[80,66],[66,66],[60,58],[70,50],[86,46],[92,32],[82,18],[64,12],[46,16],[38,28],[28,38],[14,36],[6,46],[9,58],[16,66],[15,77],[21,86]]},
   {id:'hockenheim',name:'Hockenheimring',ort:'Hockenheim',land:'Deutschland',datum:'9.–11. Oktober',real:98,laenge:1400,runden:8,regen:.3,welt:'wald',huegel:0,pkt:[[58,90],[38,90],[18,88],[12,76],[20,62],[30,50],[24,40],[14,30],[20,14],[40,8],[62,10],[82,16],[92,28],[84,36],[68,34],[56,42],[62,52],[78,54],[90,62],[94,76],[88,88],[76,90]]},
 ];
 const SERIEN = [
