@@ -1,0 +1,66 @@
+// Alle Spieldaten. Fahrer, Nummern, Teams, Autos und Punkte: DTM-Saison 2026.
+// Fähigkeitswerte und Seltenheit sind für das Spiel festgelegt, die Streckenformen sind vereinfacht.
+const FAHRER = [
+  // nr, Name, Kürzel, Team, Auto, Bauart, Farben, Punkte 2026, Seltenheit, [Überholen, Verteidigen, Konstanz, Reifen, Sprit, Regen]
+  [91,'Thomas Preining','PRE','Manthey','Porsche 911 GT3 R','porsche',['#d9e021','#1f9d4d','#111318'],225,2,[58,55,62,58,52,56]],
+  [80,'Maro Engel','ENG','Mercedes-AMG Team Ravenol','Mercedes-AMG GT3','front',['#1746b8','#ffd21f','#ffffff'],213,2,[57,58,58,55,55,55]],
+  [11,'Marco Wittmann','WIT','Schubert Motorsport','BMW M4 GT3 Evo','front',['#ffffff','#14a04a','#101820'],198,2,[53,58,61,59,56,52]],
+  [22,'Lucas Auer','AUE','Mercedes-AMG Team Landgraf','Mercedes-AMG GT3','front',['#1f5fe0','#ffffff','#ffffff'],182,2,[57,54,57,55,53,59]],
+  [14,'Matteo Cairoli','CAI','Emil Frey Racing','Ferrari 296 GT3 Evo','mid',['#d3151c','#f5f5f5','#111318'],160,2,[59,52,52,53,54,55]],
+  [7,'Nicki Thiim','THI','Comtoyou Racing','Aston Martin Vantage GT3','front',['#0d5c49','#c8e63c','#ffffff'],149,1,[56,50,46,47,46,54]],
+  [25,'Ben Dörr','DÖR','Dörr Motorsport','McLaren 720S GT3 Evo','mid',['#ff7a14','#14161c','#ffffff'],139,1,[52,48,46,46,48,49]],
+  [36,'Arjun Maini','MAI','HRT Ford Racing','Ford Mustang GT3 Evo','front',['#15307d','#f0f3f8','#e1262b'],133,1,[49,50,48,47,49,47]],
+  [90,'Ricardo Feller','FEL','Manthey','Porsche 911 GT3 R','porsche',['#1f9d4d','#d9e021','#111318'],121,1,[48,47,51,50,47,48]],
+  [48,'Jules Gounon','GOU','Mercedes-AMG Team Mann-Filter','Mercedes-AMG GT3','front',['#f6d90c','#0f8a43','#0f8a43'],111,1,[49,51,49,50,50,46]],
+  [69,'Thierry Vermeulen','VER','Emil Frey Racing','Ferrari 296 GT3 Evo','mid',['#f5f5f5','#d3151c','#111318'],107,1,[50,47,45,45,45,48]],
+  [130,'Luca Engstler','EST','Red Bull Team ABT','Lamborghini Temerario GT3','mid',['#122150','#e21b3c','#ffc906'],99,1,[50,46,45,46,46,49]],
+  [63,'Mirko Bortolotti','BOR','TGI Team by GRT','Lamborghini Temerario GT3','mid',['#2fae3f','#111318','#ffffff'],97,1,[52,50,45,46,45,46]],
+  [3,'Kelvin van der Linde','VDL','Schubert Motorsport','BMW M4 GT3 Evo','front',['#d8a531','#d81f2a','#111318'],96,1,[53,50,46,45,44,47]],
+  [64,'Finn Wiebelhaus','WIE','HRT Ford Racing','Ford Mustang GT3 Evo','front',['#f0f3f8','#15307d','#e1262b'],78,0,[42,38,37,38,39,38]],
+  [29,'Bastian Buus','BUU','Land-Motorsport','Porsche 911 GT3 R','porsche',['#e9ecef','#d81f2a','#111318'],66,0,[40,38,40,41,38,37]],
+  [10,'Marco Mapelli','MAP','ABT Sportsline','Lamborghini Temerario GT3','mid',['#1b1e25','#7ed321','#ffffff'],57,0,[39,41,38,39,40,37]],
+  [84,'Tom Kalender','KAL','Mercedes-AMG Team Landgraf','Mercedes-AMG GT3','front',['#e0202b','#ffffff','#ffffff'],49,0,[41,36,36,37,38,39]],
+  [16,'Timo Glock','GLO','Dörr Motorsport','McLaren 720S GT3 Evo','mid',['#14161c','#ff7a14','#ffffff'],30,0,[36,41,40,39,40,41]],
+  [19,'Maximilian Paul','PAU','TGI Team by GRT','Lamborghini Temerario GT3','mid',['#ffffff','#2fae3f','#111318'],14,0,[39,36,34,36,36,42]],
+  [8,'Nicolas Baert','BAE','Comtoyou Racing','Aston Martin Vantage GT3','front',['#c8e63c','#0d5c49','#0d5c49'],8,0,[36,36,35,36,37,36]],
+].map(a => ({nr:a[0],name:a[1],kurz:a[2],team:a[3],auto:a[4],bau:a[5],farben:a[6],punkte:a[7],selten:a[8],werte:a[9]}));
+const WERTE = ['Überholen','Verteidigen','Konstanz','Reifen','Sprit','Regen'];
+const SELTEN = ['Gewöhnlich','Selten','Episch'];
+
+// Teile: je Bereich vier Stück. Werte: Leistung, Aero, Grip, Zuverlässigkeit, Boxenstopp
+const TEILWERTE = ['Leistung','Aero','Grip','Zuverlässigkeit','Boxenstopp'];
+const BEREICHE = [['bremse','Bremsen'],['getriebe','Getriebe'],['heck','Heckflügel'],['front','Splitter'],['fahrwerk','Fahrwerk'],['motor','Motor']];
+const TEILE = [
+  ['bremse','Stahlscheibe',0,[2,3,6,5,4]],['bremse','Renn-Sechskolben',0,[3,5,5,3,5]],['bremse','Kühlschacht Pro',1,[4,6,8,6,6]],['bremse','Endurance-Anker',2,[6,7,11,9,8]],
+  ['getriebe','Sechsgang Basis',0,[6,2,3,5,4]],['getriebe','Kurzer Achsantrieb',0,[6,3,5,3,3]],['getriebe','Schaltwippe Sprint',1,[9,5,5,5,6]],['getriebe','Sequenziell X',2,[12,6,7,8,8]],
+  ['heck','Flacher Flügel',0,[6,4,3,4,3]],['heck','Steiler Flügel',0,[2,7,5,4,3]],['heck','Schwanenhals',1,[5,10,6,5,4]],['heck','Hockenheim-Paket',2,[9,12,8,7,5]],
+  ['front','Serien-Splitter',0,[3,6,4,4,3]],['front','Dive Planes',0,[2,7,6,3,3]],['front','Tunnel-Splitter',1,[5,10,7,4,4]],['front','Bodenkante Evo',2,[7,13,9,7,5]],
+  ['fahrwerk','Straßenfeder',0,[2,4,6,5,3]],['fahrwerk','Curb-Killer',0,[3,3,8,4,3]],['fahrwerk','Vier-Wege-Dämpfer',1,[4,6,11,5,4]],['fahrwerk','Norisring-Setup',2,[7,7,14,8,6]],
+  ['motor','Saugmotor',0,[7,2,2,6,3]],['motor','Biturbo',0,[9,2,2,3,3]],['motor','Rennmapping B',1,[12,3,4,6,4]],['motor','Werksmotor 2026',2,[15,5,6,10,6]],
+].map((a,i) => ({id:'t'+i,bereich:a[0],name:a[1],selten:a[2],werte:a[3]}));
+
+const STUFE_KARTEN = [2,4,8,15,30,60,100,160], STUFE_KOSTEN = [100,250,600,1200,2500,5000,9000,15000];
+
+const STRECKEN = [
+  {id:'spielberg',name:'Red Bull Ring',ort:'Spielberg',land:'Österreich',datum:'24.–26. April',real:88,laenge:1300,runden:8,regen:.35,welt:'berge',huegel:7,pkt:[[62,88],[40,88],[18,86],[13,78],[22,62],[30,45],[38,22],[44,12],[53,14],[72,26],[90,37],[90,46],[80,50],[64,46],[54,50],[54,60],[64,66],[80,66],[92,70],[95,80],[86,88]]},
+  {id:'zandvoort',name:'Circuit Zandvoort',ort:'Zandvoort',land:'Niederlande',datum:'22.–24. Mai',real:96,laenge:1350,runden:8,regen:.35,welt:'duenen',huegel:4,pkt:[[70,88],[45,88],[20,88],[9,80],[14,71],[28,72],[40,73],[47,66],[40,58],[26,54],[16,42],[16,26],[26,14],[40,10],[52,16],[54,28],[46,38],[52,48],[66,46],[74,34],[84,28],[92,38],[88,52],[80,60],[84,70],[93,76],[90,86],[82,88]]},
+  {id:'lausitz',name:'Lausitzring',ort:'Klettwitz',land:'Deutschland',datum:'19.–21. Juni',real:93,laenge:1350,runden:8,regen:.2,welt:'wald',huegel:0,pkt:[[40,88],[62,88],[82,86],[92,76],[86,66],[72,64],[66,54],[76,44],[88,38],[90,24],[78,14],[62,16],[54,28],[46,38],[36,32],[34,18],[22,12],[10,20],[10,38],[20,50],[24,62],[12,70],[10,82],[20,88]]},
+  {id:'norisring',name:'Norisring',ort:'Nürnberg',land:'Deutschland',datum:'3.–5. Juli',real:52,laenge:920,runden:12,regen:.2,welt:'stadt',huegel:0,pkt:[[45,70],[70,70],[88,68],[94,60],[88,53],[74,52],[60,50],[52,44],[42,40],[30,42],[14,42],[6,50],[6,62],[14,70],[28,70]]},
+  {id:'oschersleben',name:'Motorsport Arena',ort:'Oschersleben',land:'Deutschland',datum:'24.–26. Juli',real:84,laenge:1280,runden:8,regen:.25,welt:'wald',huegel:1.5,pkt:[[60,88],[38,88],[18,86],[12,76],[22,70],[34,72],[42,64],[34,54],[18,50],[10,38],[16,24],[30,20],[40,30],[50,40],[60,34],[62,20],[74,12],[88,16],[90,30],[78,40],[76,54],[88,62],[92,76],[82,87]]},
+  {id:'nuerburgring',name:'Nürburgring',ort:'Nürburg',land:'Deutschland',datum:'14.–16. August',real:86,laenge:1330,runden:8,regen:.5,welt:'berge',huegel:5,pkt:[[55,90],[35,90],[16,88],[10,79],[20,74],[28,66],[22,54],[12,44],[14,28],[24,14],[34,12],[36,24],[38,40],[48,46],[58,36],[66,20],[80,14],[90,22],[88,38],[78,50],[76,62],[86,68],[90,80],[80,90]]},
+  {id:'sachsenring',name:'Sachsenring',ort:'Hohenstein-Ernstthal',land:'Deutschland',datum:'11.–13. September',real:78,laenge:1230,runden:9,regen:.35,welt:'berge',huegel:6,pkt:[[38,88],[60,88],[80,87],[90,78],[80,70],[64,68],[60,58],[70,50],[86,46],[92,32],[82,18],[64,12],[46,16],[38,28],[28,38],[14,36],[6,46],[10,60],[22,66],[20,76],[12,82],[22,88]]},
+  {id:'hockenheim',name:'Hockenheimring',ort:'Hockenheim',land:'Deutschland',datum:'9.–11. Oktober',real:98,laenge:1400,runden:8,regen:.3,welt:'wald',huegel:0,pkt:[[58,90],[38,90],[18,88],[12,76],[20,62],[30,50],[24,40],[14,30],[20,14],[40,8],[62,10],[82,16],[92,28],[84,36],[68,34],[56,42],[62,52],[78,54],[90,62],[94,76],[88,88],[76,90]]},
+];
+const SERIEN = [
+  ['Rookie-Test',0,0,150,21,38,[2,4]],['Clubsport',50,100,350,28,43,[0,2]],['Trophy',130,250,800,35,47,[3,4]],['GT-Pokal',240,500,1500,43,53,[1,5]],
+  ['Junior-Team',380,900,2600,52,59,[6,0]],['Kundenteam',560,1500,4300,62,66,[3,7]],['Werksteam',780,2500,7000,73,74,[5,1]],['DTM-Elite',1050,4000,11000,85,82,[7,3,6]],
+].map((a,i)=>({nr:i+1,name:a[0],flaggen:a[1],einsatz:a[2],gewinn:a[3],auto:a[4],fahrer:a[5],strecken:a[6]}));
+const KISTEN = {
+  bronze:{name:'Boxen-Kiste',zeit:180,karten:9,stapel:3,muenzen:[80,160],credits:[1,3],chance:[.8,.19,.01],preis:30},
+  silber:{name:'Podium-Kiste',zeit:1800,karten:22,stapel:4,muenzen:[250,450],credits:[3,7],chance:[.66,.29,.05],preis:90},
+  gold:{name:'Meister-Kiste',zeit:10800,karten:50,stapel:5,muenzen:[800,1400],credits:[8,16],chance:[.5,.36,.14],preis:240},
+};
+const PUNKTE = [25,20,16,13,11,10,9,8,7,6,5,4,3,2,1], QUALI_PUNKTE = [3,2,1];
+// Eigene Bilder: Datei in bilder/ legen und hier eintragen, z. B. autos:{91:'bilder/auto-91.png'}
+const BILDER = {autos:{}, fahrer:{}, strecken:{}};
+if (typeof module !== 'undefined') module.exports = {FAHRER,TEILE,STRECKEN,SERIEN,KISTEN,PUNKTE};

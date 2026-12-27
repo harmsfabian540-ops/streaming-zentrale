@@ -1,0 +1,142 @@
+// Rennsimulation ohne Darstellung. Läuft auch in Node, siehe test.js.
+const Sim = (() => {
+  const N = 1000, clamp = (v,a,b) => Math.max(a, Math.min(b, v)), rnd = (a=1,b) => b===undefined ? Math.random()*a : a+Math.random()*(b-a);
+  const REIFEN = {
+    soft:{name:'Soft',k:'S',farbe:'#e8202a',grip:.014,wear:.165}, medium:{name:'Medium',k:'M',farbe:'#f4c415',grip:.006,wear:.112},
+    hard:{name:'Hard',k:'H',farbe:'#ffffff',grip:0,wear:.08}, regen:{name:'Regen',k:'R',farbe:'#2c7df0',grip:0,wear:.1},
+  };
+  function baueStrecke(t) {
+    const P = t.pkt, n = P.length, raw = [];
+    for (let i=0;i<n;i++) {
+      const [a,b,c,d] = [P[(i-1+n)%n],P[i],P[(i+1)%n],P[(i+2)%n]];
+      for (let j=0;j<40;j++) { const u=j/40,u2=u*u,u3=u2*u;
+        raw.push([0,1].map(k => .5*((2*b[k])+(c[k]-a[k])*u+(2*a[k]-5*b[k]+4*c[k]-d[k])*u2+(3*b[k]-a[k]-3*c[k]+d[k])*u3))); }
+    }
+    const cum=[0]; for (let i=0;i<raw.length;i++) { const a=raw[i],b=raw[(i+1)%raw.length]; cum.push(cum[i]+Math.hypot(b[0]-a[0],b[1]-a[1])); }
+    const tot=cum[raw.length], sc=t.laenge/tot, X=new Float32Array(N),Z=new Float32Array(N),TX=new Float32Array(N),TZ=new Float32Array(N);
+    for (let i=0,j=0;i<N;i++) { const d=i/N*tot; while(cum[j+1]<d) j++; const f=(d-cum[j])/(cum[j+1]-cum[j]),a=raw[j],b=raw[(j+1)%raw.length];
+      X[i]=(a[0]+(b[0]-a[0])*f-50)*sc; Z[i]=(a[1]+(b[1]-a[1])*f-50)*sc; }
+    const ds=t.laenge/N; let area=0;
+    for (let i=0;i<N;i++) { const a=(i+N-1)%N,b=(i+1)%N,dx=X[b]-X[a],dz=Z[b]-Z[a],l=Math.hypot(dx,dz); TX[i]=dx/l; TZ[i]=dz/l; area+=X[i]*Z[b]-X[b]*Z[i]; }
+    let K=new Float32Array(N); for (let i=0;i<N;i++) { const b=(i+3)%N,a=(i+N-3)%N; K[i]=(TX[a]*TZ[b]-TZ[a]*TX[b])/(6*ds); }
+    const glatt=(A,r)=>A.map((_,i)=>{let s=0;for(let j=-r;j<=r;j++)s+=A[(i+j+N)%N];return s/(2*r+1)});
+    K=glatt(K,4); const linie=glatt(K,22);
+    const V=new Float32Array(N); for (let i=0;i<N;i++) V[i]=Math.min(62,Math.sqrt(24/Math.max(Math.abs(K[i]),1e-4)));
+    for (let r=0;r<2;r++) { for (let i=2*N-1;i>=0;i--) V[i%N]=Math.min(V[i%N],Math.sqrt(V[(i+1)%N]**2+2*24*ds)); for (let i=0;i<2*N;i++) V[(i+1)%N]=Math.min(V[(i+1)%N],Math.sqrt(V[i%N]**2+2*12*ds)); }
+    let zeit=0; for (let i=0;i<N;i++) zeit+=ds/V[i];
+    return {...t,N,L:t.laenge,X,Z,TX,TZ,K,linie,V,ds,rundenzeit:zeit,skala:t.real/zeit,innen:Math.sign(area)||1};
+  }
+  const idx = (S,d) => Math.floor((((d%S.L)+S.L)%S.L)/S.ds)%N;
+
+  // eintrag: {fahrer, werte[6], auto:{leistung,aero,grip,zuv,box}, wer:'ich'|'gegner'|''}
+  function qualifying(eintraege) {
+    return eintraege.map(e => { const c=e.auto, f=.00042*(c.leistung+c.aero+c.grip)/3+.00036*(e.werte[0]+e.werte[2])/2+rnd(-1,1)*(.011-.00007*e.werte[2]);
+      return {e, zeit:1.03-f}; }).sort((a,b)=>a.zeit-b.zeit);
+  }
+  function wetter(S) {
+    const a=[], n=S.runden+2; let w=0;
+    if (Math.random()<S.regen) { const nass=Math.random()<.25, von=nass?0:Math.floor(rnd(2,S.runden-2)), bis=von+Math.floor(rnd(3,S.runden)); for(let i=0;i<n;i++){ const ziel=i>=von&&i<bis?rnd(.6,1):0; w=i===0?ziel:w+(ziel-w)*.7; a.push(w<.08?0:w);} }
+    else for(let i=0;i<n;i++) a.push(0);
+    return a;
+  }
+  function neu(S, startfeld, plan, wx) {
+    const r={S,t:0,sc:0,gruen:false,startT:-4,ende:false,ereignisse:[],wx,regen:wx[0]};
+    r.autos=startfeld.map((e,i)=>{
+      const p=e.wer==='ich'?plan[e.fahrer.nr]:null, reifen=p?.reifen||(wx[0]>.45?'regen':['soft','soft','medium','medium','hard'][Math.floor(rnd(5))]);
+      const c={...e,i,d:-14-Math.floor(i/2)*9-(i%2)*2,lat:i%2?2.4:-2.4,v:20,reifen,wear:0,sprit:100,tempo:1,motor:1,boost:3,boostT:0,stopps:0,box:null,zustand:'renn',runde:0,letzte:0,beste:0,rundeStart:0,laune:0,fehlerT:0,ueber:null,ueberT:0,versuch:rnd(1),platz:i+1,start:i+1,ziel:0,strafe:0,auto_:e.wer!=='ich'};
+      c.plan = reifen==='soft'?Math.round(S.runden*rnd(.38,.55)):reifen==='medium'?Math.round(S.runden*rnd(.45,.68)):Math.round(S.runden*rnd(.55,.78)); c.zoegern=Math.floor(rnd(0,2.4)); return c; });
+    return r;
+  }
+  const meldung=(r,art,c,text,b)=>r.ereignisse.push({art,nr:c?.fahrer.nr,wer:c?.wer||'',b:b?.fahrer.nr,bwer:b?.wer||'',text,t:r.t});
+  function tempoFaktor(r,c,i) {
+    const S=r.S,v=S.V[i],g=clamp((v-34)/22,0,1),a=c.auto,R=REIFEN[c.reifen],w=r.regen;
+    let f=1+.00042*(a.leistung*g+a.grip*(1-g)*.6+a.aero*(.4+.0*g)*(1-g*.5))+.00036*(c.werte[2]*.6+c.werte[0]*.4);
+    f+=R.grip+c.laune-.035*c.wear*c.wear-(c.wear>.8?(c.wear-.8)*.35:0);
+    f+=(c.tempo-1)*.012+(c.motor-1)*.01-c.sprit*.00008;
+    if(c.reifen==='regen') f-=.055*(1-w)+.02; else f-=.15*w; f-=.05*w*(1-c.werte[5]/140);
+    if(c.sprit<=0) f-=.14; if(c.boostT>0) f+=.04; if(c.fehlerT>0) f*=.5; return f;
+  }
+  function kiDenken(r,c) {
+    const S=r.S,rest=S.runden-c.runde,w=r.regen;
+    c.tempo=c.wear>.7?0:c.wear<.35&&Math.random()<.45?2:1;
+    const soll=100*((rest+1)/S.runden); c.motor=c.sprit<soll-1?0:c.sprit>soll+6||Math.random()<.2&&c.sprit>soll+1?2:1;
+    if(rest<=1||c.box) return;
+    if(w>.45&&c.reifen!=='regen'){ if(c.zoegern--<=0){c.box='regen';c.zoegern=1;} return; }
+    if(w<.22&&c.reifen==='regen'){ if(c.zoegern--<=0){c.box=rest>5?'medium':'soft';c.zoegern=1;} return; }
+    if((!c.stopps&&(c.runde>=c.plan||r.sc>0&&c.runde>S.runden*.25))||c.wear>.88) c.box=w>.45?'regen':rest>=7?'hard':rest>=4?'medium':'soft';
+    if(!c.stopps&&rest===2&&!c.box) c.box='soft';
+  }
+  function neueRunde(r,c) {
+    const S=r.S; c.runde++;
+    if(c.runde>1){ c.letzte=(r.t-c.rundeStart)*S.skala; if(!c.beste||c.letzte<c.beste)c.beste=c.letzte; } c.rundeStart=r.t;
+    if(c.runde>S.runden){ c.ziel=r.t; meldung(r,'ziel',c); return; }
+    c.laune=rnd(-1,1)*(.009-.00006*c.werte[2]);
+    if(c.zustand==='renn'&&r.gruen&&c.runde>1&&!r.sc) {
+      const p=.008+(100-c.werte[2])*.0003+(c.tempo===2?.015:0)+(c.wear>.85?.07:0)+(r.regen>.4&&c.reifen!=='regen'?.09:0);
+      const defekt=.0004+Math.max(0,100-c.auto.zuv)*.00003+(c.motor===2?.0012:0);
+      if(Math.random()<defekt&&c.runde<S.runden) { c.zustand='aus'; c.box=null; meldung(r,'aus',c); if(Math.random()<.65&&S.runden-c.runde>1){ r.sc=S.rundenzeit*1.5; meldung(r,'sc'); } return; }
+      if(Math.random()<p) { c.fehlerT=rnd(1.2,2.4); c.wear=Math.min(1,c.wear+.05); meldung(r,'fehler',c); }
+    }
+    if(c.auto_) kiDenken(r,c);
+  }
+  function schritt(r,dt) {
+    const S=r.S; r.t+=dt;
+    if(!r.gruen&&r.t+r.startT>=0){ r.gruen=true; meldung(r,'gruen'); }
+    const fuehrt=r.reihe?.find(c=>c.zustand!=='aus')||r.autos[0], rf=clamp(fuehrt.d/S.L,0,r.wx.length-1.01),ri=Math.floor(rf),alt=r.regen; r.regen=r.wx[ri]+(r.wx[ri+1]-r.wx[ri])*(rf-ri);
+    if(alt<=.3&&r.regen>.3) meldung(r,'regen'); if(alt>.22&&r.regen<=.22) meldung(r,'trocken');
+    if(r.sc>0){ r.sc-=dt; if(r.sc<=0){r.sc=0;meldung(r,'restart');} }
+    const lauf=r.autos.filter(c=>c.zustand!=='aus').sort((a,b)=>b.d-a.d);
+    let vor=null;
+    for(const c of lauf) {
+      const i=idx(S,c.d); c.roh=S.V[i]*tempoFaktor(r,c,i); let v=c.roh, latZ=clamp(S.linie[i]*70,-1,1)*3.4;
+      if(!r.gruen){ v=20; latZ=c.i%2?2.4:-2.4; }
+      else if(c.d<60) { v=Math.min(v,20+Math.max(0,r.t+r.startT)*11); latZ=c.i%2?2.4:-2.4; }
+      if(c.boostT>0)c.boostT-=dt; if(c.fehlerT>0)c.fehlerT-=dt;
+      if(c.zustand==='box') {
+        const rel=((c.d%S.L)+S.L)%S.L, x=rel>S.L/2?rel-S.L:rel; latZ=S.innen*13; v=17;
+        if(!c.gehalten&&x>=c.boxPos){ v=0; c.standT-=dt; if(c.standT<=0){ c.gehalten=true; c.reifen=c.box; c.wear=0; c.box=null; c.stopps++; c.versuch=2; meldung(r,'box',c,c.standzeit.toFixed(1)); } }
+        if(c.gehalten&&x>S.L*.055&&x<S.L/2){ c.zustand='renn'; }
+      } else {
+        if(r.sc>0) v=Math.min(v,vor?36:22);
+        if(vor) { const gap=vor.d-c.d;
+          if(gap<26&&gap>6&&S.V[i]>48&&!r.sc) v*=1.007;
+          if(r.sc>0||!r.gruen){ if(gap<9.5) v=Math.min(v,vor.v*.97); c.ueber=null; }
+          else if(c.ueber===vor){ v*=1.03; c.ueberT-=dt; latZ=clamp(vor.lat>0?vor.lat-3.4:vor.lat+3.4,-4.6,4.6); if(c.ueberT<=0)c.ueber=null; }
+          else if(gap<7){ const adv=(c.roh-vor.roh)/vor.roh; c.versuch-=dt;
+            if(c.versuch<=0){ c.versuch=1.1; if(adv>0||c.boostT>0){ const p=clamp(.08+adv*7+(c.werte[0]-vor.werte[1])*.004+(c.boostT>0?.32:0)-(vor.boostT>0?.22:0)+(S.V[i]>48?.08:0)+(vor.fehlerT>0?1:0),.02,.9);
+              if(Math.random()<p){ c.ueber=vor; c.ueberT=5; } else if(adv>.004) c.wear=Math.min(1,c.wear+.002);} }
+            if(c.ueber!==vor){ const sicht=Math.abs(c.lat-vor.lat)<2.3; v=Math.min(v,vor.v*(gap<5.2?.965:.998)); if(sicht&&gap<6&&S.V[i]>45) latZ+=vor.lat>0?-1.2:1.2; } }
+        }
+        const rel=((c.d%S.L)+S.L)%S.L;
+        if(c.box&&rel>S.L*.94&&c.runde>=1&&c.runde<S.runden&&!c.ziel){ c.zustand='box'; c.gehalten=false; c.ueber=null; c.boxPos=-S.L*.025+(c.i%11)*S.L*.004; c.standzeit=clamp(9.4-.035*c.auto.box+rnd(-.4,.7)+(Math.random()<.04?3:0),5.5,14); c.standT=c.standzeit/S.skala; meldung(r,'einfahrt',c); }
+      }
+      if(c.ziel) v=Math.min(v,30);
+      const beschl=v>c.v?(c.zustand==='box'?14:16):45; c.v+=clamp(v-c.v,-beschl*dt,beschl*dt); if(c.v<0)c.v=0;
+      c.d+=c.v*dt; c.lat+=clamp(latZ-c.lat,-(c.zustand==='box'?9:4.2)*dt,(c.zustand==='box'?9:4.2)*dt);
+      const anteil=c.v*dt/S.L*(8/S.runden), lang=r.sc>0?.35:1;
+      if(r.gruen&&c.zustand==='renn'&&!c.ziel){
+        const R=REIFEN[c.reifen]; c.wear=Math.min(1,c.wear+R.wear*anteil*[.62,1,1.5][c.tempo]*(1.2-c.werte[3]*.004)*lang*(c.reifen==='regen'?1+1.8*(1-r.regen):1-.3*r.regen));
+        c.sprit=Math.max(0,c.sprit-c.v*dt/S.L/S.runden*89*[.74,1,1.3][c.motor]*(1.08-c.werte[4]*.0014)*lang-(c.boostT>0?dt*.35:0));
+      }
+      if(c.d>=c.runde*S.L) neueRunde(r,c);
+      if(c.auto_&&c.boost>0&&c.boostT<=0&&r.gruen&&!r.sc&&c.zustand==='renn'&&vor&&vor.d-c.d<9&&c.runde>1&&Math.random()<dt*.05) boost(r,c);
+      if(c.zustand==='renn') vor=c;
+    }
+    for(const c of r.autos) if(c.zustand==='aus'&&c.v>0){ c.v=Math.max(0,c.v-14*dt); c.d+=c.v*dt; c.lat+=(-S.innen*9.5-c.lat)*dt; }
+    // Reihenfolge und Überholmeldungen
+    const neuR=[...r.autos].sort((a,b)=>(a.zustand==='aus')-(b.zustand==='aus')||(a.ziel&&b.ziel?a.ziel-b.ziel:b.d-a.d));
+    neuR.forEach((c,i)=>{ const p=i+1; if(r.gruen&&p<c.platz&&c.zustand==='renn'&&!c.ziel&&r.t-(c.meldT||-9)>1.5){ const o=r.autos.find(x=>x.platz===p); if(o&&o!==c&&o.zustand==='renn'&&(c.wer||o.wer)){ c.meldT=r.t; meldung(r,'vorbei',c,p,o);} } });
+    neuR.forEach((c,i)=>c.platz=i+1); r.reihe=neuR;
+    const ich=r.autos.filter(c=>c.wer), f=ich.filter(c=>c.ziel||c.zustand==='aus').length;
+    if(f===ich.length&&!r.schlussT) r.schlussT=r.t+7; if(r.schlussT&&r.t>r.schlussT||r.autos.every(c=>c.ziel||c.zustand==='aus')) r.ende=true;
+  }
+  function boost(r,c){ if(c.boost<=0||c.boostT>0||c.zustand!=='renn'||!r.gruen||r.sc>0) return false; c.boost--; c.boostT=4.5; return true; }
+  function ergebnis(r) {
+    const S=r.S; for(const c of r.autos){ c.gesamt=c.zustand==='aus'?1e9-c.d:((c.ziel||r.t+(S.runden*S.L-c.d)/(S.L/S.rundenzeit))-0)*S.skala; if(!c.stopps&&c.zustand!=='aus'){c.strafe=30;c.gesamt+=30;} }
+    const l=[...r.autos].sort((a,b)=>a.gesamt-b.gesamt); l.forEach((c,i)=>c.endplatz=i+1); return l;
+  }
+  // Abstand in Rennsekunden
+  const abstand=(r,a,b)=>(a.ziel&&b.ziel?b.ziel-a.ziel:Math.max(0,(a.d-b.d)/(r.S.L/r.S.rundenzeit)))*r.S.skala;
+  return {REIFEN,baueStrecke,qualifying,wetter,neu,schritt,boost,ergebnis,abstand,idx,clamp,rnd};
+})();
+if (typeof module !== 'undefined') module.exports = Sim;
