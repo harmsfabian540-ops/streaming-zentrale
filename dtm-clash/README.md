@@ -33,3 +33,9 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 | Lamborghini Temerario GT3 | BMW'S Lost Proxy | CC BY 4.0 |
 | McLaren 720S GT3 | Dave Love SketchFab | CC BY 4.0 |
 | Aston Martin Vantage GT3 (2013) | OUTPISTON | CC BY-NC-SA 4.0 |
+
+## Menü, Truhen und flüssiges Fahren
+- `menue.css`: Aussehen von Menü, Karten, Neuigkeiten, Laden und Truhen-Bühne. Akzente kommen aus der eigenen Teamfarbe.
+- `truhe.js`: 3D-Truhen als Vorschaubild und als Bühne zum Öffnen. Der Ablauf (ein Tippen je Fundstück) steht in `game.js` bei „Truhe öffnen“. Die Beute ist schon vor der Bühne gutgeschrieben.
+- Gesamtwertung: `fRat`, `aRat`, `tRat`, `gRat` in `game.js`.
+- Fahren: Die Rechnung läuft fest mit 60 Schritten je Sekunde, `View3D.gleiten` macht daraus weiche Zwischenbilder für jede Bildrate. `View3D.messen` senkt bei Bedarf die Auflösung, `View3D.vorbereiten` lädt alles vor dem Start.
