@@ -105,3 +105,19 @@ input{width:100%;font:600 18px Saira,sans-serif;padding:10px 12px;border:2px sol
 @media(max-height:385px){#karte{width:76px;height:76px}#fotoK{right:96px}}
 /* Hochkant: kleine Tabelle, damit das Auto frei bleibt */
 @media(max-width:599px) and (orientation:portrait){#stand{width:112px;font-size:13px;top:calc(71px + var(--ob))}#stand div{height:18px;gap:4px;grid-template-columns:17px 5px 1fr auto;padding:0 5px 0 3px}#stand i{height:11px}#stand em{font-size:12px}}
+
+/* Stoppuhr und Siegerehrung */
+#stopp{position:absolute;left:50%;top:calc(12px + var(--ob));transform:translateX(-50%);font:italic 800 64px/1 var(--kopf);font-variant-numeric:tabular-nums;color:#fff;background:rgba(10,22,99,.86);border-radius:8px;padding:6px 22px 8px 16px}#stopp[hidden]{display:none}#stopp.ok{background:#0c7a3a}
+@media(max-height:560px){#stopp{font-size:40px}}@media(max-width:599px){#stopp{top:calc(74px + var(--ob));font-size:42px;padding:5px 14px 6px 10px}}
+.zeit{grid-template-columns:1fr 1fr}
+#hud.eh{display:flex;flex-direction:column;justify-content:space-between}#hud.eh[hidden]{display:none}
+.eh-kopf{padding:calc(14px + var(--ob)) 16px 10px;color:#fff;text-align:center;text-shadow:0 1px 8px rgba(10,22,99,.9)}.eh-kopf p{font-size:16px}
+.eh-fuss{display:grid;gap:12px;justify-items:center;padding:12px 12px calc(16px + var(--un));pointer-events:auto}.eh-fuss .cta{width:min(420px,100%)}
+.eh-fuss ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:min(720px,100%);align-items:end}.eh-fuss li{background:rgba(10,22,99,.88);color:#fff;border-radius:6px;padding:8px 8px 9px;text-align:center;display:grid;gap:2px;min-width:0}.eh-fuss li.p1{padding-block:14px 16px}.eh-fuss li.ich{background:#0b8fa6}
+.eh-fuss li b{font:italic 800 34px/1 var(--kopf)}.eh-fuss .p1 b{color:#ffd21f}.eh-fuss .p2 b{color:#dfe5f2}.eh-fuss .p3 b{color:#f0a368}.eh-fuss li span{font:700 17px/1.15 var(--kopf)}.eh-fuss li small{font-size:12px;line-height:1.25;opacity:.85;overflow-wrap:anywhere}
+@media(max-height:560px){.eh-kopf p,.eh-fuss li small{display:none}.eh-fuss{gap:6px;padding-top:4px}.eh-fuss li,.eh-fuss li.p1{padding-block:4px}.eh-fuss li b{font-size:22px}.eh-fuss .cta{padding-block:6px;font-size:20px}}
+/* Filmbalken und Namenstafel */
+#hud.eh::before,#hud.eh::after{content:'';position:absolute;left:0;right:0;height:7vh;background:#000;pointer-events:none}#hud.eh::before{top:0}#hud.eh::after{bottom:0}#hud.eh:has(.eh-fuss)::before,#hud.eh:has(.eh-fuss)::after{display:none}
+.eh-kopf .zwei{position:absolute;right:12px;top:calc(7vh + 10px);z-index:1}
+.eh-titel{padding:0 0 calc(7vh + 26px)}.eh-karte{display:inline-flex;align-items:center;gap:14px;background:rgba(10,22,99,.92);color:#fff;padding:10px 26px 11px 16px;border-radius:0 8px 8px 0;max-width:92%;animation:ehrein .45s cubic-bezier(.2,.8,.2,1)}.eh-karte b{font:italic 800 58px/1 var(--kopf)}.eh-karte span{display:block;font:italic 800 30px/1.1 var(--kopf)}.eh-karte small{font:500 15px/1.3 Saira}
+.eh-karte.p1 b{color:#ffd21f}.eh-karte.p2 b{color:#dfe5f2}.eh-karte.p3 b{color:#f0a368}@keyframes ehrein{from{transform:translateX(-100%)}}@media(prefers-reduced-motion:reduce){.eh-karte{animation:none}}

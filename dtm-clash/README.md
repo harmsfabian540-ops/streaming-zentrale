@@ -9,6 +9,7 @@ Privates Rennmanager-Spiel zur DTM 2026. Kein offizielles Produkt der DTM.
 - `sonder.js`: zehn erfundene Sonderlackierungen (`SONDER` und Entwürfe `E.s_…`), Chance je Kiste steht in `data.js` bei `lack`
 - `modelle.js`: 3D-Netze und zwei Rundum-Aufnahmen (Poly Haven). Liegt nur im privaten Artefakt, nicht in diesem Repo. Neu bauen: große GLB mit der Seite in `werkzeug/schrumpfer/` verkleinern, mit `einlesen.py` abholen, mit `bau3.mjs <datei> <marke>` umwandeln, mit `bau4.mjs` zusammensetzen, Licht mit `hdr_bau.py` (Pfade darin anpassen)
 - `umwelt.js`: Kulisse der Strecken (Asphalt, Tribünen, Zäune, Berge, Lichter, Gischt)
+- `szenen.js`: Figuren, Boxencrew, Flutlicht und Siegerehrung
 - `view3d.js`: 3D-Ansicht (three.js 0.147, MIT-Lizenz)
 - `game.js`, `style.css`: Menüs, Rennbedienung, Autogalerie, Fotomodus, Speicherstand
 
