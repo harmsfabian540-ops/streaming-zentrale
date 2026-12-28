@@ -76,8 +76,11 @@ const Sim = (() => {
     if(c.zustand==='renn'&&r.gruen&&c.runde>1&&!r.sc&&!r.show) {
       const je=Math.min(1,8/S.runden), p=.008+(100-c.werte[2])*.0003+(c.tempo===2?.015:0)+(c.wear>.85?.07:0)+(r.regen>.4&&c.reifen!=='regen'?.09:0);
       const defekt=.0004+Math.max(0,100-c.auto.zuv)*.00003+(c.motor===2?.0012:0);
-      if(Math.random()<defekt*je&&c.runde<S.runden) { c.zustand='aus'; c.box=null; meldung(r,'aus',c); if(Math.random()<.65&&S.runden-c.runde>1){ r.sc=S.rundenzeit*1.5; meldung(r,'sc'); } return; }
-      if(Math.random()<p*je) { c.fehlerT=rnd(1.2,2.4); c.wear=Math.min(1,c.wear+.05); meldung(r,'fehler',c); }
+      const mein=c.wer==='ich'; if(mein){ // Belastung sammelt sich an, bei 1 passiert es. Vorher warnt der Funk
+        const r0=c.risiko||0,h0=c.hitze||0; c.risiko=Math.max(0,r0+(c.tempo===0?-.25:0)+Math.max(0,p*je-.009)/.14); c.hitze=Math.max(0,h0+(c.motor===2?.11+Math.max(0,70-c.auto.zuv)*.0012:c.motor===1?-.06:-.2));
+        if(c.risiko>=.6&&r0<.6)meldung(r,'warnR',c); if(c.hitze>=.6&&h0<.6)meldung(r,'warnM',c); }
+      if((mein?c.hitze>=1:Math.random()<defekt*je)&&c.runde<S.runden) { c.zustand='aus'; c.box=null; meldung(r,'aus',c); if(Math.random()<.65&&S.runden-c.runde>1){ r.sc=S.rundenzeit*1.5; meldung(r,'sc'); } return; }
+      if(mein?c.risiko>=1:Math.random()<p*je) { c.risiko=0; c.fehlerT=rnd(1.2,2.4); c.wear=Math.min(1,c.wear+.05); meldung(r,'fehler',c); }
     }
     if(c.auto_) kiDenken(r,c);
   }
@@ -111,12 +114,14 @@ const Sim = (() => {
         let block=null; for(let k=1;k<Z;k++){const o=kreis[(c.kp-k+Z)%Z],g=vorne(o,c);if(g>32)break;if(o.zustand!=='box'&&Math.abs(o.lat-c.lat)<2.2){block=o;break;}}
         const platz=(o,seite)=>{const z=o.lat+seite*2.55;if(Math.abs(z)>4.9)return -9;let q=5-Math.abs(z);for(const w of lauf)if(w!==c&&w!==o&&w.zustand!=='box'&&Math.abs(nah(w,c))<9&&Math.abs(w.lat-z)<2.2)q-=8;return q;};
         const seite=o=>{const a=platz(o,1),b=platz(o,-1);return Math.max(a,b)<-1?0:a>b?1:-1;};
+        // Gewonnenes Duell: dranbleiben, bis das Auto wirklich vorbei ist
+        if(c.jagt){ const o=c.jagt; c.jagtT-=dt; if(c.jagtT<=0||o.zustand!=='renn'||o.ziel||c.d>o.d+c.lang||r.sc>0)c.jagt=null; else { c.siegT=Math.max(c.siegT||0,1); o.opferT=Math.max(o.opferT||0,1); if(!c.ueber&&nah(o,c)<14){const s_=seite(o);if(s_){c.ueber=o;c.ueberT=4;c.seite=s_;}} } }
         if(block&&r.gruen&&!r.sc) { const gap=vorne(block,c), lang=Math.max(c.lang,block.lang), ueberrundet=c.d-block.d>S.L*.5, langsam=ueberrundet||block.zustand==='aus'||block.fehlerT>0||block.ziel>0&&!c.ziel||c.v-block.v>9;
           if(gap<26&&gap>6&&S.V[i]>48) v*=1.007;
           if(langsam&&c.ueber!==block){ const s_=seite(block); if(s_){c.ueber=block;c.ueberT=4;c.seite=s_;} }
           if(c.ueber!==block&&gap<lang+2.6){ const adv=(c.roh-block.roh)/block.roh; c.versuch-=dt;
             if(c.versuch<=0){ c.versuch=1; if(!(block.schildT>0)&&(adv>0||c.boostT>0)){ const p=clamp(.13+adv*9+(c.werte[0]-block.werte[1])*.004+(c.boostT>0?.36:0)-(block.boostT>0?.22:0)+(S.V[i]>48?.1:0),.03,.92);
-              if(Math.random()<p){ const s_=seite(block); if(s_){c.ueber=block;c.ueberT=6;c.seite=s_;} } else if(adv>.004) c.wear=Math.min(1,c.wear+.002);} } }
+              if(c.druckAuf!==block){c.druckAuf=block;c.druck=0;} c.druck+=p; if(c.druck>=1){ c.druck=0; const s_=seite(block); if(s_){c.ueber=block;c.ueberT=6;c.seite=s_;} } else if(adv>.004) c.wear=Math.min(1,c.wear+.002);} } }
           // Bremsen, bevor es kracht: erlaubte Geschwindigkeit aus dem freien Weg
           if(!(c.fehlerT>0)) v=Math.min(v,Math.sqrt(Math.max(0,block.v*block.v+2*20*(gap-lang-.35)))+(gap>lang+.35?.3:-.8));
         }
@@ -126,7 +131,7 @@ const Sim = (() => {
         for(let k=0;k<lauf.length;k++){const o=lauf[k];if(o===c||o.zustand==='box')continue;const g=Math.abs(nah(o,c));if(g>c.lang+1.2)continue;const q=c.lat-o.lat;if(Math.abs(q)<1.7)continue;latZ=q>0?Math.max(latZ,Math.min(4.9,o.lat+2.35)):Math.min(latZ,Math.max(-4.9,o.lat-2.35));}
         { const k=S.K[i],m=.36/Math.max(.02,Math.abs(k)); if(k*latZ>0) latZ=clamp(latZ,-m,m); } // in Haarnadeln nicht zu weit innen
         const rel=((c.d%S.L)+S.L)%S.L;
-        if(c.box&&rel>S.L*(1-S.box)&&rel<S.L*(1-S.box*.75)&&c.runde>=1&&c.runde<S.runden&&!c.ziel){ c.zustand='box'; c.gehalten=false; c.ueber=null; c.boxPos=-S.L*S.box*.72+c.i*S.L*S.box*1.6/r.autos.length; c.standzeit=clamp(9.4-.035*c.auto.box+c.schaden*6+rnd(-.4,.7)+(Math.random()<.04?3:0),5.5,18); c.standT=c.standzeit/S.skala; meldung(r,'einfahrt',c); }
+        if(c.box&&rel>S.L*(1-S.box)&&rel<S.L*(1-S.box*.75)&&c.runde>=1&&c.runde<S.runden&&!c.ziel){ c.zustand='box'; c.gehalten=false; c.ueber=null; c.boxPos=-S.L*S.box*.72+c.i*S.L*S.box*1.6/r.autos.length; c.standzeit=clamp(9.4-.035*c.auto.box+c.schaden*6+(c.wer==='ich'?0:rnd(-.4,.7)+(Math.random()<.04?3:0)),5.5,18); c.standT=c.standzeit/S.skala; meldung(r,'einfahrt',c); }
       }
       const beschl=v>c.v?(c.zustand==='box'?14:16):c.fehlerT>0||c.stossT>0?26:45; c.v+=clamp(v-c.v,-beschl*dt,beschl*dt); if(c.v<0)c.v=0;
       const quer=c.zustand==='box'||Math.abs(c.lat)>6?15:c.ueber?5.5:4.2; c.d0=c.d; c.d+=c.v*dt; { const box=c.zustand==='box'||Math.abs(c.lat)>6,ziel=clamp((latZ-c.lat)*(box?9:2.6),-quer,quer),m=(box?90:c.ueber?13:9)*dt; c.latV+=clamp(ziel-c.latV,-m,m); c.lat+=c.latV*dt; }
@@ -152,7 +157,7 @@ const Sim = (() => {
   const BREIT=2.12;
   function treffer(r,a,b,wucht) { if(r.t-(a.trefferT||-9)<2.5||!r.gruen||r.t+r.startT<3) return; a.trefferT=b.trefferT=r.t; const s=clamp(wucht/45,.02,.3);
     for(const [c,k] of [[a,1],[b,.7]]){ if(c.zustand!=='renn')continue; c.stossT=.7; c.schaden=Math.min(1,c.schaden+s*k); c.wear=Math.min(1,c.wear+.03*k); }
-    if(wucht>7&&Math.random()<.4) b.fehlerT=Math.max(b.fehlerT,1.3); r.funken=(r.funken||[]); r.funken.push({a:a.fahrer.nr,b:b.fahrer.nr,w:wucht}); meldung(r,'kontakt',a,wucht>7?'hart':'leicht',b); }
+    if(wucht>7&&(a.wer==='ich'||b.wer==='ich'?wucht>10:Math.random()<.4)) b.fehlerT=Math.max(b.fehlerT,1.3); r.funken=(r.funken||[]); r.funken.push({a:a.fahrer.nr,b:b.fahrer.nr,w:wucht}); meldung(r,'kontakt',a,wucht>7?'hart':'leicht',b); }
   function trennen(r,lauf,dt) { const S=r.S;
     for(let lauf_=0;lauf_<3;lauf_++) { const Z=lauf.length; for(const c of lauf)c.rel=((c.d%S.L)+S.L)%S.L; const kr=[...lauf].sort((a,b)=>b.rel-a.rel);
       for(let n=0;n<Z;n++) for(let j=1;j<Z;j++) { const h=kr[n],v=kr[(n-j+Z)%Z],g=((v.d-h.d)%S.L+S.L)%S.L; if(g>11) break; const L=Math.max(h.lang||4.95,v.lang||4.95); if(g>=L) continue;
@@ -162,11 +167,18 @@ const Sim = (() => {
           if(dv>3.2) treffer(r,h,v,dv); const fest=v.zustand==='aus'||v.v<1; h.d-=Math.min(laengs,.25+Math.max(0,h.d-(h.d0??h.d))); h.v=Math.min(h.v,Math.max(0,v.v-.2)); if(!fest&&dv>0) v.v+=dv*.25; }
         else { // Seite an Seite: auseinanderschieben
           const s=q>=0?1:-1, grenze=c=>c.zustand==='box'?17:c.zustand==='aus'?10:5.1, vh=v.zustand==='aus'||v.v<.5?0:.5; let hz=h.lat+s*u*(1-vh),vz=v.lat-s*u*vh; if(h.zustand!=='box'){const m=grenze(h);if(Math.abs(hz)>m){vz-=hz-Math.sign(hz)*m;hz=Math.sign(hz)*m;}} if(v.zustand!=='box'){const m=grenze(v);if(Math.abs(vz)>m){hz-=vz-Math.sign(vz)*m;vz=Math.sign(vz)*m;}} if((h.latV-v.latV)*s<0)h.latV=v.latV=(h.latV+v.latV)/2; h.lat=hz;v.lat=vz;
-          if(lauf_===0&&Math.random()<dt*.9) treffer(r,h,v,rnd(1.5,5)); }
+          if(lauf_===0&&(h.wer==='ich'||v.wer==='ich'?Math.abs(h.latV-v.latV)>3:Math.random()<dt*.9)) treffer(r,h,v,rnd(1.5,5)); }
       } } }
+  // Lage vor einem Überholversuch: nächste Kurve, Tempo, Reifen, Linie des Vordermanns. Nichts davon ist gewürfelt
+  function lage(r,a,b){ const S=r.S,i=idx(S,a.d),w=Math.round(230/S.ds); let v0=0,j=0,m=1e9; for(let k=0;k<w;k++){const v=S.V[(i+k)%S.N];if(v<m){m=v;j=k;}} for(let k=0;k<=j;k++)v0=Math.max(v0,S.V[(i+k)%S.N]);
+    let q=0; for(let k=Math.max(0,j-6);k<j+30;k++){const x=S.K[(i+k)%S.N];if(Math.abs(x)>Math.abs(q))q=x;} const ab=v0-m,art=ab>13?'hart':ab>4||m<46?'schnell':'gerade',hin=Math.sign(q)||1,o=(i+Math.round(j/2))%S.N,ta=tempoFaktor(r,a,o),tb=tempoFaktor(r,b,o),x=b.lat*hin;
+    const adv=(ta-tb)/tb; return {art,hin,weit:Math.round(j*S.ds/10)*10,kmh:adv*S.V[i]*3.6,deckt:x>1?'innen':x<-1?'aussen':'mitte',reifen:b.wear-a.wear,abgefahren:a.wear>.6,nass:r.regen>.35,
+      plus:clamp(adv*70,-2.5,2.5)+clamp((b.wear-a.wear)*3,-1.5,1.5)+clamp((a.werte[0]-b.werte[1])*.02,-1,1)}; }
+  // Wie gut passt ein Angriff zur Lage? Über 0 reicht es, wenn der Bremspunkt stimmt
+  function passt(l,zug,deckt=l.deckt){ return l.plus+(zug==='innen'?{hart:2,schnell:-.6,gerade:.2}[l.art]-(deckt==='innen'?3.5:0)-(l.nass?.5:0):zug==='aussen'?{hart:-.7,schnell:1.2,gerade:1.6}[l.art]-(deckt==='aussen'?3.5:0)+(l.nass?.8:0):{hart:1.4,schnell:.5,gerade:-1.8}[l.art]+(deckt==='mitte'?-1.8:1)-(l.abgefahren?1.2:0)); }
   // Ausgang eines Duells auf die Strecke bringen: a greift an, b verteidigt, s ist die Seite von a
   function duell(r,a,b,ok,s){ if(Math.abs(b.lat+s*2.55)>4.9)s=-s; a.ueber=null;
-    if(ok){ a.ueber=b;a.ueberT=7;a.seite=s;a.siegT=5;a.versuch=2;b.opferT=3.5;b.versuch=6;b.ueber=null; } else { a.versuch=7;a.opferT=2.2;a.wear=Math.min(1,a.wear+.015);b.siegT=1.5; } }
+    if(ok){ a.ueber=b;a.ueberT=11;a.seite=s;a.siegT=8;a.versuch=2;b.boostT=0;b.opferT=6;a.jagt=b;a.jagtT=16;b.versuch=6;b.ueber=null; } else { a.versuch=9;a.siegT=0;a.jagt=null;a.opferT=3.5;a.wear=Math.min(1,a.wear+.015);b.siegT=1.5; } }
   function boost(r,c,k=1,t=4.5){ if(c.boost<=0||c.boostT>0||c.zustand!=='renn'||!r.gruen||r.sc>0) return false; c.boost--; c.boostT=t; c.boostK=k; return true; }
   function ergebnis(r) {
     const S=r.S; for(const c of r.autos){ c.gesamt=c.zustand==='aus'?1e9-c.d:((c.ziel||r.t+(S.runden*S.L-c.d)/(S.L/S.rundenzeit))-0)*S.skala; if(c.zustand!=='aus'){c.strafe=(c.stopps?0:30)+(c.extra||0);c.gesamt+=c.strafe;} }
@@ -174,6 +186,6 @@ const Sim = (() => {
   }
   // Abstand in Rennsekunden
   const abstand=(r,a,b)=>(a.ziel&&b.ziel?b.ziel-a.ziel:Math.max(0,(a.d-b.d)/(r.S.L/r.S.rundenzeit)))*r.S.skala;
-  return {REIFEN,baueStrecke,qualifying,wetter,neu,schritt,boost,duell,ergebnis,abstand,idx,clamp,rnd};
+  return {REIFEN,baueStrecke,qualifying,wetter,neu,schritt,boost,duell,lage,passt,ergebnis,abstand,idx,clamp,rnd};
 })();
 if (typeof module !== 'undefined') module.exports = Sim;

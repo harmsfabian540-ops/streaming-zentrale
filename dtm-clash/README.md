@@ -42,7 +42,7 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 
 ## Entscheidungen im Rennen (`aktion.js`, `aktion.css`)
 
-- **Duelle:** Nah an einem Gegner wird es Zeitlupe. Angriff innen, außen oder antäuschen, Abwehr innen zu, außen zu oder abwarten. `Sim.duell` bringt den Ausgang auf die Strecke.
+- **Duelle:** Nah an einem Gegner wird es Zeitlupe. Kein Zufall: `Sim.lage` misst Kurve, Tempo, Reifen und Linie, `Sim.passt` bewertet den gewählten Zug, dazu kommt der selbst getroffene Bremspunkt. `Sim.duell` bringt den Ausgang auf die Strecke. Auch Fahrfehler und Defekte der eigenen Autos folgen nur aus Reifen, Tempo und Motormodus, mit Warnung am Funk.
 - **Boxenstopp:** Vier Räder, viermal im grünen Bereich tippen. **Boost:** Balken im Grünen stoppen, je genauer, desto stärker und länger.
 - **Überraschungen:** Etwa eine je Runde (Trümmer, Rauch, Schauer, Teamstreit und mehr), dazu Safety-Car, Regen und Erinnerung an den Pflichtstopp.
 - **Aufträge** mit Münzen und Boost als Lohn, **Aktionskarten:** drei von neun, vor dem Rennen gewählt.
