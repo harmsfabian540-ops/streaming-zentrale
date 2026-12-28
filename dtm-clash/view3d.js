@@ -6,13 +6,8 @@ class View3D {
     this.cam=new T.PerspectiveCamera(42,1,.3,1800); this.env=this.umgebung(); this.envS=this.umgebung(true); this.autoCache={}; this.kamera='tv'; this.cp=new T.Vector3(0,20,40); this.cl=new T.Vector3(); this.unten=0; this.oben=0; this.garage();
   }
   leinwand(w,h,fn){ const c=document.createElement('canvas'); c.width=w;c.height=h; fn(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=4; return t; }
-  // Lichtumgebung mit echter Helligkeit (Sonne, Wolken, Horizont) für Spiegelungen im Lack
-  umgebung(studio){ const T=THREE,W=512,H=256,d=new Float32Array(W*H*4),n=(x,y)=>{let s=0;for(let o=1;o<5;o++)s+=Math.sin(x*o*2.1+o*o)*Math.cos(y*o*3.7+o*1.7)/o;return s*.5+.5;};
-    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const e=(y/H-.5)*2,az=x/W*6.283;let c; // e: -1 unten, 1 oben
-      if(studio){c=e<-.02?[.05,.07,.16]:[.1,.13,.3];if(e>.28&&e<.62&&(x%128)>18&&(x%128)<110)c=[3.2,3.3,3.5];if(e>.8)c=[1.6,1.7,1.9];if(e>-.02&&e<.05)c=[.7,.75,.9];}
-      else if(e<0){const g=.1+.05*n(az*3,e*9);c=e<-.12?[g,g,g*1.03]:[g*.8,g*1.05,g*.5];}
-      else {const w=Math.max(0,n(Math.cos(az)*2+3,e*4+Math.sin(az)*2)-.45)*1.8,h=Math.pow(1-e,3);c=[.16+.55*h+w*.9,.32+.5*h+w*.85,.72+.3*h+w*.6];const tr=.07+.05*Math.abs(Math.sin(az*17)*Math.cos(az*41));if(e<tr)c=[.035,.055,.03];const s=Math.hypot((az-2.1)*Math.cos(e*1.57),(e-.55)*1.57);if(s<.07)c=[42,38,32];else if(s<.4)c=c.map((q,i)=>q+(.4-s)*[2.6,2.2,1.7][i]);}
-      const i=(y*W+x)*4;d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=1;}
+  // Echte Rundum-Aufnahme (Wiese am Morgen oder Fotostudio) für Spiegelungen im Lack
+  umgebung(studio){ const T=THREE,[W,H,b]=LICHT[studio?'studio':'aussen'],s=atob(b),d=new Float32Array(W*H*4); for(let i=0;i<W*H;i++){const f=Math.pow(2,s.charCodeAt(i*4+3)-128)/255;for(let k=0;k<3;k++)d[i*4+k]=s.charCodeAt(i*4+k)*f;d[i*4+3]=1;}
     const t=new T.DataTexture(d,W,H,T.RGBAFormat,T.FloatType);t.mapping=T.EquirectangularReflectionMapping;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true; const p=new T.PMREMGenerator(this.r),e=p.fromEquirectangular(t).texture;p.dispose();t.dispose();return e; }
   // Schwache Geräte: erst Auflösung senken, dann Schatten aus
   sparen(){ this.stufe=(this.stufe||0)+1; if(this.stufe===1)this.r.setPixelRatio(Math.min(devicePixelRatio||1,1.25)); else if(this.stufe===2){this.r.setPixelRatio(1);if(this.sonne)this.sonne.castShadow=false;} this.groesse(this.w,this.h,this.unten,this.oben); }
@@ -110,6 +105,8 @@ class View3D {
     else if(an==='heli'){ hart=this.kb!=='h';this.kb='h';z.set(pos.x+Math.cos(t*.05)*34,pos.y+46*schmal,pos.z+Math.sin(t*.05)*34);b.copy(pos);fov=40; }
     else { hart=this.kb!=='c';this.kb='c';this.punkt(fokus.d+.35,fokus.lat,z);z.y+=1.42;this.punkt(fokus.d+16,fokus.lat*.7,b);b.y+=.6;fov=70; }
     if(hart){this.cp.copy(z);this.cl.copy(b);} else { const a=an==='tv'?1:1-Math.exp(-dt*(an==='cockpit'?60:9));this.cp.lerp(z,a);this.cl.lerp(b,an==='tv'?1-Math.exp(-dt*14):a); }
+    // Detailstufen: nur die nächsten Autos mit vollem Netz, TV-Kamera zählt mit Zoom
+    const zo=Math.tan(fov/114.6)*2.1,N=(this.stufe||0)>1?1:(this.stufe||0)?2:4,nah=[...this.autos.values()].filter(q=>q.visible).map(q=>[q.position.distanceTo(this.cp)*zo,q]).sort((x,y)=>x[0]-y[0]); nah.forEach(([e,q],i)=>q.detail(i<N&&e<(q.dn?25:21)));
     this.cam.position.copy(this.cp); this.cam.lookAt(this.cl); this.cam.fov=fov; this.cam.updateProjectionMatrix();
     if(this.regen.visible){this.regen.position.set(this.cp.x,this.cp.y-12-((t*32)%8),this.cp.z);}
     this.r.render(this.sc,this.cam); }
