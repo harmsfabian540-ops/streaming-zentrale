@@ -20,8 +20,8 @@ const FAHRER = [
   [29,'Bastian Buus','BUU','Land-Motorsport','Porsche 911 GT3 R','porsche',['#d1121f','#12141c','#ffffff'],66,0,[40,38,40,41,38,37]],
   [10,'Marco Mapelli','MAP','ABT Sportsline','Lamborghini Temerario GT3','mid',['#0c1026','#e0182a','#ffc906'],57,0,[39,41,38,39,40,37]],
   [84,'Tom Kalender','KAL','Mercedes-AMG Team Landgraf','Mercedes-AMG GT3','front',['#f6f6f7','#d0141f','#d0141f'],49,0,[41,36,36,37,38,39]],
-  [16,'Timo Glock','GLO','Dörr Motorsport','McLaren 720S GT3 Evo','mid',['#14161c','#2f8dff','#d3202c'],30,0,[36,41,40,39,40,41]],
-  [19,'Maximilian Paul','PAU','TGI Team by GRT','Lamborghini Temerario GT3','mid',['#0d0d10','#b8934a','#ffffff'],14,0,[39,36,34,36,36,42]],
+  [16,'Timo Glock','GLO','Dörr Motorsport','McLaren 720S GT3 Evo','mid',['#14161c','#ff7a1f','#1550b8'],30,0,[36,41,40,39,40,41]],
+  [19,'Maximilian Paul','PAU','TGI Team by GRT','Lamborghini Temerario GT3','mid',['#b8934a','#0d0d10','#14214f'],14,0,[39,36,34,36,36,42]],
   [8,'Nicolas Baert','BAE','Comtoyou Racing','Aston Martin Vantage GT3','front',['#e6ff14','#0b6b58','#0b6b58'],8,0,[36,36,35,36,37,36]],
 ].map(a => ({nr:a[0],name:a[1],kurz:a[2],team:a[3],auto:a[4],bau:a[5],farben:a[6],punkte:a[7],selten:a[8],werte:a[9],werbung:({91:'KÜS',90:'KÜS',80:'Ravenol',48:'Mann-Filter',22:'adidas',84:'febi',3:'Shell Helix',11:'Schaeffler',14:'BWT',69:'Red Bull',7:'Mascot',8:'Mascot',25:'YUKAtel',16:'YUKAtel',36:'Ravenol',64:'speedlink',130:'Red Bull',10:'Red Bull',63:'TGI',19:'TGI',29:'Eibach'})[a[0]],marke:{Porsche:'porsche','Mercedes-AMG':'mercedes',BMW:'bmw',Ferrari:'ferrari',Aston:'aston',McLaren:'mclaren',Ford:'ford',Lamborghini:'lamborghini'}[a[4].split(' ')[0]]}));
 // Eigene Fahrer: frei erfunden. Team, Auto und Farben kommen aus der Karriere.
