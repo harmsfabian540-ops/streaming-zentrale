@@ -73,7 +73,7 @@ const Sim = (() => {
     if(c.runde>1){ c.letzte=(r.t-c.rundeStart)*S.skala; if(!c.beste||c.letzte<c.beste)c.beste=c.letzte; } c.rundeStart=r.t;
     if(c.runde>S.runden){ c.ziel=r.t; meldung(r,'ziel',c); return; }
     c.laune=rnd(-1,1)*(.009-.00006*c.werte[2]);
-    if(c.zustand==='renn'&&r.gruen&&c.runde>1&&!r.sc) {
+    if(c.zustand==='renn'&&r.gruen&&c.runde>1&&!r.sc&&!r.show) {
       const p=.008+(100-c.werte[2])*.0003+(c.tempo===2?.015:0)+(c.wear>.85?.07:0)+(r.regen>.4&&c.reifen!=='regen'?.09:0);
       const defekt=.0004+Math.max(0,100-c.auto.zuv)*.00003+(c.motor===2?.0012:0);
       if(Math.random()<defekt&&c.runde<S.runden) { c.zustand='aus'; c.box=null; meldung(r,'aus',c); if(Math.random()<.65&&S.runden-c.runde>1){ r.sc=S.rundenzeit*1.5; meldung(r,'sc'); } return; }
