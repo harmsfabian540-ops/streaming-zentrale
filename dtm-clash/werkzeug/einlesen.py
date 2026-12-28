@@ -13,7 +13,7 @@ for m,t in T.items():
     print(m,len(t),sorted(t)==list(range(len(t))))
     u=gzip.decompress(b''.join(base64.b64decode(t[i]) for i in sorted(t))); open(f'modelle_ein/{m}.bin','wb').write(u)
     n=struct.unpack('<I',u[:4])[0]; J=json.loads(u[4:4+n]); B=u[4+n:]
-    print(J['asset']); print('nodes',len(J['nodes']),'netze',len(J['netze']),'bilder',{k:v[1] for k,v in J['bilder'].items()})
+    print(json.dumps(J["asset"])); print('nodes',len(J['nodes']),'netze',len(J['netze']),'bilder',{k:v[1] for k,v in J['bilder'].items()})
     for i,M in enumerate(J['materialien']): print(i,M['name'],json.dumps(M['pbr'])[:130],M.get('alpha'))
     def mat(n):
         if 'matrix' in n: return np.array(n['matrix']).reshape(4,4).T
@@ -25,7 +25,7 @@ for m,t in T.items():
         if 'mesh' in n:
             for p in J['netze'][n['mesh']]['prims']:
                 o,c=p['pos']['d']; q=np.frombuffer(B,np.uint16,c,o).reshape(-1,3)/65535.; lo,hi=np.array(p['pos']['lo']),np.array(p['pos']['hi']); v=(lo+q*(hi-lo))@W[:3,:3].T+W[:3,3]
-                print(n.get('name','')[:34],'|',J['materialien'][p['mat']]['name'] if p.get('mat') is not None else None,'|',p['idx']['d'][1]//3 if 'idx' in p else 0,'|',v.min(0).round(2),v.max(0).round(2))
+                print(n.get('name','')[:34],'|',J['materialien'][p['mat']]['name'] if p.get('mat') is not None else None,'|',p['idx']['d'][1]//3 if 'idx' in p else 0,'|',v.min(0).round(3),v.max(0).round(3))
         for k in n.get('children',[]): geh(k,W)
     for r in J['scenes'][J.get('scene',0)]['nodes']: geh(r,np.eye(4))
     for k,(o,c) in J['bilder'].items(): open(f'modelle_ein/{m}_{k}.jpg','wb').write(B[o:o+c])
