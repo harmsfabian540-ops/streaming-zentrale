@@ -82,9 +82,9 @@ const SERIEN = [
   ['Junior-Team',380,900,2600,52,59,[6,0]],['Kundenteam',560,1500,4300,62,66,[3,7]],['Werksteam',780,2500,7000,73,74,[5,1]],['DTM-Elite',1050,4000,11000,85,82,[7,3,6]],
 ].map((a,i)=>({nr:i+1,name:a[0],flaggen:a[1],einsatz:a[2],gewinn:a[3],auto:a[4],fahrer:a[5],strecken:a[6]}));
 const KISTEN = {
-  bronze:{name:'Boxen-Kiste',zeit:180,karten:9,stapel:3,muenzen:[80,160],credits:[1,3],chance:[.8,.19,.01],preis:30},
-  silber:{name:'Podium-Kiste',zeit:1800,karten:22,stapel:4,muenzen:[250,450],credits:[3,7],chance:[.66,.29,.05],preis:90},
-  gold:{name:'Meister-Kiste',zeit:10800,karten:50,stapel:5,muenzen:[800,1400],credits:[8,16],chance:[.5,.36,.14],preis:240},
+  bronze:{name:'Boxen-Kiste',zeit:180,karten:9,stapel:3,muenzen:[80,160],credits:[1,3],chance:[.8,.19,.01],lack:.03,preis:30},
+  silber:{name:'Podium-Kiste',zeit:1800,karten:22,stapel:4,muenzen:[250,450],credits:[3,7],chance:[.66,.29,.05],lack:.1,preis:90},
+  gold:{name:'Meister-Kiste',zeit:10800,karten:50,stapel:5,muenzen:[800,1400],credits:[8,16],chance:[.5,.36,.14],lack:.3,preis:240},
 };
 const PUNKTE = [25,20,16,13,11,10,9,8,7,6,5,4,3,2,1], QUALI_PUNKTE = [3,2,1];
 // Eigene Bilder: Datei in bilder/ legen und hier mit Startnummer eintragen, z. B. fahrer:{17:'bilder/fahrer-17.png'}

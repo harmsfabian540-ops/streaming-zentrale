@@ -163,7 +163,7 @@ const Lack = (() => {
       // Steinschlag und Reifenabrieb an den Seiten unten
       const r=zuf(f.nr+3); z.seite(()=>{for(let i=0;i<gr*.5;i++){z.g.fillStyle=`rgba(20,18,16,${r()*.3})`;z.g.fillRect(-2.5+r()*5,.1+r()**2*.35,.008,.006);}}); }
     const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.flipY=false;t.anisotropy=8;t.z=z;return t; }
-  const nummer=f=>({7:'007',8:'008'})[f.nr]||String(f.nr), entwurf=f=>f.eigen?E.eigen:E[f.design??f.nr]||E.eigen;
+  const nummer=f=>({7:'007',8:'008'})[f.nr]||String(f.nr), entwurf=f=>f.sonder?E['s_'+f.sonder]:f.eigen?E.eigen:E[f.design??f.nr]||E.eigen;
   // Lackmaterial: wählt je Bildpunkt Seite, Oberseite, Front/Heck, Flügel oder Spiegel
   function lack(f,fm,env,gr){ const t=karte(f,fm,gr),m=new THREE.MeshPhysicalMaterial({envMap:env,metalness:t.z.metall??.15,roughness:t.z.rau??.42,clearcoat:t.z.matt?.25:1,clearcoatRoughness:t.z.matt?.35:.03,envMapIntensity:.8,side:THREE.DoubleSide}), C=c=>({value:new THREE.Color(c)});
     m.onBeforeCompile=s=>{ Object.assign(s.uniforms,{lk:{value:t},sp:C(t.z.spiegel),fw:C(t.z.fluegel),sw:{value:new THREE.Vector4(...(fm.sw||[0,0,0,0]))},fl:{value:new THREE.Vector2(...fm.fl)},sz:{value:new THREE.Vector4(...fm.sp)}});
@@ -175,14 +175,14 @@ const Lack = (() => {
         vec3 cv=texture2D(lk,vec2(lP.z>0.?clamp(lP.x,-1.04,1.04)+1.05:3.15-clamp(lP.x,-1.04,1.04),5.5-clamp(lP.y,.01,.89))*M).rgb;
         float fk=.4*smoothstep(.7,.8,abs(lP.x))*step(lP.y,.88)*step(abs(lP.z),1.2), o=smoothstep(-.02,.02,a.y*1.05-max(a.x,a.z)-fk), v=abs(lP.z)>1.75?smoothstep(-.02,.02,a.z-a.x*1.1):0.;
         vec3 c=mix(mix(cs,cv,v),co,o); if(lP.z<fl.x&&lP.y>fl.y)c=abs(lP.x)>.86?vec3(.012):a.x>.5?vec3(.012):fw; if(abs(lP.x)>sz.x&&lP.y>sz.y&&lP.z>sz.z&&lP.z<sz.w)c=sp; if(lP.y<sw.x||(lP.z<sw.y&&lP.y<sw.z)||(lP.z>sw.w&&sw.w>0.&&lP.y<sw.x+.05))c=vec3(.012); diffuseColor.rgb*=c; }`); };
-    m.customProgramCacheKey=()=>'lack'; return [m,t.z]; }
+    m.customProgramCacheKey=()=>'lack'; m.addEventListener('dispose',()=>t.dispose()); return [m,t.z]; }
   // Windschutzscheibe ausmessen: Oberkante als Bogen y = y0 - k·x²
   function scheibe(g,ab=0){ const P=g.attributes.position,N=g.attributes.normal,b=Array(6).fill(-9);for(let i=0;i<P.count;i++){const x=Math.abs(P.getX(i)),j=Math.floor(x/.1);if(j<6&&P.getZ(i)>-.3&&N.getZ(i)*Math.sign(N.getY(i)||1)>.12&&Math.abs(N.getX(i))<.6)b[j]=Math.max(b[j],P.getY(i));} const y0=b[0],k=Math.max(0,(y0-Math.max(b[4],b[5]))/.22); return {y0:y0+ab,k:isFinite(k)?k:0}; }
   function glas(f,sch,env){ const cv=document.createElement('canvas');cv.width=512;cv.height=160;const g=cv.getContext('2d'),t=new THREE.CanvasTexture(cv); g.fillStyle='#08090b';g.fillRect(0,0,512,44);g.textBaseline='middle';g.textAlign='center';g.fillStyle='#ffd400';g.font='italic 800 36px '+F;g.fillText('DTM',256,24);g.fillRect(24,8,30,28);g.fillRect(458,8,30,28);g.fillStyle='#fff';g.font='italic 700 22px '+F;g.fillText((f.name||'').split(' ').slice(1).join(' ').toUpperCase(),370,25,130);g.font='italic 800 78px '+F;g.fillStyle='rgba(255,255,255,.92)';g.fillText(nummer(f),98,98,120);
     t.encoding=THREE.sRGBEncoding;t.anisotropy=8;t.flipY=false; const m=new THREE.MeshPhysicalMaterial({envMap:env,color:'#07090d',metalness:0,roughness:.04,transparent:true,opacity:.62,envMapIntensity:1.3,side:THREE.DoubleSide,depthWrite:false}),{y0,k}=sch;
     m.onBeforeCompile=s=>{ Object.assign(s.uniforms,{gt:{value:t},gy:{value:new THREE.Vector2(y0,k)}}); s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 lP,lN;').replace('#include <begin_vertex>','#include <begin_vertex>\nlP=position;lN=normal;');
       s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 lP,lN;uniform sampler2D gt;uniform vec2 gy;').replace('#include <map_fragment>',`{ vec2 q=vec2(lP.x/1.3+.5,(gy.x-gy.y*lP.x*lP.x-lP.y)/.29); vec4 b=texture2D(gt,clamp(q,0.,1.)); if(lP.z>-.35&&abs(lN.x)<.72&&lN.z*sign(lN.y)>.1&&q.y>-.4&&q.y<1.&&abs(lP.x)<.64){diffuseColor.rgb=mix(diffuseColor.rgb,b.rgb,b.a);diffuseColor.a=max(diffuseColor.a,b.a);} }`); };
-    m.customProgramCacheKey=()=>'glas'; return m; }
+    m.customProgramCacheKey=()=>'glas'; m.addEventListener('dispose',()=>t.dispose()); return m; }
   // Schrift auf dem Heckflügel: Lage aus dem Modell messen
   function fluegel(teile,z,fm){ if(!z.fluegelText)return null; let P=[];for(const g of teile){const a=g?.attributes.position;if(!a)continue;for(let i=0;i<a.count;i+=3){ if(a.getY(i)<fm.fl[1]-.05||a.getZ(i)>fm.fl[0]-.05)continue; for(let k=0;k<3;k++){const u=i+k,v=i+(k+1)%3,p=a.getX(u)-.07,q=a.getX(v)-.07;if(p*q<0){const t=p/(p-q);P.push([a.getZ(u)+(a.getZ(v)-a.getZ(u))*t,a.getY(u)+(a.getY(v)-a.getY(u))*t]);}} }} if(P.length<4)return null;
     const gip=Math.max(...P.map(p=>p[1]));P=P.filter(p=>p[1]>gip-.1);const zs=P.map(p=>p[0]),a=Math.min(...zs),b=Math.max(...zs),d=(b-a)*.36,hoch=(u,v)=>Math.max(-9,...P.filter(p=>p[0]>=u&&p[0]<=v).map(p=>p[1])),y0=hoch(a,a+d),y1=hoch(b-d,b); if(y0<0||y1<0||b-a<.08)return null;

@@ -6,9 +6,10 @@ Privates Rennmanager-Spiel zur DTM 2026. Kein offizielles Produkt der DTM.
 - `sim.js`: Rennsimulation, Test mit `node test.js <strecke>` oder `node test.js balance|karriere|kollision`
 - `auto3d.js`: baut aus den Netzen die acht GT3-Autos (Zonen, Räder, Helm, nahe und ferne Fassung)
 - `lack.js`: Lackierungen 2026 als Zeichnung, je Startnummer ein Entwurf in `E`. Für #16 und #19 gab es keine Fotovorlage, sie sind an das Teamauto angelehnt. `E.eigen` ist das Muster für Karriereautos
+- `sonder.js`: zehn erfundene Sonderlackierungen (`SONDER` und Entwürfe `E.s_…`), Chance je Kiste steht in `data.js` bei `lack`
 - `modelle.js`: 3D-Netze und zwei Rundum-Aufnahmen (Poly Haven). Liegt nur im privaten Artefakt, nicht in diesem Repo. Neu bauen: große GLB mit der Seite in `werkzeug/schrumpfer/` verkleinern, mit `einlesen.py` abholen, mit `bau3.mjs <datei> <marke>` umwandeln, mit `bau4.mjs` zusammensetzen, Licht mit `hdr_bau.py` (Pfade darin anpassen)
 - `view3d.js`: 3D-Ansicht (three.js 0.147, MIT-Lizenz)
-- `game.js`, `style.css`: Menüs, Rennbedienung, Speicherstand
+- `game.js`, `style.css`: Menüs, Rennbedienung, Autogalerie, Fotomodus, Speicherstand
 
 Eigene Bilder in `bilder/` legen und in `data.js` bei `BILDER` eintragen.
 

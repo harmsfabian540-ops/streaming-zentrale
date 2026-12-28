@@ -34,6 +34,7 @@ const Auto3D = (() => {
     o.raeder=[]; for(const [x,z] of [[M.xv,M.rv],[-M.xv,M.rv],[M.xh,M.rh],[-M.xh,M.rh]]){const p=new T.Group(),w=new T.Group(),q=(g,k,l,c)=>{const e=new T.Mesh(g,k);e.castShadow=!!c;w.add(e);o[l].push(e);if(l==='nah'&&x<0)e.rotation.y=Math.PI;return e;};
       q(G.reif,mat.reif,'fern',1);q(G.felge,mat.felge,'fern');q(G.scheibe,mat.scheibe,'fern'); q(G.reif2,mat.reif,'nah',1);q(G.felge2,mat.felge,'nah');q(G.scheibe2,mat.scheibe,'nah');
       const b=(z>0?M.rb:M.rbh)/2,s=q(G.schrift,mat.schrift,'nah');s.rotation.y=x>0?Math.PI/2:-Math.PI/2;s.position.x=x>0?M.rb/2+.004:-M.rb/2-.004;if(G.sattel){const e=new T.Mesh(G.sattel,mat.sattel);if(x<0)e.rotation.y=Math.PI;p.add(e);o.nah.push(e);}p.position.set(x,RAD,z);p.add(w);p.w=w;o.add(p);o.raeder.push(p);}
+    o.weg=()=>{L.lack.dispose();L.glas.dispose();if(L.fluegel){L.fluegel.material.map.dispose();L.fluegel.material.dispose();L.fluegel.geometry.dispose();}};
     o.detail=n=>{if(o.dn===n)return;o.dn=n;o.nah.forEach(e=>e.visible=n);o.fern.forEach(e=>e.visible=!n);}; o.detail(true);
     const sch=m(new T.PlaneGeometry(2.7,5.5),schatten);sch.rotation.x=-Math.PI/2;sch.position.y=.03; return o; }
   return {baue,MARKEN:Object.keys(ZONEN),geteilt:()=>new Set(Object.values(cache).flatMap(c=>[...Object.values(c.g),...Object.values(c.g.echt).flatMap(x=>Object.values(x))]))};
