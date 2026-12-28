@@ -5,7 +5,7 @@ Privates Rennmanager-Spiel zur DTM 2026. Kein offizielles Produkt der DTM.
 - `data.js`: Fahrer, Teile, Strecken, Serien, Kisten, eigene Bilder (`BILDER`)
 - `sim.js`: Rennsimulation, Test mit `node test.js <strecke>` oder `node test.js balance|karriere|kollision`
 - `auto3d.js`: baut aus den Netzen die acht GT3-Autos (Zonen, Räder, Helm, nahe und ferne Fassung)
-- `lack.js`: Lackierungen 2026 als Zeichnung, je Startnummer ein Entwurf in `E`. #16/#25 und #19/#63 nach Teamfotos 2026: Die Teamautos sind fast gleich, #16 hat blaue statt orange Spiegel, #19 das blaue MEYLE-Feld. `E.eigen` ist das Muster für Karriereautos
+- `lack.js`: Lackierungen 2026 als Zeichnung, je Startnummer ein Entwurf in `E`, alle nach offiziellen Teamfotos 2026. `z.platten` (Haube) und `z.heck` (Heck) legen Schilder über dunkle Bauteile, `z.felge` färbt die Felgen, `gi` in `ZONEN` (auto3d.js) hält den Grill innen schwarz. `E.eigen` ist das Muster für Karriereautos
 - `sonder.js`: zehn erfundene Sonderlackierungen (`SONDER` und Entwürfe `E.s_…`), Chance je Kiste steht in `data.js` bei `lack`
 - `modelle.js`: 3D-Netze und zwei Rundum-Aufnahmen (Poly Haven). Liegt nur im privaten Artefakt, nicht in diesem Repo. Neu bauen: große GLB mit der Seite in `werkzeug/schrumpfer/` verkleinern, mit `einlesen.py` abholen, mit `bau3.mjs <datei> <marke>` umwandeln, mit `bau4.mjs` zusammensetzen, Licht mit `hdr_bau.py` (Pfade darin anpassen)
 - `view3d.js`: 3D-Ansicht (three.js 0.147, MIT-Lizenz)
