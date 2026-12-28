@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Auto-Schrumpfer</title>
+<meta name="claude:search" content="Kleines Werkzeug für das Spiel DTM Clash. Man wählt eine große 3D-Autodatei (GLB oder ZIP mit glTF), sie wird auf dem eigenen Gerät verkleinert und in der privaten Datenbank der Seite für Claude abgelegt. Blau und rot, eine Spalte, ein großer Auswahlknopf.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@1,800&family=Saira:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:#1b3bd6;color:#fff;font:17px/1.5 Saira,system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:36px 20px 48px}
+h1{font:italic 800 46px/1.05 "Saira Condensed","Arial Narrow",sans-serif;margin:0 0 8px}p{margin:0 0 20px}
+label{display:grid;place-items:center;gap:4px;text-align:center;min-height:190px;padding:20px;background:#ff3b1d;border-radius:8px;cursor:pointer;font:italic 800 32px/1.1 "Saira Condensed","Arial Narrow",sans-serif}
+label small{font:400 16px/1.4 Saira,system-ui,sans-serif}label:focus-within{outline:4px solid #2ee6ff;outline-offset:3px}label.aus{opacity:.55;pointer-events:none}
+input{position:absolute;opacity:0;width:1px;height:1px}
+#lauf{margin-top:22px;padding:18px;background:#0a1663;border-radius:8px}#text{margin:0 0 10px;font-weight:700;overflow-wrap:anywhere}
+#bahn{height:14px;background:#24348f;border-radius:7px;overflow:hidden}#balken{height:100%;width:0;background:#2ee6ff}
+#lauf.fehler{background:#8c1705}#lauf.fehler #bahn{display:none}#lauf.fertig{background:#0c6b3d}
+</style></head><body><main>
+<h1>Auto-Schrumpfer</h1>
+<p>Wähle dein Auto aus. Es wird hier auf deinem Gerät verkleinert und dann privat für Claude abgelegt.</p>
+<label id="feld">Datei auswählen<small>GLB, oder ZIP mit glTF. 59 MB sind kein Problem.</small><input type="file" id="datei"></label>
+<div id="lauf" role="status" aria-live="polite" hidden><p id="text"></p><div id="bahn"><div id="balken"></div></div></div>
+</main>
+<script src="schrumpf.js"></script></body></html>

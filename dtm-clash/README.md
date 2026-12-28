@@ -5,7 +5,7 @@ Privates Rennmanager-Spiel zur DTM 2026. Kein offizielles Produkt der DTM.
 - `data.js`: Fahrer, Teile, Strecken, Serien, Kisten, eigene Bilder (`BILDER`)
 - `sim.js`: Rennsimulation, Test mit `node test.js <strecke>` oder `node test.js balance|karriere|kollision`
 - `auto3d.js`: formt das Netz auf die acht GT3-Marken um, dazu Grill, Leuchten, Flügel und Lackierung
-- `modelle.js`: 3D-Netz (Ferrari 458 von vicent091036, Sketchfab, aus den three.js-Beispielen) und zwei Rundum-Aufnahmen (Poly Haven). Liegt nur im privaten Artefakt, weil die Lizenz des Modells nicht geprüft ist. Neu bauen mit `werkzeug/hdr_bau.py` und `werkzeug/bau.mjs` (Pfade darin anpassen)
+- `modelle.js`: 3D-Netz (Ferrari 458 von vicent091036, Sketchfab, aus den three.js-Beispielen) und zwei Rundum-Aufnahmen (Poly Haven). Liegt nur im privaten Artefakt, weil die Lizenz des Modells nicht geprüft ist. Neu bauen mit `werkzeug/hdr_bau.py` und `werkzeug/bau.mjs` (Pfade darin anpassen). Eigene Markenmodelle: große GLB mit der Seite in `werkzeug/schrumpfer/` verkleinern, mit `werkzeug/einlesen.py` abholen, mit `werkzeug/bau2.mjs` umwandeln. Der Ford Mustang GT3 stammt von vecarz (https://sketchfab.com/heynic), CC BY 4.0, vereinfacht
 - `view3d.js`: 3D-Ansicht (three.js 0.147, MIT-Lizenz)
 - `game.js`, `style.css`: Menüs, Rennbedienung, Speicherstand
 
