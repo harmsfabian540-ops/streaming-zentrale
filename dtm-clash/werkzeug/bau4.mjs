@@ -1,0 +1,3 @@
+// Fügt alle modell_<marke>.json und die Lichtaufnahmen zu modelle.js zusammen
+import fs from 'fs';const aus={};for(const n of fs.readdirSync('..').filter(n=>/^modell_\w+\.json$/.test(n)))aus[n.slice(7,-5)]=JSON.parse(fs.readFileSync('../'+n));
+fs.writeFileSync('/home/user/streaming-zentrale/dtm-clash/modelle.js','// Erzeugt. 3D-Modelle: Quellen und Lizenzen im README. Lichtaufnahmen: Poly Haven.\nconst MODELLE='+JSON.stringify(aus)+';\nconst LICHT='+fs.readFileSync('../hdr.json','utf8')+';\n');console.log(Object.keys(aus).join(),fs.statSync('/home/user/streaming-zentrale/dtm-clash/modelle.js').size);

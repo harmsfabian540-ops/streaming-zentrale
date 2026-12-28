@@ -4,11 +4,27 @@ Privates Rennmanager-Spiel zur DTM 2026. Kein offizielles Produkt der DTM.
 
 - `data.js`: Fahrer, Teile, Strecken, Serien, Kisten, eigene Bilder (`BILDER`)
 - `sim.js`: Rennsimulation, Test mit `node test.js <strecke>` oder `node test.js balance|karriere|kollision`
-- `auto3d.js`: formt das Netz auf die acht GT3-Marken um, dazu Grill, Leuchten, Flügel und Lackierung
-- `modelle.js`: 3D-Netz (Ferrari 458 von vicent091036, Sketchfab, aus den three.js-Beispielen) und zwei Rundum-Aufnahmen (Poly Haven). Liegt nur im privaten Artefakt, weil die Lizenz des Modells nicht geprüft ist. Neu bauen mit `werkzeug/hdr_bau.py` und `werkzeug/bau.mjs` (Pfade darin anpassen). Eigene Markenmodelle: große GLB mit der Seite in `werkzeug/schrumpfer/` verkleinern, mit `werkzeug/einlesen.py` abholen, mit `werkzeug/bau2.mjs` umwandeln. Der Ford Mustang GT3 stammt von vecarz (https://sketchfab.com/heynic), CC BY 4.0, vereinfacht; der Porsche 911 GT3 R rennsport von Ddiaz Design (https://sketchfab.com/ddiaz-design), CC BY-NC-SA 4.0 (nur nicht-kommerziell), vereinfacht
+- `auto3d.js`: baut aus den Netzen die acht GT3-Autos (Zonen, Räder, Helm, nahe und ferne Fassung)
+- `lack.js`: Lackierungen 2026 als Zeichnung, je Startnummer ein Entwurf in `E`. Für #16 und #19 gab es keine Fotovorlage, sie sind an das Teamauto angelehnt. `E.eigen` ist das Muster für Karriereautos
+- `modelle.js`: 3D-Netze und zwei Rundum-Aufnahmen (Poly Haven). Liegt nur im privaten Artefakt, nicht in diesem Repo. Neu bauen: große GLB mit der Seite in `werkzeug/schrumpfer/` verkleinern, mit `einlesen.py` abholen, mit `bau3.mjs <datei> <marke>` umwandeln, mit `bau4.mjs` zusammensetzen, Licht mit `hdr_bau.py` (Pfade darin anpassen)
 - `view3d.js`: 3D-Ansicht (three.js 0.147, MIT-Lizenz)
 - `game.js`, `style.css`: Menüs, Rennbedienung, Speicherstand
 
 Eigene Bilder in `bilder/` legen und in `data.js` bei `BILDER` eintragen.
 
 `bilder/maini.jpg` (Foto für das Tutorial) liegt nur im privaten Artefakt, nicht in diesem öffentlichen Repo. Fehlt es, läuft das Tutorial ohne Bild.
+
+## 3D-Modelle
+
+Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerziell genutzt.
+
+| Auto | Urheber | Lizenz |
+| --- | --- | --- |
+| BMW M4 GT3 | vecarz | CC BY-NC-SA 4.0 |
+| Ferrari 296 GT3 | vecarz | CC BY-NC 4.0 |
+| Ford Mustang GT3 | vecarz | CC BY 4.0 |
+| Mercedes-AMG GT3 | VTX | CC BY-NC-SA 4.0 |
+| Porsche 911 GT3 R | Ddiaz Design | CC BY-NC-SA 4.0 |
+| Lamborghini Temerario GT3 | BMW'S Lost Proxy | CC BY 4.0 |
+| McLaren 720S GT3 | Dave Love SketchFab | CC BY 4.0 |
+| Aston Martin Vantage GT3 (2013) | OUTPISTON | CC BY-NC-SA 4.0 |
