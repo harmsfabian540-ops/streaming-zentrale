@@ -47,7 +47,7 @@ const Szenen=(()=>{
     for(const c of zahl){ const g=v.autos.get(c.fahrer.nr); if(g.radAb){g.raeder.forEach(q=>q.w.visible=true);g.radAb=false;} const imStopp=c.zustand==='box'&&c.boxPos!=null, d=imStopp?c.boxPos:platz(S,r,c);
       v.punkt(d,I*15.6,p); if(c.zustand==='aus'||p.distanceTo(v.cp)>(v.kamera==='heli'?75:105))continue; const ry=Math.atan2(p.tx,p.tz),f=c.fahrer; L.basis(p,ry); const K=kleid(v,f,'crew',c.wer==='ich'?1024:512);
       if(!imStopp){ if((v.stufe||0)<2&&p.distanceTo(v.cp)*Math.tan(v.cam.fov/114.6)*2.1<42)for(const k of [0,1])L.person(-I*(1.75+.25*((c.i+k)%2)),0,k*1.1-.6,I*PI/2+(c.i%3-1)*.25,{...steht(c.i*3+k,t),id:f.nr+'w'+k,farben:K}); continue; }
-      const P=stand(S,c,g.T); if(P>=1)g.nach=(g.nach||0)+dt;else {g.nach=0;g.altR=c.reifen;g.neuR=c.box||c.reifen;}
+      const P=stand(S,c,g.T); if(P>=1)g.nach=(g.nach||0)+(v.zweit?0:dt);else {g.nach=0;g.altR=c.reifen;g.neuR=c.box||c.reifen;}
       const hub=.14*weich(.07,.13,P)*(1-weich(.86,.92,P)), alt=Sim.REIFEN[g.altR].farbe,neu=Sim.REIFEN[g.neuR].farbe, y0=.35; g.position.y+=hub;
       g.raeder.forEach((q,k)=>{ const hx=q.position.x,hz=q.position.z,s=Math.sign(hx),spur=s===I,vorn=hz>0,ri=vorn?1:-1, ziel=[hx+s*.78,hz], aussen=[-I*1.95,hz+(vorn?.2:-.2)], W=spur?[[-I*1.8,ri*3.1],[I*.5,ri*3.05],[I*1.75,ri*2.7],ziel]:[aussen,ziel];
         const hin=weich(0,.17,P),rueck=weich(.79,.97,P), da=P>=.17&&P<.79, w=weg(W,da?1:P<.5?hin:1-rueck), ph=w.s*SCHRITT+k; let o,ry2;

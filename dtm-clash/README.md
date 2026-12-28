@@ -39,3 +39,12 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 - `truhe.js`: 3D-Truhen als Vorschaubild und als Bühne zum Öffnen. Der Ablauf (ein Tippen je Fundstück) steht in `game.js` bei „Truhe öffnen“. Die Beute ist schon vor der Bühne gutgeschrieben.
 - Gesamtwertung: `fRat`, `aRat`, `tRat`, `gRat` in `game.js`.
 - Fahren: Die Rechnung läuft fest mit 60 Schritten je Sekunde, `View3D.gleiten` macht daraus weiche Zwischenbilder für jede Bildrate. `View3D.messen` senkt bei Bedarf die Auflösung, `View3D.vorbereiten` lädt alles vor dem Start.
+
+## Entscheidungen im Rennen (`aktion.js`, `aktion.css`)
+
+- **Duelle:** Nah an einem Gegner wird es Zeitlupe. Angriff innen, außen oder antäuschen, Abwehr innen zu, außen zu oder abwarten. `Sim.duell` bringt den Ausgang auf die Strecke.
+- **Boxenstopp:** Vier Räder, viermal im grünen Bereich tippen. **Boost:** Balken im Grünen stoppen, je genauer, desto stärker und länger.
+- **Überraschungen:** Etwa eine je Runde (Trümmer, Rauch, Schauer, Teamstreit und mehr), dazu Safety-Car, Regen und Erinnerung an den Pflichtstopp.
+- **Aufträge** mit Münzen und Boost als Lohn, **Aktionskarten:** drei von neun, vor dem Rennen gewählt.
+- **Zu zweit:** Geteiltes Bild am selben Gerät, jeder hat ein Auto. Hochkant oben und unten, quer links und rechts. Tasten A, S, D, W und J, K, L, I.
+- „Ingenieur entscheidet“ schaltet Duelle, Boxenspiel, Boost-Balken und Fragen ab. Je Fahrer ist höchstens ein Fenster offen.
