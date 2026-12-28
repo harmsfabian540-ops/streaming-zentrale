@@ -1,0 +1,11 @@
+// Zweiter Schritt zu bau5.py: Detailstufen rechnen, alles klein packen. node bau5.mjs roh.json falten.jpg ../mensch.js <Ordner mit meshoptimizer>
+import fs from 'fs'; import {pathToFileURL} from 'url'; import path from 'path';
+const [,,ein,bild,aus,mo]=process.argv; const {MeshoptSimplifier:S}=await import(pathToFileURL(path.join(mo,'index.js')).href); await S.ready;
+const r=JSON.parse(fs.readFileSync(ein)); let P=[],N=[],U=[],F=[],G=[],B=[],W=[],I=[],H=[];
+for(const t of r.teile){ const b=P.length/3; for(const [z,q] of [[P,t.p],[N,t.nn],[U,t.u],[F,t.f],[G,t.g],[B,t.b],[W,t.w]])for(const x of q)z.push(x); for(const i of t.i)(t.n==='hans'?H:I).push(i+b); }
+const nV=P.length/3, fp=new Float32Array(P), att=new Float32Array(nV*7); for(let i=0;i<nV;i++){att.set([N[i*3],N[i*3+1],N[i*3+2],F[i*2],F[i*2+1],U[i*2],U[i*2+1]],i*7);}
+const stufe=(ix,ziel,fehler)=>{const [q,e]=S.simplifyWithAttributes(new Uint32Array(ix),fp,3,att,7,[.35,.35,.35,2,2,.4,.4],null,ziel*3,fehler,[]);console.log(ix.length/3,'→',q.length/3,e.toFixed(4));return [...q];};
+const st=[[I,H],[stufe(I,9000,.02),stufe(H,260,.05)],[stufe(I,2600,.12),stufe(H,90,.2)]], ix=[],ber=[]; for(const [a,b] of st){ber.push([ix.length,a.length,b.length]);for(const q of [a,b])for(const i of q)ix.push(i);}
+const mi=[0,1,2].map(k=>P.reduce((m,x,i)=>i%3===k&&x<m?x:m,9)),ma=[0,1,2].map(k=>P.reduce((m,x,i)=>i%3===k&&x>m?x:m,-9)), b=(A,l)=>Buffer.from(new A(l).buffer).toString('base64');
+const o={p:b(Uint16Array,P.map((x,i)=>Math.round((x-mi[i%3])/(ma[i%3]-mi[i%3])*65535))),mi,ma,n:b(Int8Array,N.map(x=>Math.round(x*127))),u:b(Uint16Array,U.map(x=>Math.round(Math.min(1,Math.max(0,x))*65535))),f:b(Uint16Array,F.map(x=>Math.round(Math.min(1,Math.max(0,x))*65535))),g:b(Uint8Array,G.map(x=>Math.round(x*255))),b:b(Uint8Array,B),w:b(Uint8Array,W.map(x=>Math.round(x*255))),i:b(Uint16Array,ix),st:ber,knochen:r.knochen,gelenke:r.gelenke,falten:'data:image/jpeg;base64,'+fs.readFileSync(bild).toString('base64')};
+if(nV>65535)throw Error('zu viele Punkte'); fs.writeFileSync(aus,'// Erstellt mit werkzeug/bau5: Rennfahrer aus MakeHuman-Daten (CC0), Helm und HANS selbst gebaut\nconst MENSCH='+JSON.stringify(o)+';\n'); console.log(nV,'Punkte',ber,(fs.statSync(aus).size/1024|0)+' KB');

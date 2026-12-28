@@ -177,8 +177,7 @@ const Lack = (() => {
   for(const t of ['febi','bilstein','joyn','uponu','medion','rapoo','fairtronics','windhager','comtoyou','comtoyou racing','RoboMarkets','tel','bihler','www.febi.com','Shell'])LOGO[t]=[RUND,900,0]; LOGO.speedlink=[RUND,900,1];
   const FLAGGEN={91:'at',90:'ch',29:'dk',11:'de',3:'za',80:'de',22:'at',48:'fr',84:'de',14:'it',69:'nl',130:'de',63:'it',10:'it',19:'de',25:'de',16:'de',7:'dk',8:'be',36:'in',64:'de'}, FARBE={de:['#111','#d00','#fc0'],at:['#d22','#fff','#d22'],nl:['#b01c2e','#fff','#1e4488'],in:['#f93','#fff','#138808'],es:['#c60b1e','#ffc400','#c60b1e'],za:['#e03c31','#007a4d','#001489'],pl:['#fff','#fff','#d2143a'],fr:['#0055a4','#fff','#ef4135'],it:['#008c45','#f4f5f0','#cd212a'],be:['#111','#fdda24','#ef3340']};
   // Werkzeugkasten zum Malen: alle Maße in Metern. a = Längsachse z (vorn +), y = Höhe, x = quer
-  function karte(f,fm,gr){ const N=Math.min(2048,gr*2),cv=document.createElement('canvas');cv.width=cv.height=N; const g=cv.getContext('2d'); g.scale(N/B,N/H);
-    let S=1; // Leserichtung in der aktuellen Ansicht
+  function pinsel(g,f,fm){ let S=1; // Leserichtung in der aktuellen Ansicht
     const schr=(t,x,y,h,c,mw,w=0,kursiv=1,font=F)=>{ g.save();g.translate(x,y);g.scale(S,-1);g.rotate(w);g.scale(.01,.01);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round'; let b=mw?mw*100:undefined; const L=font===F&&LOGO[t]; g.font=`${kursiv?'italic ':''}800 ${h*138}px ${font}`; if(L){b??=g.measureText(t).width*1.3;b||=g.measureText(t).width*1.3;g.font=`${L[2]?'italic ':''}${L[1]} ${h*(L[0]===SERIFE?150:134)}px ${L[0]}`;}
       if(z.rand){g.strokeStyle=z.rand[0];g.lineWidth=z.rand[1]*200;g.strokeText(t,0,h*5,b);} g.fillStyle=c;g.fillText(t,0,h*5,b);g.restore(); };
     const sicht=(x,y,b,h,ox,oy,sx,fn,s)=>{ z.s=s; g.save();g.beginPath();g.rect(x,y,b,h);g.clip();g.translate(ox,oy);g.scale(sx,-1);S=s;fn(s);g.restore();S=z.s=1; };
@@ -212,6 +211,10 @@ const Lack = (() => {
       redbull(a,y,h){ z.kreis('#ffc906',a,y+h*.62,h*.42); z.stier(a-S*h*.62,y+h*.6,h*.62,'#d3142b',S); z.stier(a+S*h*.62,y+h*.6,h*.62,'#d3142b',-S); g.save();g.lineJoin='round';for(let i=0;i<8;i++)schr('Red Bull',a+Math.cos(i*.785)*h*.045,y-h*.28+Math.sin(i*.785)*h*.045,h*.72,'#fff',h*2.6,0,0);schr('Red Bull',a,y-h*.28,h*.72,'#d3142b',h*2.6,0,0);g.restore(); },
       tafel(a,y,b){ const h=b*1.55; g.save();g.translate(a,y);g.scale(S,1); const s=S;S=1; z.p('#fff',[-b/2,-h/2],[b/2,-h/2],[b/2,h/2],[-b/2,h/2]);z.p('#0b8f4d',[-b/2,h*.2],[b/2,h*.2],[b/2,h/2],[-b/2,h/2]);z.p('#ffcb05',[-b/2,-h/2],[b/2,-h/2],[b/2,-h*.24],[-b/2,-h*.24]); schr('DEKRA',0,h*.345,h*.2,'#fff',b*.9,0,0);schr(z.nr,0,-h*.015,h*.36,'#111',b*.9,0,0);schr('ADAC',0,-h*.37,h*.2,'#111',b*.9,0,0);S=s;g.restore(); },
       pirelli(a,y,b){ z.schild('PIRELLI',a,y,b,b*.24,'#ffcb05','#d3151c'); } };
+    return z; }
+  // Flagge als kleines Rechteck, Mitte a/y
+  function flagge(z,la,a,y,b,h){ const F3=FARBE[la],l=a-b/2,u=y-h/2,k=(c,x0,x1,y0,y1)=>z.p(c,[l+x0*b,u+y0*h],[l+x1*b,u+y0*h],[l+x1*b,u+y1*h],[l+x0*b,u+y1*h]); if(F3)F3.forEach((c,i)=>['fr','it','be'].includes(la)?k(c,i/3,(i+1)/3,0,1):k(c,0,1,(2-i)/3,(3-i)/3)); else if(la==='ch'){k('#d2143a',0,1,0,1);k('#fff',.2,.8,.4,.6);k('#fff',.42,.58,.15,.85);} else if(la==='gb'){k('#012169',0,1,0,1);k('#fff',0,1,.33,.67);k('#fff',.4,.6,0,1);k('#c8102e',0,1,.4,.6);k('#c8102e',.44,.56,0,1);} else{const [c,d]=la==='se'?['#006aa7','#fecc00']:la==='fi'?['#fff','#003580']:['#d2143a','#fff'];k(c,0,1,0,1);k(d,0,1,.42,.58);k(d,.3,.42,0,1);} }
+  function karte(f,fm,gr){ const N=Math.min(2048,gr*2),cv=document.createElement('canvas');cv.width=cv.height=N; const g=cv.getContext('2d'); g.scale(N/B,N/H); const z=pinsel(g,f,fm),{seite,text:schr}=z;
     z.nr=nummer(f); const e=entwurf(f); e(z);
     if(e!==E.raster){ z.seite(()=>{ const a=z.nrTuer??fm.rv-.95; z.tafel(a,z.nrY??.56,.27); if(z.pir!==null)z.pirelli(...(z.pir||[fm.rv+.63,.32,.26])); }); const [a,x,b]=z.nrHaube; z.haube(a,x,()=>z.tafel(0,0,b),.22);
       // Name und Flagge an der Dachkante
@@ -263,5 +266,5 @@ const Lack = (() => {
   // Messraster zum Entwickeln
   E.raster=z=>{ z.grund('#c9cfd8'); const g=z.g,gitter=(a0,a1,b1)=>{for(let a=a0;a<=a1;a+=.25){z.linie(a%1===0?'#d00':'#334',.006,[a,0],[a,b1]);}for(let b=0;b<=b1;b+=.25){z.linie(b%.5===0?'#06c':'#789',.006,[a0,b],[a1,b]);if(b)for(let a=a0+.125;a<a1;a+=.5)z.text(b+'',a,b,.05,'#06c',0,0,0);}for(let a=a0;a<=a1;a+=.25)for(const b of [.4,.65,.9])z.text(a+'',a,b,.05,'#b00',0,0,0);}; z.seite(()=>gitter(-2.5,2.5,1.25)); z.vorn(()=>gitter(-1,1,.9)); z.hinten(()=>gitter(-1,1,.9));
     z.oben(()=>{for(let a=-2.5;a<=2.5;a+=.25)z.linie(a%1===0?'#d00':'#334',.006,[a,0],[a,1]);for(let b=0;b<=1;b+=.25)z.linie(b%.5===0?'#06c':'#789',.006,[-2.5,b],[2.5,b]);}); for(let a=-2.5;a<=2.5;a+=.25)for(const x of [-.6,-.1,.4])z.schrift(a+'',a,x,.05,'#b00'); };
-  return {E,auto,scheibe,SCHRIFTEN:['400 40px "Archivo Black"','700 40px "Zilla Slab"','900 40px Nunito','italic 900 40px Nunito']};
+  return {E,auto,scheibe,pinsel,flagge,FLAGGEN,FARBE,SCHRIFTEN:['400 40px "Archivo Black"','700 40px "Zilla Slab"','900 40px Nunito','italic 900 40px Nunito']};
 })();
