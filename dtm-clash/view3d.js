@@ -11,7 +11,9 @@ class View3D {
     const t=new T.DataTexture(d,W,H,T.RGBAFormat,T.FloatType);t.mapping=T.EquirectangularReflectionMapping;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true; const p=new T.PMREMGenerator(this.r),e=p.fromEquirectangular(t).texture;p.dispose();t.dispose();return e; }
   // Schwache Geräte: erst Auflösung senken, dann Schatten aus
   sparen(){ this.stufe=(this.stufe||0)+1; if(this.stufe===1)this.r.setPixelRatio(Math.min(devicePixelRatio||1,1.25)); else if(this.stufe===2){this.r.setPixelRatio(1);if(this.sonne)this.sonne.castShadow=false;} this.groesse(this.w,this.h,this.unten,this.oben); }
-  groesse(w,h,unten=0,oben=0){ this.w=w;this.h=h;this.unten=unten;this.oben=oben; this.r.setSize(w,h,false); this.cam.aspect=w/h; this.cam.setViewOffset(w,h,0,Math.round((unten-oben)/2),w,h); this.cam.updateProjectionMatrix(); }
+  groesse(w,h,unten=0,oben=0){ this.w=w;this.h=h;this.unten=unten;this.oben=oben; this.r.setSize(w,h,false); this.cam.aspect=w/h; this.mitte(oben); }
+  // Bildmitte in den freien Bereich schieben, den Anzeigen oben und unten übrig lassen
+  mitte(oben){ this.cam.setViewOffset(this.w,this.h,0,Math.round((this.unten-oben)/2),this.w,this.h); }
 
   // ---------- Auto ----------
   merge(l){ const p=[],n=[]; for(let [g,x,y,z,rx=0,ry=0,rz=0] of l){ const m=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx,ry,rz)).setPosition(x,y,z); g=(g.index?g.toNonIndexed():g.clone()).applyMatrix4(m); p.push(...g.attributes.position.array); n.push(...g.attributes.normal.array); } const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(p,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3)); return g; }
@@ -79,7 +81,7 @@ class View3D {
     // Regen
     const rp=new Float32Array(1500*6);for(let i=0;i<1500;i++){const x=(Math.random()-.5)*70,y=Math.random()*30,z=(Math.random()-.5)*70;rp.set([x,y,z,x+.05,y+.9,z],i*6);} const rg=new T.BufferGeometry();rg.setAttribute('position',new T.BufferAttribute(rp,3)); this.regen=new T.LineSegments(rg,new T.LineBasicMaterial({color:'#dce7f5',transparent:true,opacity:.45}));this.regen.visible=false;this.regen.frustumCulled=false;s.add(this.regen);
     // Fernsehkameras am Streckenrand
-    this.tv=[];const n=Math.round(S.L/95);for(let i=0;i<n;i++){const d=(i+.5)*S.L/n,k=Sim.idx(S,d);let l=(S.linie[k]>0?-1:1)*12.8; if(Math.sign(l)===I&&nahBox(k))l=-l; this.tv.push({d,p:this.punkt(d,l).clone().add(new T.Vector3(0,3+(i%3)*1.6,0))});}
+    this.tv=[];const n=Math.round(S.L/95);for(let i=0;i<n;i++){const d=(i+.5)*S.L/n,k=Sim.idx(S,d);let l=(S.linie[k]>0?-1:1)*12.8; if(Math.sign(l)===I&&nahBox(k))l=-l; this.tv.push({d,p:this.punkt(d,l).clone().add(new T.Vector3(0,3+(i%3)*1.6,0)),nah:this.punkt(d,l*.76).clone().add(new T.Vector3(0,3.4+(i%3)*1.2,0))});}
     this.kb=null; }
   schild(t,laenge,bg,fg){ const m=new THREE.MeshLambertMaterial({map:this.leinwand(512,64,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font='italic 800 52px "Saira Condensed",Arial Narrow,Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2+3);}),side:THREE.DoubleSide}); m.map.wrapS=THREE.RepeatWrapping; m.laenge=laenge; m.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <map_fragment>','diffuseColor*=texture2D(map,gl_FrontFacing?vUv:vec2(-vUv.x,vUv.y));');}; return m; }
   wandBand(l,y0,y1,von,bis,mat,filter){ const S=this.S,pos=[],uv=[],ix=[],p=new THREE.Vector3(),L=mat.laenge||10,r=l>0?-1:1; for(let i=von;i<=bis;i++){this.punkt(i*S.ds,l,p);pos.push(p.x,p.y+y0,p.z,p.x,p.y+y1,p.z);const u=r*i*S.ds/L;uv.push(u,0,u,1);if(i<bis&&(!filter||i%5||true)){if(filter&&!(this._f=(i-von)%5===0?filter(((i%S.N)+S.N)%S.N):this._f))continue;const k=(i-von)*2;l>0?ix.push(k,k+1,k+2,k+1,k+3,k+2):ix.push(k,k+2,k+1,k+1,k+2,k+3);}}
@@ -104,14 +106,14 @@ class View3D {
     const g=this.autos.get(fokus.fahrer.nr),pos=g.position; this.sonne.target.position.copy(pos); this.sonne.position.set(pos.x+60,pos.y+95,pos.z+42); const z=new THREE.Vector3(),b=new THREE.Vector3(),an=this.kamera; let fov=50,hart=false,schmal=this.cam.aspect<.8?1.35:1;
     // Fotomodus: freie Kamera um das Auto, bleibt über dem Boden
     if(this.foto){ const q=this.foto,e=q.weit*schmal; hart=true;this.kb=null; b.copy(pos).setY(pos.y+.55+q.hoch); z.set(b.x+Math.sin(q.gier+g.rotation.y)*Math.cos(q.neig)*e,b.y+Math.sin(q.neig)*e,b.z+Math.cos(q.gier+g.rotation.y)*Math.cos(q.neig)*e); z.y=Math.max(z.y,pos.y+.18,this.hoehe(z.x,z.z)+.3); fov=q.fov; }
-    else if(an==='tv'){ let m=null,md=1e9;const rel=((fokus.d%S.L)+S.L)%S.L;for(const q of this.tv){let e=Math.abs(q.d-rel-6);e=Math.min(e,S.L-e);if(e<md){md=e;m=q;}} hart=this.kb!==m;this.kb=m;z.copy(m.p);b.copy(pos).setY(pos.y+.6);const e=z.distanceTo(pos);fov=Math.max(15,Math.min(62,2*Math.atan(7.5*schmal/e)*57.3)); }
+    else if(an==='tv'){ let m=null,md=1e9;const rel=((fokus.d%S.L)+S.L)%S.L;for(const q of this.tv){let e=Math.abs(q.d-rel-6);e=Math.min(e,S.L-e);if(e<md){md=e;m=q;}} hart=this.kb!==m;this.kb=m;const hk=schmal>1;z.copy(hk?m.nah:m.p);b.copy(pos).setY(pos.y+.6);const e=z.distanceTo(pos);fov=Math.max(9,Math.min(62,2*Math.atan((hk?7.4:5.8)/e)*57.3)); }
     else if(an==='jagd'){ hart=this.kb!=='j';this.kb='j';this.punkt(fokus.d-8*schmal,fokus.lat*.7,z);z.y+=3.9*schmal;this.punkt(fokus.d+12,fokus.lat*.6,b);b.y+=.6;fov=56; }
     else if(an==='heli'){ hart=this.kb!=='h';this.kb='h';z.set(pos.x+Math.cos(t*.05)*34,pos.y+46*schmal,pos.z+Math.sin(t*.05)*34);b.copy(pos);fov=40; }
     else { hart=this.kb!=='c';this.kb='c';this.punkt(fokus.d+.35,fokus.lat,z);z.y+=1.42;this.punkt(fokus.d+16,fokus.lat*.7,b);b.y+=.6;fov=70; }
-    if(hart){this.cp.copy(z);this.cl.copy(b);} else { const a=an==='tv'?1:1-Math.exp(-dt*(an==='cockpit'?60:9));this.cp.lerp(z,a);this.cl.lerp(b,an==='tv'?1-Math.exp(-dt*14):a); }
+    if(hart){this.cp.copy(z);this.cl.copy(b);} else { const a=an==='tv'?1:1-Math.exp(-dt*(an==='cockpit'?60:9));this.cp.lerp(z,a);this.cl.lerp(b,an==='tv'?1-Math.exp(-dt*45):a); }
     // Detailstufen: nur die nächsten Autos mit vollem Netz, TV-Kamera zählt mit Zoom
     const zo=Math.tan(fov/114.6)*2.1,N=(this.stufe||0)>1?1:(this.stufe||0)?2:4,nah=[...this.autos.values()].filter(q=>q.visible).map(q=>[q.position.distanceTo(this.cp)*zo,q]).sort((x,y)=>x[0]-y[0]); nah.forEach(([e,q],i)=>q.detail(i<N+(this.foto?3:0)&&e<(q.dn?25:21)));
-    this.cam.position.copy(this.cp); this.cam.lookAt(this.cl); this.cam.fov=fov; this.cam.updateProjectionMatrix();
+    this.cam.position.copy(this.cp); this.cam.lookAt(this.cl); this.cam.fov=fov; this.mitte(an==='tv'&&!this.foto?this.tvOben||0:this.oben);
     if(this.regen.visible){this.regen.position.set(this.cp.x,this.cp.y-12-((t*32)%8),this.cp.z);}
     this.r.render(this.sc,this.cam); }
   // Das zuletzt gezeichnete Bild als Leinwand mit Filter und Schriftzug. Muss direkt nach dem Zeichnen laufen

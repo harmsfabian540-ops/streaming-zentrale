@@ -103,3 +103,5 @@ input{width:100%;font:600 18px Saira,sans-serif;padding:10px 12px;border:2px sol
 /* Quer am Handy: Karte darf die Pulte nicht berühren, sonst blendet Chrome das 3D-Bild aus */
 @media(max-height:560px){#karte{width:104px;height:104px;top:calc(60px + var(--ob))}#fotoK{top:calc(60px + var(--ob));right:124px}}
 @media(max-height:385px){#karte{width:76px;height:76px}#fotoK{right:96px}}
+/* Hochkant: kleine Tabelle, damit das Auto frei bleibt */
+@media(max-width:599px) and (orientation:portrait){#stand{width:112px;font-size:13px;top:calc(71px + var(--ob))}#stand div{height:18px;gap:4px;grid-template-columns:17px 5px 1fr auto;padding:0 5px 0 3px}#stand i{height:11px}#stand em{font-size:12px}}
