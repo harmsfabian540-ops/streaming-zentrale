@@ -50,7 +50,7 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 - „Ingenieur entscheidet“ schaltet Duelle, Boxenspiel, Boost-Balken und Fragen ab. Je Fahrer ist höchstens ein Fenster offen.
 - **Flaggen:** Band ganz oben, Leuchttafeln an der Strecke und Farbe auf der Karte. Gelb gilt nur an der Stelle (Dreher, Trümmer, stehendes Auto), Safety-Car und Rot überall. Rot kommt höchstens einmal je Rennen, bei schwerem Unfall oder zu viel Regen, mit freier Reifenwahl und Neustart (`Sim.rot`, `Sim.neustart`).
 - **Abstand im Feld:** `luft` in `sim.js`. Etwa ein Drittel der Gegner greift je Runde an, der Rest hält Abstand.
-- **Qualifying (`quali.js`):** eine Runde je Fahrer, vier Bremspunkte, ohne Zufall. Sonst gilt die Zeit vom Ingenieur.
+- **Qualifying (`quali.js`):** eine Runde je Fahrer, vier Kurven, ohne Zufall. Am roten Tor drücken und halten, am grünen loslassen. Geisterauto = Zeit des Schnellsten. Sonst gilt die Zeit vom Ingenieur.
 - **Gegner:** drei Stärken (`STUFEN` in `game.js`), Fahrweisen in `data.js` (`ARTEN`, für das Spiel ausgedacht). `st.zuege` merkt sich die letzten Züge, `st.groll` harte Treffer.
 - **Funkstimme (`stimme.js`):** Sprachausgabe des Geräts. Ohne deutsche Stimme bleibt es beim Text. Im Tutorial wird nichts vorgelesen.
 - **Schäden:** `beule` in `lack.js` knickt Ecken ein, bricht Frontteile und den halben Heckflügel ab und zeichnet Kratzer.
