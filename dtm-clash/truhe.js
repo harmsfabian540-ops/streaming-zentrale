@@ -31,7 +31,7 @@ const Truhe=(()=>{
   const licht=(s,A)=>{ const T=THREE; s.add(new T.HemisphereLight('#dfe8ff','#1b1420',.35)); const a=new T.DirectionalLight('#ffffff',.9);a.position.set(3,6,6);const b=new T.DirectionalLight(A.licht,.7);b.position.set(-5,3,-3);s.add(a,b); };
   const bilder={};
   // Vorschaubild mit durchsichtigem Grund, einmal je Art
-  function bild(v,art){ if(bilder[art])return bilder[art]; const T=THREE,s=new T.Scene(),W=360,H=300; licht(s,ART[art]); const g=baue(v,art); g.rotation.y=-.42; s.add(g); const c=new T.PerspectiveCamera(24,W/H,.1,50); c.position.set(0,2.7,7.9);c.lookAt(0,.86,0); const rt=new T.WebGLRenderTarget(W,H,{samples:4,encoding:T.sRGBEncoding}),r=v.r; r.setClearColor(0,0);r.setRenderTarget(rt);r.clear();r.render(s,c);const px=new Uint8Array(W*H*4);r.readRenderTargetPixels(rt,0,0,W,H,px);r.setRenderTarget(null);rt.dispose();g.weg();
+  function bild(v,art){ if(art in bilder)return bilder[art]; const T=THREE,s=new T.Scene(),W=360,H=300; licht(s,ART[art]); const g=baue(v,art); g.rotation.y=-.42; s.add(g); const c=new T.PerspectiveCamera(24,W/H,.1,50); c.position.set(0,2.7,7.9);c.lookAt(0,.86,0); const rt=new T.WebGLRenderTarget(W,H,{samples:4,encoding:T.sRGBEncoding}),r=v.r; r.setClearColor(0,0);r.setRenderTarget(rt);r.clear();r.render(s,c);const px=new Uint8Array(W*H*4);r.readRenderTargetPixels(rt,0,0,W,H,px);r.setRenderTarget(null);rt.dispose();g.weg();
     const q=document.createElement('canvas');q.width=W;q.height=H;const x=q.getContext('2d'),im=x.createImageData(W,H);for(let y=0;y<H;y++)im.data.set(px.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4);x.putImageData(im,0,0); return bilder[art]=q.toDataURL('image/png'); }
   // ---------- Bühne ----------
   let B=null; const N=130;
@@ -66,5 +66,5 @@ const Truhe=(()=>{
     // Kamera: Truhe rückt nach dem Öffnen nach unten und macht Platz für die Karte
     B.beben=Math.max(0,B.beben-dt); const e=B.ruhig?0:B.beben*B.beben*.5; B.hoch=(B.hoch??0)+((hoch?1:0)-(B.hoch??0))*(1-Math.exp(-dt*6)); const weit=eng?9.4:8.2; cam.fov=eng?44:34; cam.aspect=w/h; cam.position.set((Math.random()-.5)*e,3.1+(Math.random()-.5)*e,weit+B.hoch*(eng?1.8:1.4)); cam.lookAt(0,1,0); cam.setViewOffset(w,h,0,-Math.round(h*(.05+.25*B.hoch)),w,h); v.r.render(B.s,cam); }
   function zu(){ if(!B)return; B.g.weg(); B.s.background?.dispose?.(); B.s.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!Array.isArray(o.material)){o.material.map?.dispose();o.material.dispose();}}); B=null; }
-  return {bild,auf,oeffnen,stoss,lauf,zu,get an(){return !!B;},FARBE};
+  return {bild,hat:a=>a in bilder,fehlt:a=>{bilder[a]='';},auf,oeffnen,stoss,lauf,zu,get an(){return !!B;},FARBE};
 })();

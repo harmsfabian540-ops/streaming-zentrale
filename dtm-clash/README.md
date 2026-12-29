@@ -72,4 +72,6 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
   - Nachwuchs: Sichtung, Training und Aufstieg. Aufsteiger stehen in `st.junior` und werden beim Laden hinter die 21 Grundfahrer in `TALENTE` gehängt.
   - Boxencrew: drei Stationen mit je acht Stufen. Jede Stufe macht den Stopp im Rennen 0,07 s schneller.
 - `zentrale.js`: 3D-Bühnen fürs Teamleben: Gelände mit sieben Gebäuden (Stufe 0 bis 5), Innenräume, Büro und Pressesaal. Baukasten `bau()` macht aus vielen Klötzen ein Netz.
+  Die Oberflächen (Putz, Trapezblech, Beton, Holz, Metall, Stoff) rechnet ein Shader aus dem Attribut `art`, Fenster zeigen gerechnete Räume (`glas`). `W.bau` nutzt auch die Halle in `training.js`.
+- `koepfe.js`: erfundene Leute mit Gesicht (Abstandsfunktion, abgetastet als Kugel), Mimik als Morphs, gemalte Alltagskleidung auf dem Körper aus `mensch.js`. `vorrat()` rechnet die Köpfe im Menü in 4-ms-Häppchen vor.
 - `geschichten.js`, `zentrale.css`: Regeln und Texte. Nach jedem Karriererennen kommt etwas: nach dem Samstag eine Geschichte (`G`), nach dem Sonntag eine Pressekonferenz (`FR`). Jede Antwort hat eine feste Wirkung (`wirke`): Münzen, Beliebtheit, Laune, Freundschaft, Trainingstage, Fahrerwerte und Rivale im nächsten Rennen. Fortsetzungen stehen in `st.folge`, Versprechen in `st.ziel2`. Alle Personen sind erfunden, echte Fahrer sagen nichts.

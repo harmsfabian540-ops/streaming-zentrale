@@ -271,9 +271,9 @@ const Lack = (() => {
   // Messraster zum Entwickeln
   E.raster=z=>{ z.grund('#c9cfd8'); const g=z.g,gitter=(a0,a1,b1)=>{for(let a=a0;a<=a1;a+=.25){z.linie(a%1===0?'#d00':'#334',.006,[a,0],[a,b1]);}for(let b=0;b<=b1;b+=.25){z.linie(b%.5===0?'#06c':'#789',.006,[a0,b],[a1,b]);if(b)for(let a=a0+.125;a<a1;a+=.5)z.text(b+'',a,b,.05,'#06c',0,0,0);}for(let a=a0;a<=a1;a+=.25)for(const b of [.4,.65,.9])z.text(a+'',a,b,.05,'#b00',0,0,0);}; z.seite(()=>gitter(-2.5,2.5,1.25)); z.vorn(()=>gitter(-1,1,.9)); z.hinten(()=>gitter(-1,1,.9));
     z.oben(()=>{for(let a=-2.5;a<=2.5;a+=.25)z.linie(a%1===0?'#d00':'#334',.006,[a,0],[a,1]);for(let b=0;b<=1;b+=.25)z.linie(b%.5===0?'#06c':'#789',.006,[-2.5,b],[2.5,b]);}); for(let a=-2.5;a<=2.5;a+=.25)for(const x of [-.6,-.1,.4])z.schrift(a+'',a,x,.05,'#b00'); };
-  // Safety-Car: Weiß mit Leuchtorange, eigener Entwurf
-  E.safety=z=>{ const o='#ff6a00',k='#12141a',w='#ffffff'; z.grund(w);z.spiegel=o;z.fluegel=k;z.fluegelText=['SAFETY CAR',w];
-    z.seite(()=>{z.p(k,[-2.6,0],[2.6,0],[2.6,.2],[-2.6,.2]);z.p(o,[2.6,.2],[2.6,.42],[-.2,.42],[-.9,1.25],[-2.6,1.25],[-2.6,.2]);z.p(k,[-.95,1.25],[-.25,.42],[-.4,.42],[-1.1,1.25]);z.text('SAFETY CAR',.35,.64,.2,k,1.5);});
+  // Safety-Car: Signalgelb mit Schwarz, eigener Entwurf. Kein Rennauto im Feld sieht so aus
+  E.safety=z=>{ const o='#ff5a00',k='#12141a',w='#ffc400'; z.grund(w);z.spiegel=o;z.fluegel=k;z.fluegelText=['SAFETY CAR',w];
+    z.seite(()=>{z.p(k,[-2.6,0],[2.6,0],[2.6,.2],[-2.6,.2]);z.p(o,[2.6,.2],[2.6,.42],[-.2,.42],[-.9,1.25],[-2.6,1.25],[-2.6,.2]);z.p(k,[-.95,1.25],[-.25,.42],[-.4,.42],[-1.1,1.25]);z.text('SAFETY CAR',.35,.62,.27,k,1.9);for(let i=0;i<10;i++)z.p(i%2?k:'#fff',[-2.5+i*.5,.2],[-2.2+i*.5,.2],[-2.1+i*.5,.32],[-2.4+i*.5,.32]);});
     z.oben(()=>{z.p(o,[2.6,.5],[2.6,1.05],[-2.6,1.05],[-2.6,.5]);z.p(k,[2.6,.44],[2.6,.5],[-2.6,.5],[-2.6,.44]);}); z.hinten(()=>{z.p(o,[-1.05,.15],[1.05,.15],[1.05,.9],[-1.05,.9]);z.text('SAFETY CAR',0,.66,.13,w,1.4);}); z.vorn(()=>z.p(o,[-1.05,0],[1.05,0],[1.05,.3],[-1.05,.3])); };
   return {E,auto,beule,scheibe,pinsel,flagge,FLAGGEN,FARBE,SCHRIFTEN:['400 40px "Archivo Black"','700 40px "Zilla Slab"','900 40px Nunito','italic 900 40px Nunito']};
 })();

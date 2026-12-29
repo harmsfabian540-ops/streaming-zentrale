@@ -32,6 +32,7 @@ const Mensch=(()=>{
       gurt(c,rand){for(const n of ['vorn','hinten'])feld(n,()=>{R(c,-.3,.3,.098,.142);if(rand)for(const y of [.098,.142])z.linie(rand,.002,[-.3,y],[.3,y]);});} });
     // Grundlage für alles, was kein eigenes Bild hat
     z.voll('hals','#e9e9ea');z.voll('hans','#17181b');z.voll('sohle','#1b1c20');z.voll('hand','#15161a');z.voll('schuh','#15161a');
+    if(f.zivil){f.malen(z,f.P);if(f.naht)naehte(z,{});z.voll('hand',f.haut);z.voll('hals',f.haut);schuh(z,f.schuh,'rgba(255,255,255,.35)');const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.flipY=false;t.anisotropy=8;return t;}
     const S=rolle==='crew'?team(f):fahrer(f); S.malen(z,f); if(rolle!=='crew')abzeichen(z,f,S);
     naehte(z,S); handschuh(z,S.hand||'#15161a',S.handL||schrift(S.hand||'#15161a')); schuh(z,S.schuh||'#15161a',S.schuhL||'#e9ebef'); (S.helm||helmEigen)(z,f); visier(z,S.visier||'#20242e',S.band||'#f4f5f7',S.bandT||'',S.bandC||'#14161c');
     const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.flipY=false;t.anisotropy=4;return t; }
@@ -135,7 +136,7 @@ const Mensch=(()=>{
     netz(); const t=kleid(f,rolle,gr); m=new T.MeshStandardMaterial({roughness:.8,metalness:0,envMap:env,envMapIntensity:.55,normalMap:falten,normalScale:new T.Vector2(1.15,1.15)});m.karte=t;
     m.onBeforeCompile=s=>{ s.uniforms.fk={value:t}; s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 uvF;attribute float glanz;varying vec2 vF;varying float vG;').replace('#include <begin_vertex>','#include <begin_vertex>\nvF=uvF;vG=glanz;');
       s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vF;varying float vG;uniform sampler2D fk;').replace('#include <map_fragment>','diffuseColor.rgb*=texture2D(fk,vF).rgb;').replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.86,.14,vG);').replace('#include <metalnessmap_fragment>','float metalnessFactor=smoothstep(.93,.99,vG)*.8;'); };
-    m.customProgramCacheKey=()=>'mensch'; m.addEventListener('dispose',()=>t.dispose()); stoffe.set(k,m); if(stoffe.size>40){const [a,b]=stoffe.entries().next().value;stoffe.delete(a);b.dispose();} return m; }
+    m.customProgramCacheKey=()=>'mensch'; m.addEventListener('dispose',()=>t.dispose()); stoffe.set(k,m); if(stoffe.size>72){const [a,b]=stoffe.entries().next().value;stoffe.delete(a);b.dispose();} return m; }
 
   // ---------- Haltung: Gelenke des Netzes auf die Zielpunkte drehen ----------
   const v3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z), v=a=>new T.Vector3(...a), basis=(y,k)=>{const Y=y.clone().normalize(),X=k.clone().addScaledVector(Y,-k.dot(Y));if(X.lengthSq()<1e-6)X.set(1,0,0).addScaledVector(Y,-Y.x);X.normalize();return new T.Matrix4().makeBasis(X,Y,v3().crossVectors(X,Y));};
@@ -159,5 +160,9 @@ const Mensch=(()=>{
       const gr=(o['griff'+S]??o.griff??.45)*1.5-.45,ka=g['kur'+S],MF=MA.clone().multiply(um(new T.Matrix4().makeRotationAxis(ka,gr),g['fi'+S],g['fi'+S]));setz('fi'+S,MF);setz('fj'+S,MF.multiply(um(new T.Matrix4().makeRotationAxis(ka,gr*1.25+.1),g['fj'+S],g['fj'+S]))); } }
   // Ein Körper im Bild; Knochen werden direkt gesetzt
   function figur(){ netz(); const sk=new T.Skeleton(KN.map(()=>new T.Bone()));sk.computeBoneTexture();sk.update=()=>{}; const m=new T.SkinnedMesh(G[0][0],undefined);m.bindMode='detached';m.bind(sk,new T.Matrix4());m.matrixAutoUpdate=false;m.castShadow=true;m.receiveShadow=true; m.haltung=o=>{haltung(o,sk.boneMatrices);sk.boneTexture.needsUpdate=true;}; m.frei=()=>sk.dispose(); return m; }
-  return {da,kleid,stoff,netz:(lod,hans)=>netz()[lod][hans?1:0],figur,haltung,E};
+  // Alltagskleidung für erfundene Leute und derselbe Körper ohne Helm
+  const zivil=(o,P,env,gr=2048)=>{const m=stoff({farben:['#ffffff','#111111','#888888'],team:'',name:'',...o,zivil:true,P,nr:'z'+Math.random(),eigen:false},'zivil',gr,env);for(const [k,x] of stoffe)if(x===m)stoffe.delete(k);return m;};
+  let blank=null; const ohneHelm=()=>blank??=(()=>{ const g0=netz()[0][0],g=new T.BufferGeometry();for(const k in g0.attributes)g.setAttribute(k,g0.attributes[k]); const ix=g0.index,b=g0.attributes.skinIndex,w=g0.attributes.skinWeight,K_=nr.kopf,L=[],voll=i=>{let s=0;for(let k=0;k<4;k++)if(b.array[i*4+k]===K_)s+=w.array[i*4+k];return s>150;}; for(let i=g0.drawRange.start;i<g0.drawRange.start+g0.drawRange.count;i+=3){const a=ix.array[i],c=ix.array[i+1],d=ix.array[i+2];if(!(voll(a)||voll(c)||voll(d)))L.push(a,c,d);} g.setIndex(L);g.boundingSphere=g0.boundingSphere;return g; })();
+  const kopfLage=m=>new T.Matrix4().fromArray(m.skeleton.boneMatrices,nr.kopf*16);
+  return {da,kleid,stoff,zivil,kopfLage,netz:(lod,hans,blank_)=>blank_?ohneHelm():netz()[lod][hans?1:0],figur,haltung,E};
 })();

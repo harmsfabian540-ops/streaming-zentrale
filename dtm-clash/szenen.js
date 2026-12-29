@@ -11,7 +11,7 @@ const Szenen=(()=>{
       const felge=(()=>{ const l=[[prof([[.236,-.14],[.236,.14],[.222,.15],[.215,.11],[.19,.07],[.19,-.13]],28),0,0,0,0,0,PI/2],[new T.CylinderGeometry(.055,.055,.16,6),.03,0,0,0,0,PI/2],[new T.CylinderGeometry(.21,.21,.02,24),-.06,0,0,0,0,PI/2]]; for(let i=0;i<10;i++){const g=new T.BoxGeometry(.03,.17,.026);g.translate(.075,.125,0);g.rotateX(i*PI/5);l.push([g,0,0,0]);const h=g.clone();h.scale(-1,1,1);h.index.array.reverse();l.push([h,0,0,0]);} return v.merge(l); })();
       this.m={ stab:M(new T.CylinderGeometry(1,1,1,8),st({roughness:.5}),60), scheibe:M(new T.CylinderGeometry(.27,.27,.03,20).rotateX(PI/2),st(),10), reif:M(reif,st({color:'#fff',roughness:.9}),60), felge:M(felge,st({roughness:.32,metalness:.75,envMap:v.env,envMapIntensity:.7}),60,false), ring:M(ring,new T.MeshLambertMaterial(),60,false) };
       this.b=new T.Matrix4();this.p=new T.Matrix4();this.q=new T.Quaternion();this.h=new T.Matrix4();this.f=new T.Color(); }
-    anfang(dt=0){ this.dt=Math.min(dt,.1); this.zt+=dt; for(const k in this.m)this.m[k].count=0; this.n=0; }
+    anfang(dt=0){ this.dt=Math.min(dt,.1); this.zt+=dt; this.zaehl=(this.zaehl||0)+1; this.eigen=undefined; for(const k in this.m)this.m[k].count=0; this.n=0; }
     ende(){ for(let i=this.n;i<this.leib.length;i++)this.leib[i].visible=false;  for(const k in this.m){const q=this.m[k];q.visible=q.count>0;q.instanceMatrix.needsUpdate=true;if(q.instanceColor)q.instanceColor.needsUpdate=true;} }
     basis(p,ry){ this.b.makeRotationY(ry).setPosition(p.x,p.y,p.z); }
     dazu(k,m,farbe){ const q=this.m[k],i=q.count; if(i>=q.instanceMatrix.count)return; q.setMatrixAt(i,this.h.multiplyMatrices(this.b,m));q.setColorAt(i,this.f.set(farbe));q.count++; }
@@ -25,7 +25,7 @@ const Szenen=(()=>{
       const f=1-Math.exp(-this.dt*(o.flott||15)); for(const k in n){const a=n[k];if(o.fest&&(k==='fl'||k==='fr'||k==='huefte'))m.o[k]=Array.isArray(a)?[...a]:a;else if(Array.isArray(a))for(let i=0;i<3;i++)m.o[k][i]+=(a[i]-m.o[k][i])*f;else if(typeof a==='number'&&typeof m.o[k]==='number')m.o[k]+=(a-m.o[k])*f;else m.o[k]=a;} return m.o; }
     // o: siehe Mensch.haltung, dazu farben {f Fahrer, rolle, gr Bildgröße} und hans (Nackenschutz)
     person(x,y,z,ry,o){ if(!Mensch.da||this.n>=this.max)return; if(o.id){ry=this.blick(o.id,ry,o.fest);o=this.weich(o.id,o);} const P=this.p.makeRotationY(ry).setPosition(x,y,z).premultiply(this.b), v=this.v,e=P.elements,d=Math.hypot(e[12]-v.cp.x,e[13]+.9-v.cp.y,e[14]-v.cp.z)*Math.tan(v.cam.fov/114.6)*2.1,st=v.stufe||0;
-      const m=this.leib[this.n]??=(q=>(this.sc.add(q),q))(Mensch.figur()); this.n++; m.visible=true; m.matrix.copy(P); m.geometry=Mensch.netz(d<(o.farben.rolle==='crew'?2.6:st?3.5:6.5)?0:d<(st?14:24)?1:2,!!o.hans); m.material=Mensch.stoff(o.farben.f,o.farben.rolle,o.farben.gr,v.env); m.castShadow=st<1||d<14; m.haltung(o); }
+      const m=this.leib[this.n]??=(q=>(this.sc.add(q),q))(Mensch.figur()); this.n++; m.visible=true; m.matrix.copy(P); const fern=this.eigen===false; m.geometry=Mensch.netz(d<(o.farben.rolle==='crew'?2.6:st?3.5:6.5)?0:d<(fern?st?5:8:st?12:20)?1:2,!!o.hans); m.material=Mensch.stoff(o.farben.f,o.farben.rolle,o.farben.gr,v.env); m.castShadow=fern?d<9:st<1||d<14; if(fern&&d>9&&m.wer===o.id&&(this.zaehl+this.n)%3)return; m.wer=o.id; m.haltung(o); }
     rad(x,y,z,ry,rz,ring){ const m=new T.Matrix4().makeRotationFromEuler(new T.Euler(0,ry,rz,'YXZ')).setPosition(x,y,z); this.dazu('reif',m,'#15161a');this.dazu('felge',m,'#6d727c');this.dazu('ring',m,ring); }
     schild(x,y,z,ry,farbe){ this.dazu('scheibe',new T.Matrix4().makeRotationY(ry).setPosition(x,y,z),farbe); }
   }
@@ -49,13 +49,15 @@ const Szenen=(()=>{
     return {x,y,z,ry,k:geht,w,fertig:T>=n+.5,o:{huefte:.945-.035*geht-.018*Math.cos(2*w)*geht,neig:.07*geht+klemm(stufe*.35,0,.14)*Math.sin(PI*q),dreh:.12*Math.cos(w)*geht,kipp:.022*Math.sin(w)*geht,hx:.022*Math.sin(w)*geht,fl:links?stand:schwung,fr:links?schwung:stand}}; };
 
   // ---------- Boxenstopp ----------
-  const platz=(S,r,c)=>-S.L*S.box*.72+c.i*S.L*S.box*1.6/r.autos.length, kleid=(v,f,rolle,gr)=>({f,rolle,gr:(v.stufe||0)?gr/2:gr});
+  const platz=(S,r,c)=>-S.L*S.box*.72+c.i*S.L*S.box*1.6/r.autos.length, kleid=(v,f,rolle,gr)=>({f,rolle,gr:v.halbeAnzuege?gr/2:gr}); // Größe bleibt über das ganze Rennen gleich, Anzüge neu malen dauert zu lange
   // Fortschritt: 0 wartet, 0–1 Stopp läuft, danach fährt das Auto los
   const stand=(S,c,T)=>{ if(c.gehalten)return 1; const x=((c.d%S.L)+S.L)%S.L,re=x>S.L/2?x-S.L:x; return re>=c.boxPos?klemm(1-(T??c.standT)/(c.standzeit/S.skala),0,.995):0; };
   // Ein Stopp an einem Auto, Fortschritt P von 0 bis 1. g.altR und g.neuR sind die Reifen. Auch die Trainingshalle nutzt das
   function stopp(L,g,nr,P,I,t,K){
       const hub=.14*weich(.07,.13,P)*(1-weich(.86,.92,P)), alt=(Sim.REIFEN[g.altR]||Sim.REIFEN.medium).farbe,neu=(Sim.REIFEN[g.neuR]||Sim.REIFEN.medium).farbe, y0=.35; g.position.y+=hub;
-      g.raeder.forEach((q,k)=>{ const hx=q.position.x,hz=q.position.z,s=Math.sign(hx),spur=s===I,vorn=hz>0,ri=vorn?1:-1, ziel=[hx+s*.78,hz], aussen=[-I*1.95,hz+(vorn?.2:-.2)], W=spur?[[-I*1.8,ri*3.1],[I*.5,ri*3.05],[I*1.75,ri*2.7],ziel]:[aussen,ziel];
+      // Sparsam bei fernen Autos: L.voll 2 ganze Mannschaft, 1 nur die sichtbare Seite, 0 nur die Räder
+      const alle=L.voll??2, sicht=Math.sign((L.v.cp.x-L.b.elements[12])*L.b.elements[0]+(L.v.cp.z-L.b.elements[14])*L.b.elements[2])||1;
+      g.raeder.forEach((q,k)=>{ if(!alle||alle<2&&Math.sign(q.position.x)!==sicht)return; const hx=q.position.x,hz=q.position.z,s=Math.sign(hx),spur=s===I,vorn=hz>0,ri=vorn?1:-1, ziel=[hx+s*.78,hz], aussen=[-I*1.95,hz+(vorn?.2:-.2)], W=spur?[[-I*1.8,ri*3.1],[I*.5,ri*3.05],[I*1.75,ri*2.7],ziel]:[aussen,ziel];
         const hin=weich(0,.17,P),rueck=weich(.79,.97,P), da=P>=.17&&P<.79, w=weg(W,da?1:P<.5?hin:1-rueck), ph=w.s*SCHRITT+k; let o,ry2;
         const neuP=[hx+s*.5,y0,hz-ri*.82],altP=[hx+s*.62,y0,hz+ri*.8];
         if(!da){ const rennt=P>0&&P<1; ry2=P>=.79&&rennt?w.ry+PI:P>=1||P===0?I*PI/2:w.ry; ry2=L.blick(nr+'r'+k,ry2); o={...(rennt?lauf(ph):{huefte:.92,neig:.05}),hl:[.3,.97,.33],hr:[-.3,.93,.33],griff:.35}; const vx=Math.sin(ry2)*.36,vz=Math.cos(ry2)*.36; L.rad(w.x+vx,.95,w.z+vz,ry2,0,P<.5?neu:alt); }
@@ -70,17 +72,18 @@ const Szenen=(()=>{
           else {o.hl=[.2,.5,.35];o.hr=[-.2,.5,.35];} }
         L.person(w.x,0,w.z,ry2,{...o,id:nr+'r'+k,flott:22,farben:K}); });
       // Luftlanze am Heck hebt das Auto an
-      { const an=P>.04&&P<.93,u=weich(.02,.06,P)*(1-weich(.92,.98,P)),x=-I*misch(1.25,.75,u),z=-misch(3.5,3.05,u); L.person(x,0,z,an?.15*I:I*PI/2,{huefte:misch(.92,.6,u),neig:misch(.05,.45,u),fl:[.15,0,.16*u],fr:[-.15,0,-.24*u],hl:[.1,misch(1,.62,u),.36],hr:[-.1,misch(1,.6,u),.3],griff:1,id:nr+'l',farben:K}); if(an)L.zwischen('stab',v3(x+I*.03,.62,z+.34),v3(-I*.55,.5,-2.35),.022,'#ffd800'); L.zwischen('stab',v3(x,misch(1,.6,u),z+.25),v3(-I*2.3,.04,-3.4),.014,'#ffd800'); }
+      if(alle>1){ const an=P>.04&&P<.93,u=weich(.02,.06,P)*(1-weich(.92,.98,P)),x=-I*misch(1.25,.75,u),z=-misch(3.5,3.05,u); L.person(x,0,z,an?.15*I:I*PI/2,{huefte:misch(.92,.6,u),neig:misch(.05,.45,u),fl:[.15,0,.16*u],fr:[-.15,0,-.24*u],hl:[.1,misch(1,.62,u),.36],hr:[-.1,misch(1,.6,u),.3],griff:1,id:nr+'l',farben:K}); if(an)L.zwischen('stab',v3(x+I*.03,.62,z+.34),v3(-I*.55,.5,-2.35),.022,'#ffd800'); L.zwischen('stab',v3(x,misch(1,.6,u),z+.25),v3(-I*2.3,.04,-3.4),.014,'#ffd800'); }
       // Lollipop vorn: Rot heißt stehen, Grün heißt fahren
-      { const auf=P>=1?weich(0,.25,g.nach):0,x=-I*1.6,z=3.7,k=v3(-I*misch(.35,1.35,auf),misch(1.45,2.35,auf),misch(3.05,3.5,auf)),h=v3(x+I*.3,1.12,z-.2); L.person(x,0,z,PI-I*.7,{neig:.03,hl:[.12,1.2,.32],hr:[-.14,1.05,.34],griff:1,id:nr+'s',farben:K}); L.zwischen('stab',h.clone().lerp(k,-.25),k,.018,'#e8ebf2'); L.schild(k.x,k.y,k.z,0,P>=1?'#17c14b':'#e1121d'); }
+      if(alle){ const auf=P>=1?weich(0,.25,g.nach):0,x=-I*1.6,z=3.7,k=v3(-I*misch(.35,1.35,auf),misch(1.45,2.35,auf),misch(3.05,3.5,auf)),h=v3(x+I*.3,1.12,z-.2); L.person(x,0,z,PI-I*.7,{neig:.03,hl:[.12,1.2,.32],hr:[-.14,1.05,.34],griff:1,id:nr+'s',farben:K}); L.zwischen('stab',h.clone().lerp(k,-.25),k,.018,'#e8ebf2'); L.schild(k.x,k.y,k.z,0,P>=1?'#17c14b':'#e1121d'); }
   }
   function crew(v,r,dt,t){ const S=v.S,I=S.innen,L=leute(v),p=v3(); L.anfang(dt);
-    const zahl=[...r.autos].sort((a,b)=>(b.wer==='ich')-(a.wer==='ich'));
+    const st=v.stufe||0,weitG=v.kamera==='heli'?75:105,ort=c=>{const g=v.autos.get(c.fahrer.nr);return (c.wer==='ich'?0:1000)+g.position.distanceTo(v.cp);};
+    const zahl=r.autos.map(c=>[ort(c),c]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]),voll=r.autos.reduce((n,c)=>n+(c.zustand==='box'),0),max=[[3,7],[2,5],[1,3]][st]; let rang=0;
     for(const c of zahl){ const g=v.autos.get(c.fahrer.nr); if(g.radAb){g.raeder.forEach(q=>q.w.visible=true);g.radAb=false;} const imStopp=c.zustand==='box'&&c.boxPos!=null, d=imStopp?c.boxPos:platz(S,r,c);
-      v.punkt(d,I*15.6,p); if(c.zustand==='aus'||p.distanceTo(v.cp)>(v.kamera==='heli'?75:105))continue; const ry=Math.atan2(p.tx,p.tz),f=c.fahrer; L.basis(p,ry); const K=kleid(v,f,'crew',c.wer==='ich'?1024:512);
-      if(!imStopp){ if((v.stufe||0)<2&&p.distanceTo(v.cp)*Math.tan(v.cam.fov/114.6)*2.1<42)for(const k of [0,1])L.person(-I*(1.75+.25*((c.i+k)%2)),0,k*1.1-.6,I*PI/2+(c.i%3-1)*.25,{...steht(c.i*3+k,t),id:f.nr+'w'+k,farben:K}); continue; }
+      v.punkt(d,I*15.6,p); if(c.zustand==='aus'||p.distanceTo(v.cp)>weitG)continue; const ry=Math.atan2(p.tx,p.tz),f=c.fahrer; L.basis(p,ry); const K=kleid(v,f,'crew',c.wer==='ich'?1024:512);
+      if(!imStopp){ if(st<2&&voll<4&&p.distanceTo(v.cp)*Math.tan(v.cam.fov/114.6)*2.1<42)for(const k of [0,1])L.person(-I*(1.75+.25*((c.i+k)%2)),0,k*1.1-.6,I*PI/2+(c.i%3-1)*.25,{...steht(c.i*3+k,t),id:f.nr+'w'+k,farben:K}); continue; }
       const P=stand(S,c,g.T); if(P>=1)g.nach=(g.nach||0)+(v.zweit?0:dt);else {g.nach=0;g.altR=c.reifen;g.neuR=c.box||c.reifen;} g.altR??=c.reifen;g.neuR??=c.reifen;
-      stopp(L,g,f.nr,P,I,t,K);
+      L.voll=c.wer==='ich'||rang<max[0]?2:rang<max[1]?1:0; L.eigen=c.wer==='ich'; rang++; stopp(L,g,f.nr,P,I,t,K); L.voll=2;L.eigen=true;
     }
     L.ende(); }
   // Kamera an der Boxengasse, solange das eigene Auto steht
