@@ -65,3 +65,9 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 - `sim.js`: Die Autos fahren im Bogen auf ihren Platz und bleiben die ganze Zeit auf Asphalt.
 - Entscheidungen liegen auf dem Bedienfeld, zu zweit auf der Karte des jeweiligen Spielers.
 - Bewegung: `Szenen.tritte` lässt Fahrer über feste Fußpunkte zum Podium gehen (Treppe, Stufe, Drehen auf der Stelle). Fans heben die Arme vor dem Körper, ihre Stimmung läuft weich nach.
+- `training.js`: 3D-Übungen über dem Menü: Boxenstopp selbst machen, Kartrunde (trocken und nass), Kart-Sichtung und das Gespräch in der Halle. Kennt keine Spielregeln, meldet nur Ergebnisse zurück.
+- `team.js`, `team.css`: Regeln und Seiten dazu, ohne Zufall im Ergebnis.
+  - Laune je Fahrer (0 bis 100) gibt −4 bis +4 auf alle Fahrerwerte. Sie folgt aus Rennen und Gesprächen. Was gut ankommt, steht in `CHAR` (Charakter) und `LAGE` (Situation).
+  - Freundschaft im Duo (−100 bis 100): ab 40 gibt es +2, ab −40 gibt es −2.
+  - Nachwuchs: Sichtung, Training und Aufstieg. Aufsteiger stehen in `st.junior` und werden beim Laden hinter die 21 Grundfahrer in `TALENTE` gehängt.
+  - Boxencrew: drei Stationen mit je acht Stufen. Jede Stufe macht den Stopp im Rennen 0,07 s schneller.

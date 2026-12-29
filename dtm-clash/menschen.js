@@ -127,7 +127,9 @@ const Mensch=(()=>{
   let G,falten; const stoffe=new Map();
   function netz(){ if(G)return G; const M=MENSCH,q=roh(M.p,Uint16Array),p=new Float32Array(q.length);for(let i=0;i<q.length;i++)p[i]=M.mi[i%3]+q[i]/65535*(M.ma[i%3]-M.mi[i%3]); const A={position:new T.BufferAttribute(p,3),normal:new T.BufferAttribute(roh(M.n,Int8Array),3,true),uv:new T.BufferAttribute(roh(M.u,Uint16Array),2,true),uvF:new T.BufferAttribute(roh(M.f,Uint16Array),2,true),glanz:new T.BufferAttribute(roh(M.g,Uint8Array),1,true),skinIndex:new T.BufferAttribute(roh(M.b,Uint8Array),4),skinWeight:new T.BufferAttribute(roh(M.w,Uint8Array),4,true)},ix=new T.BufferAttribute(roh(M.i,Uint16Array),1);
     G=M.st.map(([a,n,h])=>[n,n+h].map(z=>{const g=new T.BufferGeometry();for(const k in A)g.setAttribute(k,A[k]);g.setIndex(ix);g.setDrawRange(a,z);g.boundingSphere=new T.Sphere(new T.Vector3(0,.95,0),1.45);return g;}));
-    falten=new T.TextureLoader().load(M.falten);falten.wrapS=falten.wrapT=T.RepeatWrapping;falten.anisotropy=4; return G; }
+    // Bis das Faltenbild geladen ist, gilt eine glatte Fläche. Sonst rauscht das erste Bild
+    falten=new T.TextureLoader().load(M.falten,t=>{t.dispose();t.needsUpdate=true;}); {const c=document.createElement('canvas');c.width=c.height=1;const g=c.getContext('2d');g.fillStyle='#8080ff';g.fillRect(0,0,1,1);falten.image=c;falten.needsUpdate=true;}
+    falten.wrapS=falten.wrapT=T.RepeatWrapping;falten.anisotropy=4; return G; }
   // Höchstens so viele Anzüge gleichzeitig im Speicher; der älteste fliegt raus
   function stoff(f,rolle,gr,env){ const k=rolle+f.nr+'|'+(f.eigen?f.farben.join()+f.team:'')+'|'+gr; let m=stoffe.get(k); if(m){stoffe.delete(k);stoffe.set(k,m);return m;}
     netz(); const t=kleid(f,rolle,gr); m=new T.MeshStandardMaterial({roughness:.8,metalness:0,envMap:env,envMapIntensity:.55,normalMap:falten,normalScale:new T.Vector2(1.15,1.15)});m.karte=t;

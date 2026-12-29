@@ -99,5 +99,5 @@ diffuseColor.rgb*=f_;`); }; m.customProgramCacheKey=()=>'fans'; return m; }
   // je Bild: Zeit, Nähe und Detailstufe
   function bild(v,dt,t,fokus,zo){ if(!v.fans)return; uni.zeit.value=t%1000; // Stimmung läuft weich nach, sonst springen alle Arme beim Kamerawechsel
     if(fokus){const q=uni.auto_.value;q.y<-900?q.copy(fokus):q.lerp(fokus,1-Math.exp(-dt*2.2));} v.jubel=Math.max(0,(v.jubel||0)-dt*.35); { const z=Math.min(1,v.jubel),j=uni.jubel; j.value+=(z-j.value)*(1-Math.exp(-dt*(z>j.value?5:1.6))); } const st=v.stufe||0,nah=st>1?0:st?2.5:4,mittel=st>1?5:st?9:14,fern=st>1?15:st?24:38; for(const m of v.fans.gruppen){ const d=(m.mitte.center.distanceTo(v.cp)-m.mitte.radius*.55)*zo,g=m.netze[d<nah?0:d<mittel?1:d<fern?2:3]; if(m.geometry!==g)m.geometry=g; m.count=d>(st>1?45:85)?Math.ceil(m.n*.62):m.n; } }
-  return {tribuenen,dazu,weg,bild,uni,netz};
+  return {tribuenen,dazu,weg,bild,uni,netz,gruppe,stoff};
 })();

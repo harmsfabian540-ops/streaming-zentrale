@@ -52,18 +52,14 @@ const Szenen=(()=>{
   const platz=(S,r,c)=>-S.L*S.box*.72+c.i*S.L*S.box*1.6/r.autos.length, kleid=(v,f,rolle,gr)=>({f,rolle,gr:(v.stufe||0)?gr/2:gr});
   // Fortschritt: 0 wartet, 0–1 Stopp läuft, danach fährt das Auto los
   const stand=(S,c,T)=>{ if(c.gehalten)return 1; const x=((c.d%S.L)+S.L)%S.L,re=x>S.L/2?x-S.L:x; return re>=c.boxPos?klemm(1-(T??c.standT)/(c.standzeit/S.skala),0,.995):0; };
-  function crew(v,r,dt,t){ const S=v.S,I=S.innen,L=leute(v),p=v3(); L.anfang(dt);
-    const zahl=[...r.autos].sort((a,b)=>(b.wer==='ich')-(a.wer==='ich'));
-    for(const c of zahl){ const g=v.autos.get(c.fahrer.nr); if(g.radAb){g.raeder.forEach(q=>q.w.visible=true);g.radAb=false;} const imStopp=c.zustand==='box'&&c.boxPos!=null, d=imStopp?c.boxPos:platz(S,r,c);
-      v.punkt(d,I*15.6,p); if(c.zustand==='aus'||p.distanceTo(v.cp)>(v.kamera==='heli'?75:105))continue; const ry=Math.atan2(p.tx,p.tz),f=c.fahrer; L.basis(p,ry); const K=kleid(v,f,'crew',c.wer==='ich'?1024:512);
-      if(!imStopp){ if((v.stufe||0)<2&&p.distanceTo(v.cp)*Math.tan(v.cam.fov/114.6)*2.1<42)for(const k of [0,1])L.person(-I*(1.75+.25*((c.i+k)%2)),0,k*1.1-.6,I*PI/2+(c.i%3-1)*.25,{...steht(c.i*3+k,t),id:f.nr+'w'+k,farben:K}); continue; }
-      const P=stand(S,c,g.T); if(P>=1)g.nach=(g.nach||0)+(v.zweit?0:dt);else {g.nach=0;g.altR=c.reifen;g.neuR=c.box||c.reifen;}
-      const hub=.14*weich(.07,.13,P)*(1-weich(.86,.92,P)), alt=(Sim.REIFEN[g.altR]||Sim.REIFEN[c.reifen]).farbe,neu=(Sim.REIFEN[g.neuR]||Sim.REIFEN[c.reifen]).farbe, y0=.35; g.position.y+=hub;
+  // Ein Stopp an einem Auto, Fortschritt P von 0 bis 1. g.altR und g.neuR sind die Reifen. Auch die Trainingshalle nutzt das
+  function stopp(L,g,nr,P,I,t,K){
+      const hub=.14*weich(.07,.13,P)*(1-weich(.86,.92,P)), alt=(Sim.REIFEN[g.altR]||Sim.REIFEN.medium).farbe,neu=(Sim.REIFEN[g.neuR]||Sim.REIFEN.medium).farbe, y0=.35; g.position.y+=hub;
       g.raeder.forEach((q,k)=>{ const hx=q.position.x,hz=q.position.z,s=Math.sign(hx),spur=s===I,vorn=hz>0,ri=vorn?1:-1, ziel=[hx+s*.78,hz], aussen=[-I*1.95,hz+(vorn?.2:-.2)], W=spur?[[-I*1.8,ri*3.1],[I*.5,ri*3.05],[I*1.75,ri*2.7],ziel]:[aussen,ziel];
         const hin=weich(0,.17,P),rueck=weich(.79,.97,P), da=P>=.17&&P<.79, w=weg(W,da?1:P<.5?hin:1-rueck), ph=w.s*SCHRITT+k; let o,ry2;
         const neuP=[hx+s*.5,y0,hz-ri*.82],altP=[hx+s*.62,y0,hz+ri*.8];
-        if(!da){ const rennt=P>0&&P<1; ry2=P>=.79&&rennt?w.ry+PI:P>=1||P===0?I*PI/2:w.ry; ry2=L.blick(f.nr+'r'+k,ry2); o={...(rennt?lauf(ph):{huefte:.92,neig:.05}),hl:[.3,.97,.33],hr:[-.3,.93,.33],griff:.35}; const vx=Math.sin(ry2)*.36,vz=Math.cos(ry2)*.36; L.rad(w.x+vx,.95,w.z+vz,ry2,0,P<.5?neu:alt); }
-        else { ry2=L.blick(f.nr+'r'+k,-s*PI/2); const runter=weich(.17,.2,P)*(1-weich(.75,.79,P)), schraub=P>.2&&P<.32||P>.6&&P<.75; o={griff:.4,huefte:misch(.92,.46,runter),neig:misch(.1,.5,runter),hz:-.12*runter,fl:[.17,0,.2*runter],fr:[-.16,runter*.06,-.28*runter],kopf:.1};
+        if(!da){ const rennt=P>0&&P<1; ry2=P>=.79&&rennt?w.ry+PI:P>=1||P===0?I*PI/2:w.ry; ry2=L.blick(nr+'r'+k,ry2); o={...(rennt?lauf(ph):{huefte:.92,neig:.05}),hl:[.3,.97,.33],hr:[-.3,.93,.33],griff:.35}; const vx=Math.sin(ry2)*.36,vz=Math.cos(ry2)*.36; L.rad(w.x+vx,.95,w.z+vz,ry2,0,P<.5?neu:alt); }
+        else { ry2=L.blick(nr+'r'+k,-s*PI/2); const runter=weich(.17,.2,P)*(1-weich(.75,.79,P)), schraub=P>.2&&P<.32||P>.6&&P<.75; o={griff:.4,huefte:misch(.92,.46,runter),neig:misch(.1,.5,runter),hz:-.12*runter,fl:[.17,0,.2*runter],fr:[-.16,runter*.06,-.28*runter],kopf:.1};
           const Hy=y0+hub-0; let hand=null;
           // neues Rad: abgestellt, dann auf die Nabe; altes Rad: herunter und zur Seite
           if(P<.6){ const u=weich(.17,.21,P),a=weich(.42,.52,P),b=weich(.52,.6,P); const X=misch(neuP[0],misch(hx+s*.42,hx,b),a),Y=misch(misch(.95,neuP[1],u),Hy,a),Z=misch(neuP[2],hz,a); L.rad(X,Y,Z,misch(PI/2,0,a),0,neu); if(P>.41)hand=[X,Y,Z]; }
@@ -72,11 +68,19 @@ const Szenen=(()=>{
           if(hand){const [a,b,e]=lok(...hand);o.hl=[a+.33,b+.05,e-.04];o.hr=[a-.33,b+.05,e-.04];}
           else if(schraub){ const z=Math.sin(t*70)*.008,[a,b,e]=lok(hx+s*.3,Hy+z,hz); o.griff=1;o.hl=[a+.04,b-.12,e-.03];o.hr=[a-.03,b+.03,e-.2]; const n=v3(hx+s*.1,Hy+z,hz),h2=v3(hx+s*.5,Hy+z,hz); L.zwischen('stab',n,h2,.045,'#2a2e38');L.zwischen('stab',h2,h2.clone().add(v3(s*.02,-.2,0)),.028,'#e1121d'); }
           else {o.hl=[.2,.5,.35];o.hr=[-.2,.5,.35];} }
-        L.person(w.x,0,w.z,ry2,{...o,id:f.nr+'r'+k,flott:22,farben:K}); });
+        L.person(w.x,0,w.z,ry2,{...o,id:nr+'r'+k,flott:22,farben:K}); });
       // Luftlanze am Heck hebt das Auto an
-      { const an=P>.04&&P<.93,u=weich(.02,.06,P)*(1-weich(.92,.98,P)),x=-I*misch(1.25,.75,u),z=-misch(3.5,3.05,u); L.person(x,0,z,an?.15*I:I*PI/2,{huefte:misch(.92,.6,u),neig:misch(.05,.45,u),fl:[.15,0,.16*u],fr:[-.15,0,-.24*u],hl:[.1,misch(1,.62,u),.36],hr:[-.1,misch(1,.6,u),.3],griff:1,id:f.nr+'l',farben:K}); if(an)L.zwischen('stab',v3(x+I*.03,.62,z+.34),v3(-I*.55,.5,-2.35),.022,'#ffd800'); L.zwischen('stab',v3(x,misch(1,.6,u),z+.25),v3(-I*2.3,.04,-3.4),.014,'#ffd800'); }
+      { const an=P>.04&&P<.93,u=weich(.02,.06,P)*(1-weich(.92,.98,P)),x=-I*misch(1.25,.75,u),z=-misch(3.5,3.05,u); L.person(x,0,z,an?.15*I:I*PI/2,{huefte:misch(.92,.6,u),neig:misch(.05,.45,u),fl:[.15,0,.16*u],fr:[-.15,0,-.24*u],hl:[.1,misch(1,.62,u),.36],hr:[-.1,misch(1,.6,u),.3],griff:1,id:nr+'l',farben:K}); if(an)L.zwischen('stab',v3(x+I*.03,.62,z+.34),v3(-I*.55,.5,-2.35),.022,'#ffd800'); L.zwischen('stab',v3(x,misch(1,.6,u),z+.25),v3(-I*2.3,.04,-3.4),.014,'#ffd800'); }
       // Lollipop vorn: Rot heißt stehen, Grün heißt fahren
-      { const auf=P>=1?weich(0,.25,g.nach):0,x=-I*1.6,z=3.7,k=v3(-I*misch(.35,1.35,auf),misch(1.45,2.35,auf),misch(3.05,3.5,auf)),h=v3(x+I*.3,1.12,z-.2); L.person(x,0,z,PI-I*.7,{neig:.03,hl:[.12,1.2,.32],hr:[-.14,1.05,.34],griff:1,id:f.nr+'s',farben:K}); L.zwischen('stab',h.clone().lerp(k,-.25),k,.018,'#e8ebf2'); L.schild(k.x,k.y,k.z,0,P>=1?'#17c14b':'#e1121d'); }
+      { const auf=P>=1?weich(0,.25,g.nach):0,x=-I*1.6,z=3.7,k=v3(-I*misch(.35,1.35,auf),misch(1.45,2.35,auf),misch(3.05,3.5,auf)),h=v3(x+I*.3,1.12,z-.2); L.person(x,0,z,PI-I*.7,{neig:.03,hl:[.12,1.2,.32],hr:[-.14,1.05,.34],griff:1,id:nr+'s',farben:K}); L.zwischen('stab',h.clone().lerp(k,-.25),k,.018,'#e8ebf2'); L.schild(k.x,k.y,k.z,0,P>=1?'#17c14b':'#e1121d'); }
+  }
+  function crew(v,r,dt,t){ const S=v.S,I=S.innen,L=leute(v),p=v3(); L.anfang(dt);
+    const zahl=[...r.autos].sort((a,b)=>(b.wer==='ich')-(a.wer==='ich'));
+    for(const c of zahl){ const g=v.autos.get(c.fahrer.nr); if(g.radAb){g.raeder.forEach(q=>q.w.visible=true);g.radAb=false;} const imStopp=c.zustand==='box'&&c.boxPos!=null, d=imStopp?c.boxPos:platz(S,r,c);
+      v.punkt(d,I*15.6,p); if(c.zustand==='aus'||p.distanceTo(v.cp)>(v.kamera==='heli'?75:105))continue; const ry=Math.atan2(p.tx,p.tz),f=c.fahrer; L.basis(p,ry); const K=kleid(v,f,'crew',c.wer==='ich'?1024:512);
+      if(!imStopp){ if((v.stufe||0)<2&&p.distanceTo(v.cp)*Math.tan(v.cam.fov/114.6)*2.1<42)for(const k of [0,1])L.person(-I*(1.75+.25*((c.i+k)%2)),0,k*1.1-.6,I*PI/2+(c.i%3-1)*.25,{...steht(c.i*3+k,t),id:f.nr+'w'+k,farben:K}); continue; }
+      const P=stand(S,c,g.T); if(P>=1)g.nach=(g.nach||0)+(v.zweit?0:dt);else {g.nach=0;g.altR=c.reifen;g.neuR=c.box||c.reifen;} g.altR??=c.reifen;g.neuR??=c.reifen;
+      stopp(L,g,f.nr,P,I,t,K);
     }
     L.ende(); }
   // Kamera an der Boxengasse, solange das eigene Auto steht
@@ -189,5 +193,5 @@ const Szenen=(()=>{
   const anzug=(v,c)=>Mensch.stoff(c.fahrer,'crew',kleid(v,c.fahrer,'crew',c.wer==='ich'?1024:512).gr,v.env);
   // Boxengasse einmal zeichnen, damit Shader und Texturen aller Teams bereitliegen
   function probe(v,r){ const I=v.S.innen,k=v3(),z=v3(); for(const a of [-.6,-.2,.2,.6]){ v.punkt(v.S.L*v.S.box*a,I*7,k);v.punkt(v.S.L*v.S.box*(a+.12),I*15.6,z);k.y+=2; v.cp.copy(k);v.cl.copy(z);v.cam.position.copy(k);v.cam.lookAt(z);v.cam.fov=60;v.mitte(v.oben);crew(v,r,0,0);v.r.render(v.sc,v.cam); } }
-  return {SCHNITT,anzug,probe,crew,boxKamera,nacht,nachtBild,kegel,ehrung,ehrungBild,stand};
+  return {leute,kleid,stopp,steht,SCHNITT,anzug,probe,crew,boxKamera,nacht,nachtBild,kegel,ehrung,ehrungBild,stand};
 })();
