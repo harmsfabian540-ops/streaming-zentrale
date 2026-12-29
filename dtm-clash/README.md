@@ -71,3 +71,5 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
   - Freundschaft im Duo (−100 bis 100): ab 40 gibt es +2, ab −40 gibt es −2.
   - Nachwuchs: Sichtung, Training und Aufstieg. Aufsteiger stehen in `st.junior` und werden beim Laden hinter die 21 Grundfahrer in `TALENTE` gehängt.
   - Boxencrew: drei Stationen mit je acht Stufen. Jede Stufe macht den Stopp im Rennen 0,07 s schneller.
+- `zentrale.js`: 3D-Bühnen fürs Teamleben: Gelände mit sieben Gebäuden (Stufe 0 bis 5), Innenräume, Büro und Pressesaal. Baukasten `bau()` macht aus vielen Klötzen ein Netz.
+- `geschichten.js`, `zentrale.css`: Regeln und Texte. Nach jedem Karriererennen kommt etwas: nach dem Samstag eine Geschichte (`G`), nach dem Sonntag eine Pressekonferenz (`FR`). Jede Antwort hat eine feste Wirkung (`wirke`): Münzen, Beliebtheit, Laune, Freundschaft, Trainingstage, Fahrerwerte und Rivale im nächsten Rennen. Fortsetzungen stehen in `st.folge`, Versprechen in `st.ziel2`. Alle Personen sind erfunden, echte Fahrer sagen nichts.

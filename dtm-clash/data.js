@@ -54,7 +54,7 @@ const NEULINGE = [[4,'Tim Rosenau','RSN'],[15,'Felipe Arantz','ARA'],[28,'Moritz
 const PASS_STUFEN = 40, passBedarf = n => 120+n*10;
 const passLohn = n => n===40?{t:'Profi-Fahrer sicher',a:'epik'}:n%10===0?{t:'Meister-Kiste',a:'gold'}:n%5===0?{t:'Podium-Kiste',a:'silber'}:n%5===1?{t:`${200+n*40} Münzen`,a:'m',n:200+n*40}:n%5===2?{t:'Boxen-Kiste',a:'bronze'}:n%5===3?{t:`${8+Math.floor(n/2)} Credits`,a:'c',n:8+Math.floor(n/2)}:{t:`${4+Math.floor(n/4)} Fahrerkarten`,a:'k',n:4+Math.floor(n/4)};
 // Teamzentrale: vier Gebäude mit je fünf Stufen
-const ZENTRALE = [['crew','Boxencrew','Schnellere Stopps'],['wind','Windkanal','Mehr Aerodynamik und Grip'],['akad','Fahrerakademie','Alle deine Fahrer werden besser'],['fans','Fanshop','Mehr Münzen nach jedem Rennen']];
+const ZENTRALE = [['crew','Boxencrew','Schnellere Stopps'],['wind','Windkanal','Mehr Aerodynamik und Grip'],['akad','Fahrerakademie','Alle deine Fahrer werden besser'],['fit','Fitnessraum','Bessere Laune nach jedem Rennen'],['fans','Fanshop','Mehr Münzen nach jedem Rennen'],['pokal','Pokalraum','Mehr Münzen für jedes Podium']];
 const ZENTRALE_KOSTEN = [1500,4000,9000,18000,35000];
 // Abzeichen: [Text, Messwert, Ziel, Credits]
 const ABZEICHEN = [['Erstes Rennen','rennen',1,10],['25 Rennen','rennen',25,30],['100 Rennen','rennen',100,100],['50 Autos überholt','ueber',50,25],['500 Autos überholt','ueber',500,100],['Erstes Podium','podien',1,40],['10 Podien','podien',10,80],['Erster Sieg','siege',1,60],['10 Siege','siege',10,150],['Doppelsieg','doppel',1,150],['Sieg im Regen','regen',1,80],['10-mal vor dem Rivalen','rivale',10,60],['Meister der DTM','titel',1,300]];

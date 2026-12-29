@@ -193,5 +193,5 @@ const Szenen=(()=>{
   const anzug=(v,c)=>Mensch.stoff(c.fahrer,'crew',kleid(v,c.fahrer,'crew',c.wer==='ich'?1024:512).gr,v.env);
   // Boxengasse einmal zeichnen, damit Shader und Texturen aller Teams bereitliegen
   function probe(v,r){ const I=v.S.innen,k=v3(),z=v3(); for(const a of [-.6,-.2,.2,.6]){ v.punkt(v.S.L*v.S.box*a,I*7,k);v.punkt(v.S.L*v.S.box*(a+.12),I*15.6,z);k.y+=2; v.cp.copy(k);v.cl.copy(z);v.cam.position.copy(k);v.cam.lookAt(z);v.cam.fov=60;v.mitte(v.oben);crew(v,r,0,0);v.r.render(v.sc,v.cam); } }
-  return {leute,kleid,stopp,steht,SCHNITT,anzug,probe,crew,boxKamera,nacht,nachtBild,kegel,ehrung,ehrungBild,stand};
+  return {leute,kleid,stopp,steht,lauf,SCHRITT,pokal,SCHNITT,anzug,probe,crew,boxKamera,nacht,nachtBild,kegel,ehrung,ehrungBild,stand};
 })();

@@ -145,6 +145,7 @@ const Training=K=>{ const T=THREE,{esc,ton,ruhig}=K,PI=Math.PI, klemm=(v,a=0,b=1
   addEventListener('pointerdown',e=>{ if(!gilt(e)||e.button)return; e.preventDefault(); m.drueck(); }); for(const x of ['pointerup','pointercancel'])addEventListener(x,()=>m?.los?.()); addEventListener('blur',()=>m?.los?.());
   addEventListener('contextmenu',e=>{if(m)e.preventDefault();});
   addEventListener('keydown',e=>{ if(!m)return; if(e.key==='Escape'&&$('[data-a=trWeg]')){ende();return;} if(![' ','ArrowUp','w','W'].includes(e.key)||!gilt(e))return; e.preventDefault(); if(!e.repeat)m.drueck(); }); addEventListener('keyup',e=>{ if([' ','ArrowUp','w','W'].includes(e.key))m?.los?.(); });
-  return {crew,runde,sichtung,schau,wahl,rede,reagiere,ende,get an(){return !!m},get m(){return m},platz(){ const p=$('.t-pult'),q=p&&p.offsetWidth<innerWidth*.6; return [q?0:p?.offsetHeight||0,$('.t-kopf')?.offsetHeight||0,q?p.offsetWidth:0]; },
+  // werkzeug: Bühne und Bausteine für zentrale.js
+  return {werkzeug:{lage,buehne,licht,flaeche,kasten,start,malen,halle,stapel,kart,sitz,hoch,ruf},crew,runde,sichtung,schau,wahl,rede,reagiere,ende,get an(){return !!m},get m(){return m},platz(){ const p=$('.t-pult'),q=p&&p.offsetWidth<innerWidth*.6; return [q?0:p?.offsetHeight||0,$('.t-kopf')?.offsetHeight||0,q?p.offsetWidth:0]; },
     lauf(dt,t,roh){ if(!m)return; dt=Math.min(dt,.05); try{K.v3().messen(roh);m.lauf(dt,t);}catch(e){console.error(e);ende();} }};
 };
