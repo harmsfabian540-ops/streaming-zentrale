@@ -185,7 +185,7 @@ class View3D {
     // einmal an der Boxengasse vorbeischauen: Figuren in allen Stufen
     Szenen.probe(this,r);
     // Ein Bild mit wirklich allem: jedes Netz, jeder Stoff und jede Detailstufe ist danach auf der Grafikkarte
-    yield; { const alt=[]; this.truemmer(0,0); this.sc.traverse(o=>{alt.push([o,o.visible,o.frustumCulled]);if(o.isMesh||o.isPoints||o.isSprite||o.isGroup){o.frustumCulled=false;if(!(o.isInstancedMesh&&!o.count)&&!o.isSkinnedMesh)o.visible=true;}}); try{this.r.render(this.sc,this.cam);for(const s of [0,1])if(this.fans){for(const m of this.fans.gruppen)m.geometry=m.netze[s];this.r.render(this.sc,this.cam);}}catch(e){console.error(e);} for(const [o,a,b] of alt){o.visible=a;o.frustumCulled=b;} this.truemmer(null); }
+    yield; { const alt=[]; this.truemmer(0,0); this.sc.traverse(o=>{alt.push([o,o.visible,o.frustumCulled]);if(o.isMesh||o.isPoints||o.isSprite||o.isGroup){o.frustumCulled=false;if(!(o.isInstancedMesh&&!o.count)&&!o.isSkinnedMesh)o.visible=true;}}); try{this.r.render(this.sc,this.cam);for(const s of [0,1,2])if(this.fans){for(const m of this.fans.gruppen)m.geometry=m.netze[s];this.r.render(this.sc,this.cam);}}catch(e){console.error(e);} for(const [o,a,b] of alt){o.visible=a;o.frustumCulled=b;} this.truemmer(null); }
     this.kamera=k;this.kb=null;this.ms&&(this.ms.warte=1.5); }
   // Das zuletzt gezeichnete Bild als Leinwand mit Filter und Schriftzug. Muss direkt nach dem Zeichnen laufen
   knips(filter,text){ const q=this.r.domElement,c=document.createElement('canvas'),w=c.width=q.width,h=c.height=q.height,g=c.getContext('2d'); g.drawImage(q,0,0);
