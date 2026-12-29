@@ -48,3 +48,5 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 - **Aufträge** mit Münzen und Boost als Lohn, **Aktionskarten:** drei von neun, vor dem Rennen gewählt.
 - **Zu zweit:** Geteiltes Bild am selben Gerät, jeder hat ein Auto. Hochkant oben und unten, quer links und rechts. Tasten A, S, D, W und J, K, L, I.
 - „Ingenieur entscheidet“ schaltet Duelle, Boxenspiel, Boost-Balken und Fragen ab. Je Fahrer ist höchstens ein Fenster offen.
+- **Flaggen:** Band ganz oben, Leuchttafeln an der Strecke und Farbe auf der Karte. Gelb gilt nur an der Stelle (Dreher, Trümmer, stehendes Auto), Safety-Car und Rot überall. Rot kommt höchstens einmal je Rennen, bei schwerem Unfall oder zu viel Regen, mit freier Reifenwahl und Neustart (`Sim.rot`, `Sim.neustart`).
+- **Abstand im Feld:** `luft` in `sim.js`. Etwa ein Drittel der Gegner greift je Runde an, der Rest hält Abstand.
