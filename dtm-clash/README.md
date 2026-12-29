@@ -64,3 +64,4 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 - `trailer.js`: Mini-Trailer bei der Einfahrt (vier Einstellungen, antippen überspringt ihn), hohe Kamera bei Duellen und Überraschungen.
 - `sim.js`: Die Autos fahren im Bogen auf ihren Platz und bleiben die ganze Zeit auf Asphalt.
 - Entscheidungen liegen auf dem Bedienfeld, zu zweit auf der Karte des jeweiligen Spielers.
+- Bewegung: `Szenen.tritte` lässt Fahrer über feste Fußpunkte zum Podium gehen (Treppe, Stufe, Drehen auf der Stelle). Fans heben die Arme vor dem Körper, ihre Stimmung läuft weich nach.
