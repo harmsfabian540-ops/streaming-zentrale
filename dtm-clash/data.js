@@ -24,6 +24,14 @@ const FAHRER = [
   [19,'Maximilian Paul','PAU','TGI Team by GRT','Lamborghini Temerario GT3','mid',['#b8934a','#0d0d10','#14214f'],14,0,[39,36,34,36,36,42]],
   [8,'Nicolas Baert','BAE','Comtoyou Racing','Aston Martin Vantage GT3','front',['#e6ff14','#0b6b58','#0b6b58'],8,0,[36,36,35,36,37,36]],
 ].map(a => ({nr:a[0],name:a[1],kurz:a[2],team:a[3],auto:a[4],bau:a[5],farben:a[6],punkte:a[7],selten:a[8],werte:a[9],werbung:({91:'KÜS',90:'KÜS',80:'Ravenol',48:'Mann-Filter',22:'adidas',84:'febi',3:'Shell Helix',11:'Schaeffler',14:'BWT',69:'Red Bull',7:'Mascot',8:'Mascot',25:'YUKAtel',16:'YUKAtel',36:'Ravenol',64:'speedlink',130:'Red Bull',10:'Red Bull',63:'TGI',19:'TGI',29:'Eibach'})[a[0]],marke:{Porsche:'porsche','Mercedes-AMG':'mercedes',BMW:'bmw',Ferrari:'ferrari',Aston:'aston',McLaren:'mclaren',Ford:'ford',Lamborghini:'lamborghini'}[a[4].split(' ')[0]]}));
+// Fahrweise im Spiel. Für das Spiel ausgedacht, sie sagt nichts über die echten Fahrer aus
+const ARTEN = {
+  angreifer:['Angreifer','Greift oft an, auch wenn es eng wird','Reifen halten etwas kürzer'], mauer:['Mauer','Lässt kaum jemanden vorbei','Greift selbst selten an'], regen:['Regenprofi','Im Nassen richtig schnell','Im Trockenen ohne Vorteil'],
+  sanft:['Reifenflüsterer','Reifen halten viel länger','Greift selbst selten an'], uhr:['Uhrwerk','Macht halb so viele Fehler','Ohne besondere Angriffe'], fuchs:['Fuchs','Trickst gern und fällt nie auf Finten rein','Innen und außen ganz normal'], wild:['Draufgänger','Mit Attacke noch schneller','Macht mehr Fehler'],
+};
+const ART_NR = {91:'uhr',80:'mauer',11:'sanft',22:'regen',14:'angreifer',7:'wild',25:'angreifer',36:'fuchs',90:'sanft',48:'fuchs',69:'angreifer',130:'uhr',63:'mauer',3:'wild',64:'angreifer',29:'uhr',10:'fuchs',84:'regen',16:'mauer',19:'wild',8:'sanft',
+  5:'fuchs',77:'regen',44:'angreifer',27:'uhr',99:'mauer',12:'sanft',18:'wild',23:'angreifer',31:'mauer',33:'uhr',42:'regen',55:'fuchs',66:'wild',71:'regen',17:'angreifer',21:'sanft',38:'uhr',57:'mauer',72:'wild',88:'fuchs',96:'sanft'};
+const artVon = nr => ART_NR[nr] || Object.keys(ARTEN)[nr%7];
 // Eigene Fahrer: frei erfunden. Team, Auto und Farben kommen aus der Karriere.
 const TALENTE = [
   [5,'Levin Harkort','HAR','de',2,21],[77,'Mika Solvander','SOL','fi',2,20],[44,'Elia Rovantini','ROV','it',2,19],[27,'Noé Carsault','CAR','fr',2,22],[99,'Jannik Brevendahl','BRE','dk',2,20],
@@ -89,4 +97,4 @@ const KISTEN = {
 const PUNKTE = [25,20,16,13,11,10,9,8,7,6,5,4,3,2,1], QUALI_PUNKTE = [3,2,1];
 // Eigene Bilder: Datei in bilder/ legen und hier mit Startnummer eintragen, z. B. fahrer:{17:'bilder/fahrer-17.png'}
 const BILDER = {autos:{}, fahrer:{}, strecken:{}};
-if (typeof module !== 'undefined') module.exports = {FAHRER,TALENTE,TEILE,STRECKEN,SERIEN,KISTEN,PUNKTE};
+if (typeof module !== 'undefined') module.exports = {FAHRER,ARTEN,artVon,TALENTE,TEILE,STRECKEN,SERIEN,KISTEN,PUNKTE};
