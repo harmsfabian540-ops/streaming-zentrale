@@ -61,6 +61,6 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 - Schärfe: Auf dem Handy wird nur der sichtbare Teil über dem Bedienfeld gerechnet, dafür in höherer Auflösung. Boden, Asphalt und Gras haben eine feine Körnung (`Umwelt.fein`).
 - `fans.js`: 3D-Zuschauer in drei Feinheiten, die sich im Shader bewegen. `v3.jubel` lässt sie springen (Überholen, Ziel).
 - `boxen.js`: Boxengebäude aus echten Bauteilen, eine Garage je Auto, Boxenmauer und Kommandostände.
-- `trailer.js`: Mini-Trailer bei der Einfahrt (vier Einstellungen, antippen überspringt ihn), hohe Kamera bei Duellen und Überraschungen, leuchtende Spuren Innen, Mitte und Außen.
+- `trailer.js`: Mini-Trailer bei der Einfahrt (vier Einstellungen, antippen überspringt ihn), hohe Kamera bei Duellen und Überraschungen.
 - `sim.js`: Die Autos fahren im Bogen auf ihren Platz und bleiben die ganze Zeit auf Asphalt.
 - Entscheidungen liegen auf dem Bedienfeld, zu zweit auf der Karte des jeweiligen Spielers.

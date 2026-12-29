@@ -177,7 +177,7 @@ class View3D {
     const zo=Math.tan(fov/114.6)*2.1,N=(this.stufe||0)>1?1:(this.stufe||0)?2:Math.min(this.w,this.h)<560?3:4,nah=[...this.autos.values()].filter(q=>q.visible).map(q=>[q.position.distanceTo(this.cp)*zo,q]).sort((x,y)=>x[0]-y[0]); nah.forEach(([e,q],i)=>q.detail(i<N+(this.foto?3:0)&&e<(q.dn===true?25:21)?true:e>(q.dn===2?38:42)?2:false));
     this.cam.position.copy(this.cp); this.cam.lookAt(this.cl); this.cam.fov=fov; if(this.teil){this.cam.clearViewOffset();this.cam.updateProjectionMatrix();}else this.mitte(an==='tv'&&!this.foto&&!this.film&&!this.duell&&!this.lage?this.tvOben||0:this.oben,this.leiste&&!this.foto&&!this.film?Math.max(0,this.unten-30):0);
     if(this.regen.visible){this.regen.position.set(this.cp.x,this.cp.y-12-((t*32)%8),this.cp.z);}
-    Trailer.spuren(this,dt,t); Fans.bild(this,wdt,t,pos,zo); Umwelt.effekte(this,r,wdt,t); Szenen.crew(this,r,dt,t); this.r.render(this.sc,this.cam); }
+    Fans.bild(this,wdt,t,pos,zo); Umwelt.effekte(this,r,wdt,t); Szenen.crew(this,r,dt,t); this.r.render(this.sc,this.cam); }
   // Alles vor dem Start fertig machen (Anzüge, Texturen, Shader), damit im Rennen nichts nachlädt und ruckelt
   *vorbereiten(r){ if(Mensch.da)for(const c of r.autos){ Szenen.anzug(this,c); yield; }
     const L=new Set(); this.sc.traverse(o=>{for(const m of [o.material].flat())if(m)for(const k in m)if(m[k]?.isTexture&&m[k].image)L.add(m[k]);}); let i=0; for(const t of L){try{this.r.initTexture(t);}catch{} if(++i%6===0)yield;}
@@ -185,7 +185,7 @@ class View3D {
     // einmal an der Boxengasse vorbeischauen: Figuren in allen Stufen
     Szenen.probe(this,r);
     // Ein Bild mit wirklich allem: jedes Netz, jeder Stoff und jede Detailstufe ist danach auf der Grafikkarte
-    yield; { const alt=[]; this.truemmer(0,0); Trailer.vor(this); this.sc.traverse(o=>{alt.push([o,o.visible,o.frustumCulled]);if(o.isMesh||o.isPoints||o.isSprite||o.isGroup){o.frustumCulled=false;if(!(o.isInstancedMesh&&!o.count)&&!o.isSkinnedMesh)o.visible=true;}}); try{this.r.render(this.sc,this.cam);for(const s of [0,1])if(this.fans){for(const m of this.fans.gruppen)m.geometry=m.netze[s];this.r.render(this.sc,this.cam);}}catch(e){console.error(e);} for(const [o,a,b] of alt){o.visible=a;o.frustumCulled=b;} this.truemmer(null); }
+    yield; { const alt=[]; this.truemmer(0,0); this.sc.traverse(o=>{alt.push([o,o.visible,o.frustumCulled]);if(o.isMesh||o.isPoints||o.isSprite||o.isGroup){o.frustumCulled=false;if(!(o.isInstancedMesh&&!o.count)&&!o.isSkinnedMesh)o.visible=true;}}); try{this.r.render(this.sc,this.cam);for(const s of [0,1])if(this.fans){for(const m of this.fans.gruppen)m.geometry=m.netze[s];this.r.render(this.sc,this.cam);}}catch(e){console.error(e);} for(const [o,a,b] of alt){o.visible=a;o.frustumCulled=b;} this.truemmer(null); }
     this.kamera=k;this.kb=null;this.ms&&(this.ms.warte=1.5); }
   // Das zuletzt gezeichnete Bild als Leinwand mit Filter und Schriftzug. Muss direkt nach dem Zeichnen laufen
   knips(filter,text){ const q=this.r.domElement,c=document.createElement('canvas'),w=c.width=q.width,h=c.height=q.height,g=c.getContext('2d'); g.drawImage(q,0,0);
