@@ -35,6 +35,13 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 | McLaren 720S GT3 | Dave Love SketchFab | CC BY 4.0 |
 | Aston Martin Vantage GT3 (2013) | OUTPISTON | CC BY-NC-SA 4.0 |
 
+## Rennbild schnell und sauber
+
+- Gemalt wird von vorn nach hinten (`renderOrder`): Autos, dann Strecke und Rasen, das Gelände zuletzt. Das Gelände liegt dicht an der Strecke etwas tiefer, damit es nicht durch den Rasen sticht.
+- Bäume (`Umwelt.baumBild`): ein 3D-Baum wird beim Laden einmal fotografiert und steht dann als Bild auf gekreuzten Flächen.
+- `tafel` in `view3d.js`: kleine Startnummer über den eigenen Autos und dem Rivalen, in der Verfolgeransicht nicht über dem eigenen.
+- `werkVorrat` malt im Leerlauf je Aufruf ein Material der Werkstatt in ein winziges Bild. `isXRRenderTarget` sorgt dafür, dass dabei dieselben Programme wie am Bildschirm entstehen.
+
 ## Menü, Truhen und flüssiges Fahren
 - `menue.css`: Aussehen von Menü, Karten, Neuigkeiten, Laden und Truhen-Bühne. Akzente kommen aus der eigenen Teamfarbe.
 - `truhe.js`: 3D-Truhen als Vorschaubild und als Bühne zum Öffnen. Der Ablauf (ein Tippen je Fundstück) steht in `game.js` bei „Truhe öffnen“. Die Beute ist schon vor der Bühne gutgeschrieben.
