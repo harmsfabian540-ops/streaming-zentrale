@@ -39,7 +39,7 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 - `menue.css`: Aussehen von Menü, Karten, Neuigkeiten, Laden und Truhen-Bühne. Akzente kommen aus der eigenen Teamfarbe.
 - `truhe.js`: 3D-Truhen als Vorschaubild und als Bühne zum Öffnen. Der Ablauf (ein Tippen je Fundstück) steht in `game.js` bei „Truhe öffnen“. Die Beute ist schon vor der Bühne gutgeschrieben.
 - Gesamtwertung: `fRat`, `aRat`, `tRat`, `gRat` in `game.js`.
-- Fahren: Die Rechnung läuft fest mit 60 Schritten je Sekunde, `View3D.gleiten` macht daraus weiche Zwischenbilder für jede Bildrate. `View3D.messen` senkt bei Bedarf die Auflösung, `View3D.vorbereiten` lädt alles vor dem Start.
+- Fahren: Die Rechnung läuft fest mit 60 Schritten je Sekunde, `View3D.gleiten` macht daraus weiche Zwischenbilder für jede Bildrate. `View3D.messen` passt die Schärfe in Stufen an (runter und wieder hoch, mit fester Untergrenze), `View3D.vorbereiten` lädt alles vor dem Start.
 
 ## Entscheidungen im Rennen (`aktion.js`, `aktion.css`)
 
@@ -55,3 +55,12 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 - **Gegner:** drei Stärken (`STUFEN` in `game.js`), Fahrweisen in `data.js` (`ARTEN`, für das Spiel ausgedacht). `st.zuege` merkt sich die letzten Züge, `st.groll` harte Treffer.
 - **Funkstimme (`stimme.js`):** Sprachausgabe des Geräts. Ohne deutsche Stimme bleibt es beim Text. Im Tutorial wird nichts vorgelesen.
 - **Schäden:** `beule` in `lack.js` knickt Ecken ein, bricht Frontteile und den halben Heckflügel ab und zeichnet Kratzer.
+
+## Rennbild, Box und Trailer
+
+- Schärfe: Auf dem Handy wird nur der sichtbare Teil über dem Bedienfeld gerechnet, dafür in höherer Auflösung. Boden, Asphalt und Gras haben eine feine Körnung (`Umwelt.fein`).
+- `fans.js`: 3D-Zuschauer in drei Feinheiten, die sich im Shader bewegen. `v3.jubel` lässt sie springen (Überholen, Ziel).
+- `boxen.js`: Boxengebäude aus echten Bauteilen, eine Garage je Auto, Boxenmauer und Kommandostände.
+- `trailer.js`: Mini-Trailer bei der Einfahrt (vier Einstellungen, antippen überspringt ihn), hohe Kamera bei Duellen und Überraschungen, leuchtende Spuren Innen, Mitte und Außen.
+- `sim.js`: Die Autos fahren im Bogen auf ihren Platz und bleiben die ganze Zeit auf Asphalt.
+- Entscheidungen liegen auf dem Bedienfeld, zu zweit auf der Karte des jeweiligen Spielers.

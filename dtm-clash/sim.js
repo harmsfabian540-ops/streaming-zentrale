@@ -1,6 +1,6 @@
 // Rennsimulation ohne Darstellung. Läuft auch in Node, siehe test.js.
 const Sim = (() => {
-  const N = 1000, clamp = (v,a,b) => Math.max(a, Math.min(b, v)), rnd = (a=1,b) => b===undefined ? Math.random()*a : a+Math.random()*(b-a);
+  const N = 1000, clamp = (v,a,b) => Math.max(a, Math.min(b, v)), weich = u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);}, rnd = (a=1,b) => b===undefined ? Math.random()*a : a+Math.random()*(b-a);
   const REIFEN = {
     soft:{name:'Soft',k:'S',farbe:'#e8202a',grip:.014,wear:.165}, medium:{name:'Medium',k:'M',farbe:'#f4c415',grip:.006,wear:.112},
     hard:{name:'Hard',k:'H',farbe:'#ffffff',grip:0,wear:.08}, regen:{name:'Regen',k:'R',farbe:'#2c7df0',grip:0,wear:.1},
@@ -114,7 +114,7 @@ const Sim = (() => {
     if(r.scIn>0&&(r.scIn-=dt)<=0) safety(r,r.scGrund);
     if(r.regen>.95&&rot(r,'Zu viel Regen')) r.rot.regen=true;
     if(r.sc>0){ const vorher=r.sc; r.sc-=dt; if(vorher>6&&r.sc<=6)meldung(r,'scEnde'); if(r.sc<=0){r.sc=0;meldung(r,'restart'); for(const c of r.autos)if(c.zustand==='aus')c.weg=true;} }
-    if(r.scAuto){ const a=r.scAuto,z=r.sc>0?22:42; a.v+=clamp(z-a.v,-9*dt,14*dt); a.d+=a.v*dt; if(r.sc<=0){a.weg=(a.weg||0)+dt; a.latV=clamp((S.innen*8.6-a.lat)*2,-5,5); a.lat+=a.latV*dt; if(a.weg>5)r.scAuto=null;} }
+    if(r.scAuto){ const a=r.scAuto,z=r.sc>0?22:42; a.v+=clamp(z-a.v,-9*dt,14*dt); a.d+=a.v*dt; if(r.sc<=0){a.weg=(a.weg||0)+dt; {const x=((a.d%S.L)+S.L)%S.L;a.latV=Math.min(x,S.L-x)<S.L*S.box+30?0:clamp((S.innen*8.6-a.lat)*2,-5,5);} a.lat+=a.latV*dt; if(a.weg>5)r.scAuto=null;} }
     const lauf=r.autos.filter(c=>c.zustand!=='aus'||c.v>0&&Math.abs(c.lat)<7.5).sort((a,b)=>b.d-a.d);
     // Platzbedarf in Fahrtrichtung: innen in der Kurve ist der Weg kürzer, also mehr Abstand auf der Mittellinie
     for(const c of lauf){ c.ix=idx(S,c.d); c.lang=5.05/clamp(1-S.K[c.ix]*c.lat,.45,1.25)+Math.abs(S.K[c.ix])*11; c.rel=((c.d%S.L)+S.L)%S.L; }
@@ -128,13 +128,20 @@ const Sim = (() => {
       if(c.ausBei&&c.d>=c.ausBei&&c.zustand==='renn'&&r.gruen){ ausfall(r,c); continue; }
       if(c.boostT>0)c.boostT-=dt; if(c.fehlerT>0)c.fehlerT-=dt; if(c.stossT>0)c.stossT-=dt; if(c.windT>0)c.windT-=dt; if(c.siegT>0)c.siegT-=dt; if(c.opferT>0)c.opferT-=dt; if(c.schildT>0)c.schildT-=dt;
       if(c.zustand==='box') {
-        const rel=((c.d%S.L)+S.L)%S.L, x=rel>S.L/2?rel-S.L:rel, park=!c.gehalten&&x>c.boxPos-3; latZ=S.innen*(park?15.6:11.2); v=park?Math.max(.7,Math.min(8,Math.sqrt(12*Math.max(0,c.boxPos-x)))):c.gehalten&&Math.abs(c.lat)>13.2?4:17;
+        const rel=((c.d%S.L)+S.L)%S.L, x=rel>S.L/2?rel-S.L:rel, B=S.L*S.box, steht=(a,b)=>lauf.some(o=>o!==c&&o.zustand==='box'&&Math.abs(o.lat)>12.4&&nah(o,c)+x>c.boxPos+a&&nah(o,c)+x<c.boxPos+b);
+        // Im Bogen in die Box und wieder hinaus. Steht der Nachbar im Weg, geht es wie bisher seitlich hinein
+        if(!c.gehalten&&!c.bogen&&x>c.boxPos-11&&x<c.boxPos-9&&!steht(-13,-2))c.bogen=1; if(c.gehalten&&c.bogen!==2&&c.bogen!==3)c.bogen=steht(2,12)||lauf.some(o=>o!==c&&o.zustand==='box'&&!o.gehalten&&o.bogen===1&&nah(o,c)>-9&&nah(o,c)<12)?3:2;
+        if(c.v<.3&&c.gehalten&&c.bogen===2&&x>c.boxPos+.8)c.bogen=3; if(c.v<.2&&!c.gehalten&&c.bogen===1&&x<c.boxPos-1.5){if((c.bogenT=(c.bogenT||0)+dt)>1.2)c.bogen=0;}else c.bogenT=0; // steckt fest: seitlich lösen
+        const park=!c.gehalten&&x>c.boxPos-3, rein=!c.gehalten&&c.bogen===1, u=rein?weich((x+1.2-c.boxPos+10)/9.2):c.bogen===2?1-weich((x+.6-c.boxPos)/10):0;
+        latZ=S.innen*(rein||c.bogen===2?11.2+4.4*u:park?15.6:11.2); v=rein||park?Math.max(.7,Math.min(rein?9.5:8,Math.sqrt(12*Math.max(0,c.boxPos-x)))):c.gehalten&&Math.abs(c.lat)>13.2?(c.bogen===2?9:4):17;
+        // Einfahrt und Ausfahrt laufen über die asphaltierte Spur
+        if(!c.gehalten&&x<6-B)latZ=c.latEin+(S.innen*11.2-c.latEin)*weich((x+B+24)/28); if(c.gehalten&&x>B-6&&x<S.L/2){latZ=S.innen*(11.2-6.4*weich((x+3-B+6)/28));v=Math.min(34,17+Math.max(0,x-B+6)*.7);}
         // hinter anderen Autos in der Gasse warten
-        for(let k=1;k<Z;k++){const o=kreis[(c.kp-k+Z)%Z],g=vorne(o,c);if(g>c.lang+8)break;if(o.zustand==='box'&&Math.abs(o.lat-c.lat)<2.3)v=Math.min(v,g<c.lang+1.4?Math.max(0,o.v-1):o.v+2);}
+        for(let k=1;k<Z;k++){const o=kreis[(c.kp-k+Z)%Z],g=vorne(o,c);if(g>c.lang+8)break;if((park||rein)&&o.zustand==='box'&&!o.gehalten&&o.v<.1&&Math.abs(o.lat)>14)continue;if(o.zustand==='box'&&Math.abs(o.lat-c.lat)<2.3)v=Math.min(v,g<c.lang+1.4?Math.max(0,o.v-1):o.v+2);}
         // Einparken erst, wenn der Nachbar draußen ist
         if(park&&x<c.boxPos&&lauf.some(o=>o!==c&&o.zustand==='box'&&o.gehalten&&Math.abs(o.lat)>12&&nah(o,c)>-7&&nah(o,c)<9)&&(c.wart=(c.wart||0)+dt)<2.5) v=0;
         if(!c.gehalten&&x>=c.boxPos){ v=0; c.v=0; c.standT-=dt; const frei=!lauf.some(o=>o!==c&&o.zustand==='box'&&Math.abs(o.lat)<13.4&&nah(o,c)>-15&&nah(o,c)<6||o!==c&&o.zustand==='box'&&(o.gehalten?Math.abs(o.lat)>12.2:o.v>.3)&&nah(o,c)>-8&&nah(o,c)<(o.gehalten?11:7)); if(c.standT<=0&&frei){ c.gehalten=true; c.wart=0; c.reifen=c.box||c.reifen; c.wear=0; c.schaden=0; c.box=null; c.stopps++; c.versuch=2; meldung(r,'box',c,c.standzeit.toFixed(1)); } }
-        if(c.gehalten&&x>S.L*(S.box-.005)&&x<S.L/2){ c.zustand='renn'; }
+        if(c.gehalten&&x>B&&x<S.L/2&&Math.abs(c.lat)<7.3){ c.zustand='renn'; c.bogen=0; }
       } else {
         const ruhe=still(r),gz=imGelb(r,c); if(r.sc>0){ const a=r.scAuto; v=Math.min(v,vor||!a?36:a.d-c.d<13?a.v*.97:34); } if(r.rot)v=Math.min(v,20+r.rot.t*5); if(gz)v*=.88;
         if(vor&&(ruhe||!r.gruen)){ if(vor.d-c.d<9.5) v=Math.min(v,vor.v*.97); c.ueber=null; }
@@ -163,9 +170,9 @@ const Sim = (() => {
         for(let k=0;k<lauf.length;k++){const o=lauf[k];if(o===c||o.zustand==='box')continue;const g=Math.abs(nah(o,c));if(g>c.lang+1.2)continue;const q=c.lat-o.lat;if(Math.abs(q)<1.7)continue;latZ=q>0?Math.max(latZ,Math.min(4.9,o.lat+2.35)):Math.min(latZ,Math.max(-4.9,o.lat-2.35));}
         { const k=S.K[i],m=.36/Math.max(.02,Math.abs(k)); if(k*latZ>0) latZ=clamp(latZ,-m,m); } // in Haarnadeln nicht zu weit innen
         const rel=((c.d%S.L)+S.L)%S.L;
-        if(c.box&&rel>S.L*(1-S.box)&&rel<S.L*(1-S.box*.75)&&c.runde>=1&&c.runde<S.runden&&!c.ziel){ c.zustand='box'; c.gehalten=false; c.ueber=null; c.boxPos=-S.L*S.box*.72+c.i*S.L*S.box*1.6/r.autos.length; c.standzeit=clamp(9.4-.035*c.auto.box+c.schaden*6+(c.wer==='ich'?0:rnd(-.4,.7)+(Math.random()<.04?3:0)),5.5,18); c.standT=c.standzeit/S.skala; meldung(r,'einfahrt',c); }
+        if(c.box&&rel>S.L*(1-S.box)-26&&rel<S.L*(1-S.box*.75)&&c.runde>=1&&c.runde<S.runden&&!c.ziel){ c.zustand='box'; c.gehalten=false; c.ueber=null; c.bogen=0; c.latEin=c.lat; c.boxPos=-S.L*S.box*.72+c.i*S.L*S.box*1.6/r.autos.length; c.standzeit=clamp(9.4-.035*c.auto.box+c.schaden*6+(c.wer==='ich'?0:rnd(-.4,.7)+(Math.random()<.04?3:0)),5.5,18); c.standT=c.standzeit/S.skala; meldung(r,'einfahrt',c); }
       }
-      const beschl=v>c.v?(c.zustand==='box'?14:16):c.fehlerT>0||c.stossT>0?26:45; c.v+=clamp(v-c.v,-beschl*dt,beschl*dt); if(c.v<0)c.v=0;
+      const beschl=v>c.v?(c.zustand==='box'?14:16):c.fehlerT>0||c.stossT>0?26:c.zustand==='box'&&!c.gehalten&&c.v>10?30:45; c.v+=clamp(v-c.v,-beschl*dt,beschl*dt); if(c.v<0)c.v=0;
       const quer=c.zustand==='box'||Math.abs(c.lat)>6?15:c.ueber?5.5:4.2; c.d0=c.d; c.d+=c.v*dt; { const box=c.zustand==='box'||Math.abs(c.lat)>6,ziel=clamp((latZ-c.lat)*(box?9:2.6),-quer,quer),m=(box?90:c.ueber?13:9)*dt; c.latV+=clamp(ziel-c.latV,-m,m); c.lat+=c.latV*dt; }
       const anteil=c.v*dt/S.L*(8/S.runden), lang=still(r)?.35:1;
       if(r.gruen&&c.zustand==='renn'&&!c.ziel){

@@ -74,7 +74,7 @@
 #pulte{max-width:none;grid-template-columns:1fr 1fr;padding:6px 12px 10px;gap:6px 12px}#auftrag{min-height:28px}
 .pult{grid-template-columns:repeat(6,1fr);gap:6px 10px;padding:6px 12px 8px;align-items:center}.pult>*{grid-column:span 2;min-width:0}.pult .boxwahl{grid-column:span 4}.pult .pkopf .r{display:none}.pkopf .pl{font-size:30px}.pkopf b{font-size:17px}.pult .stufen button{min-height:42px;padding:0 2px}.pult .akt button{min-height:42px;font-size:17px;line-height:1;padding:2px}.pult .akt small{font-size:12px}
 #hud .ak{width:310px;margin:0;left:auto;right:16px;bottom:14px;padding:11px 13px 15px}.ak h3{font-size:22px}#hud .ak-duell .ak-wahl{grid-auto-flow:row;grid-template-columns:1fr 1fr}#hud .ak-duell .ak-wahl button{flex-direction:row;min-height:44px;font-size:16px;padding:4px 6px}#hud .ak-duell .ak-wahl svg{width:22px;height:22px}#hud .ak-dreh{width:112px;height:112px}#hud .ak-dreh button{inset:18px;font-size:18px}.ak-box p{font-size:14px}
-#hud.geteilt .ak{width:290px!important;right:auto;bottom:46px}#hud.geteilt .ak.sp1{left:10px}#hud.geteilt .ak.sp2{left:calc(50% + 12px)}#hud.geteilt .ak-box{grid-template-columns:auto 1fr;gap:10px}}
+#hud.geteilt .ak-box{grid-template-columns:auto 1fr;gap:10px}}
 @media(max-height:560px){#hud{--ob:calc(env(safe-area-inset-top,0px) + 24px)}#flagge{height:calc(env(safe-area-inset-top,0px) + 24px);font-size:14px}#flagge b{font-size:16px}#flagge svg{height:17px}}
 @media(prefers-reduced-motion:reduce){#flagge,#flagge .tuch{animation:none}}
 @media(max-height:560px){#rot{inset:24px 0 0;padding:6px}#rot>div{width:min(700px,100%);padding:8px 16px 14px;gap:6px;grid-template-columns:1fr 1fr}#rot>div>:is(h2,p,.cta){grid-column:1/-1}#rot h2{font-size:24px}#rot p{font-size:15px}#rot .boxwahl button{min-height:44px}#rot .cta{padding:8px 20px;font-size:21px}}
@@ -107,3 +107,35 @@
 #hud.quali .q-weg{bottom:auto;top:calc(120px + var(--ob))}
 @media(max-height:560px){#hud.quali .q-weg{top:92px}#q-kmh{font-size:32px}.q-bahn{height:42px}.q-zeiger{height:60px}.q-welle{bottom:21px}.q-bar{bottom:20px}.q-info{margin-bottom:12px}}
 @media(prefers-reduced-motion:reduce){.q-bar.treffer,.q-bar.treffer .q-welle{animation:none}}
+
+/* Entscheidungen: Das Fenster liegt auf dem Bedienfeld, das Rennbild darüber bleibt ganz frei */
+#hud.hoch.entscheidet:not(.geteilt) #aktion{bottom:0;z-index:6}
+#hud.hoch:not(.geteilt) #aktion .ak{bottom:calc(var(--ph)/2 - 10px);transform:translateY(50%);animation-name:ak-rein2;max-height:calc(var(--ph) - 8px)}
+@keyframes ak-rein2{from{transform:translateY(calc(50% + 40px)) scale(.94);opacity:0}}
+#hud.hoch:not(.geteilt) #aktion .ak.fertig{bottom:calc(var(--ph) + 12px);transform:none}
+#hud:not(.geteilt) #pulte>*{transition:opacity .2s}#hud.hoch.entscheidet:not(.geteilt) #pulte>*{opacity:.12;pointer-events:none}
+#stand,#karte{transition:opacity .25s}#hud.entscheidet:not(.geteilt) :is(#stand,#karte){opacity:0}
+/* Zu zweit: jedes Fenster liegt genau auf der eigenen Karte, beide Rennbilder bleiben frei */
+#hud.geteilt #aktion{bottom:0;z-index:6}
+#hud.geteilt #aktion .ak{--r:12px;width:calc(50vw - var(--r) - 5px);left:var(--r);right:auto;bottom:calc(5px + env(safe-area-inset-bottom,0px));margin:0;padding:8px 10px 13px;max-height:calc(var(--ph) - 5px);transform-origin:50% 100%}
+#hud.geteilt #aktion .ak.sp2{left:calc(50vw + 5px)}
+#hud.geteilt:not(.hoch) #aktion .ak-duell .ak-wahl{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:1fr}
+#hud.geteilt:not(.hoch) #aktion .ak h3{font-size:19px;padding:0}#hud.geteilt:not(.hoch) #aktion .ak-lage{margin:3px 0 6px;gap:4px}#hud.geteilt:not(.hoch) #aktion .ak-lage span{font-size:13px;padding:2px 6px}#hud.geteilt:not(.hoch) #aktion .ak p{margin:1px 0 5px;font-size:14px}#hud.geteilt #aktion .sp-n{float:right;margin:0}
+#hud.geteilt:not(.hoch) #aktion .ak-wahl button{min-height:44px;flex-direction:row}#hud.geteilt:not(.hoch) #aktion .ak-dreh{width:92px;height:92px}#hud.geteilt:not(.hoch) #aktion .ak-dreh button{inset:14px;font-size:16px}
+#hud.geteilt.hoch #aktion .ak{--r:8px;width:calc(50vw - 12px);padding:9px 8px 14px}#hud.geteilt.hoch #aktion .ak.sp2{left:calc(50vw + 4px)}#hud.geteilt.hoch #aktion .ak h3{font-size:18px}#hud.geteilt.hoch #aktion .sp-n{float:none;margin:0 0 5px}
+#hud.geteilt.hoch #aktion .ak-wahl{grid-auto-flow:row;grid-template-columns:1fr 1fr;gap:5px}#hud.geteilt.hoch #aktion .ak-wahl button{min-height:46px;font-size:14px;padding:3px 1px}#hud.geteilt.hoch #aktion .ak-box{grid-template-columns:1fr;justify-items:center;text-align:center;gap:4px}
+/* Mini-Trailer */
+#hud.film>*:not(#film){visibility:hidden}
+#film{position:absolute;inset:0;pointer-events:auto;overflow:hidden;z-index:20;touch-action:manipulation;color:#fff}
+#film i{position:absolute;left:0;right:0;height:max(9vh,34px);background:#000}#film .f-oben{top:0;animation:f-o .35s cubic-bezier(.2,.8,.3,1) both}#film .f-unten{bottom:0;animation:f-u .35s cubic-bezier(.2,.8,.3,1) both}
+@keyframes f-o{from{transform:translateY(-100%)}}@keyframes f-u{from{transform:translateY(100%)}}
+.f-tx{position:absolute;left:0;bottom:calc(max(9vh,34px) + 26px);padding:12px 46px 14px 22px;background:linear-gradient(100deg,#ff3b1d 0 70%,#d5180c 70%);clip-path:polygon(0 0,100% 0,calc(100% - 30px) 100%,0 100%);max-width:94vw}
+.f-tx.s1,.f-tx.s3{background:linear-gradient(100deg,#1b3bd6 0 70%,#0f2596 70%)}.f-tx.s2{background:linear-gradient(100deg,#10131c 0 70%,#262b3a 70%)}
+.f-tx{animation:f-tx .42s cubic-bezier(.15,.9,.25,1) both}.f-tx.s1{animation-name:f-tx1}.f-tx.s2{animation-name:f-tx2}.f-tx.s3{animation-name:f-tx3}
+@keyframes f-tx{from{transform:translateX(-105%)}}@keyframes f-tx1{from{transform:translateX(-105%)}}@keyframes f-tx2{from{transform:translateX(-105%)}}@keyframes f-tx3{from{transform:translateX(-105%)}}
+.f-tx small{display:block;font:700 clamp(16px,2.4vh,22px)/1.1 var(--kopf)}.f-tx b{display:flex;align-items:center;gap:10px;font:italic 800 clamp(38px,6.4vh,64px)/1 var(--kopf);white-space:nowrap}
+.f-tx svg{width:44px;height:26px;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.f-rad{width:1.15em;height:1.15em;border-radius:50%;border:.14em solid var(--r);background:#14161b;display:grid;place-items:center;font-size:.72em;font-style:normal;color:#fff}
+.f-v{display:inline-block;min-width:1.05em;text-align:right}
+#film .f-weg{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);min-height:44px;padding:0 10px;background:none;color:#fff;font:700 16px/1 var(--kopf)}
+#film.zu{opacity:0;transition:opacity .24s;pointer-events:none}
+#hud.geteilt.entscheidet .hk{opacity:0;pointer-events:none}

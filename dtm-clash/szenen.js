@@ -70,7 +70,11 @@ const Szenen=(()=>{
     }
     L.ende(); }
   // Kamera an der Boxengasse, solange das eigene Auto steht
-  function boxKamera(v,c,z,b,schmal){ const S=v.S,I=S.innen; if(c.zustand!=='box'||c.boxPos==null)return false; const d=v.autos.get(c.fahrer.nr).s?.d??c.d,x=((d%S.L)+S.L)%S.L,re=x>S.L/2?x-S.L:x; if(re<c.boxPos-15||re>c.boxPos+7)return false; const u=stand(S,c,v.autos.get(c.fahrer.nr).T),eng=schmal>1; v.punkt(c.boxPos+misch(6.4,-3.2,weich(.1,1,u)),I*(eng?6.6:8.3),z);z.y+=eng?3.3:2.5; v.punkt(c.boxPos+.2,I*15.3,b);b.y+=.75; return eng?60:46; }
+  function boxKamera(v,c,z,b,schmal){ const S=v.S,I=S.innen; if(c.zustand!=='box'||c.boxPos==null)return false; const g=v.autos.get(c.fahrer.nr),d=g.s?.d??c.d,l=g.s?.l??c.lat,x=((d%S.L)+S.L)%S.L,re=x>S.L/2?x-S.L:x,eng=schmal>1,o=d-re;
+    // Anfahrt und Ausfahrt: dicht hinter dem Auto durch die Gasse
+    if(re<c.boxPos-13||c.gehalten&&re>c.boxPos+6.5){ v.punkt(d-(eng?8.5:7.5),I*Math.max(5.4,Math.abs(l)*.9),z);z.y+=eng?3.4:2.7; v.punkt(d+8,l,b);b.y+=.5; return eng?60:54; }
+    if(c.gehalten){ v.punkt(o+c.boxPos+8.6,I*10,z);z.y+=.95; v.punkt(d+.3,l,b);b.y+=.7; return Math.min(eng?70:58,2*Math.atan((eng?4.4:2.9)/Math.max(.1,z.distanceTo(b)))*57.3); }
+    const u=stand(S,c,g.T); v.punkt(o+c.boxPos+misch(6.4,-3.4,weich(.08,1,u)),I*(eng?9:9.2),z);z.y+=misch(eng?3.3:2.5,eng?2.7:2,weich(.1,.5,u)); v.punkt(o+c.boxPos+misch(.2,0,u),I*15.3,b);b.y+=eng?.5:.7; return eng?62:48; }
 
   // ---------- Flutlicht ----------
   const nachthimmel=()=>bild(2048,1024,(g,w,h)=>{ const a=g.createLinearGradient(0,0,0,h);a.addColorStop(0,'#030716');a.addColorStop(.45,'#0a1636');a.addColorStop(.7,'#26305f');a.addColorStop(.8,'#5e4170');a.addColorStop(.88,'#a4584f');a.addColorStop(1,'#2a2238');g.fillStyle=a;g.fillRect(0,0,w,h);
@@ -114,7 +118,7 @@ const Szenen=(()=>{
     if(art==='kugel'){ const n=(v.stufe||0)>0?70:130,k=zuf(15,10),form=Math.random(); for(let i=0;i<n;i++){ const a=Math.random()*PI*2,b=Math.acos(zuf(1,-1)),r=k*(form<.3?(i%2?1:.55):zuf(1.05,.85)); neu(Math.sin(b)*Math.cos(a)*r,Math.cos(b)*r,Math.sin(b)*Math.sin(a)*r,zuf(2.6,1.7),1.5,3.2); } e.blitz=1;e.blitzF=farbe;e.knall?.(); }
     else if(art==='spur')neu(zuf(.4,-.4),zuf(-1,-3),zuf(.4,-.4),.5,.5,2); else neu(zuf(.7,-.7),zuf(6.2,4.4),zuf(.5,-.5),zuf(.8,.5),.16,8); }
   function ehrung(v,drei){ const S=v.S,I=S.innen,s=v.sc,B=v3(),d0=24; v.punkt(d0,I*13.4,B); const ry=Math.atan2(B.tx,B.tz)+I*PI/2,gr=new T.Group(); gr.position.copy(B);gr.rotation.y=ry;gr.updateMatrixWorld(true); const lm=c=>new T.MeshStandardMaterial({color:c,roughness:.6}), boden=(x,z)=>{const q=v3(x,0,z).applyMatrix4(gr.matrixWorld);return v.hoehe(q.x,q.z)-B.y+.01;};
-    if(!v.nacht)abend(v);
+    if(!v.nacht)abend(v); if(v.boxen)v.boxen.mauer.visible=false;
     const kiste=(b,h,t,x,y,z,m)=>{const q=new T.Mesh(new T.BoxGeometry(b,h,t),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;gr.add(q);return q;}, ws=lm('#c3c9d6'),blau=lm('#14227c');
     kiste(9.4,2.7,4,0,-.65,0,blau); kiste(9.42,.12,4.02,0,.62,0,new T.MeshBasicMaterial({color:'#b02a16'})); [.52,.34,.16].forEach((h,i)=>kiste(2.2,h+1.4,.36,0,h/2-.7,2.18+i*.36,ws));
     const zahl=n=>new T.MeshBasicMaterial({color:'#9a9a9a',map:bild(256,128,(g,w,h)=>{g.fillStyle='#f4f6fb';g.fillRect(0,0,w,h);g.fillStyle=['#e0a800','#8b96b5','#b5652a'][n-1];g.font=`italic 800 118px ${F}`;g.textAlign='center';g.textBaseline='middle';g.fillText(n,w/2,h/2+8);})}); const X=[0,-2,2],H=[.8,.52,.32]; H.forEach((h,i)=>kiste(1.8,h,1.5,X[i],.7+h/2,-.2,[ws,ws,ws,ws,zahl(i+1),ws]));
