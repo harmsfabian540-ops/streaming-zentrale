@@ -34,10 +34,10 @@ const ART_NR = {91:'uhr',80:'mauer',11:'sanft',22:'regen',14:'angreifer',7:'wild
 const artVon = nr => ART_NR[nr] || Object.keys(ARTEN)[nr%7];
 // Eigene Fahrer: frei erfunden. Team, Auto und Farben kommen aus der Karriere.
 const TALENTE = [
-  [5,'Levin Harkort','HAR','de',2,21],[77,'Mika Solvander','SOL','fi',2,20],[44,'Elia Rovantini','ROV','it',2,19],[27,'Noé Carsault','CAR','fr',2,22],[99,'Jannik Brevendahl','BRE','dk',2,20],
+  [5,'Levin Harkort','HAR','de',3,21],[77,'Mika Solvander','SOL','fi',2,20],[44,'Elia Rovantini','ROV','it',3,19],[27,'Noé Carsault','CAR','fr',2,22],[99,'Jannik Brevendahl','BRE','dk',2,20],
   [12,'Tilda Rosenquist','ROS','se',1,19],[18,'Ruben Tasselaar','TAS','nl',1,21],[23,'Kaya Demirhal','DEM','de',1,20],[31,'Oskar Wielinski','WLI','pl',1,22],[33,'Matteo Brunhart','BRU','ch',1,19],[42,'Lio Stadlhuber','STA','at',1,20],[55,'Hanna Kesselring','KES','de',1,18],[66,'Tomás Averedo','AVE','es',1,21],[71,'Finlay Marwick','MRW','gb',1,20],
   [17,'Joris Vandermolen','VMO','be',0,19],[21,'Ben Kaltwasser','KWA','de',0,18],[38,'Emil Sonnfeld','SON','de',0,18],[57,'Paul Drechsel','DRE','de',0,19],[72,'Luca Zanderino','ZAN','it',0,18],[88,'Nele Achterberg','ACH','de',0,18],[96,'Aron Feldmoser','FEM','at',0,19],
-].map((a,i)=>({nr:a[0],name:a[1],kurz:a[2],land:a[3],selten:a[4],alter:a[5],eigen:true,werte:FAHRER[i].werte.map((_,k,w)=>w[(k+i)%6])}));
+].map((a,i)=>({nr:a[0],name:a[1],kurz:a[2],land:a[3],selten:a[4],alter:a[5],eigen:true,werte:FAHRER[i].werte.map((_,k,w)=>w[(k+i)%6]+(a[4]===3?4:0))}));
 const LAND = {de:['Deutschland','#111','#d00','#fc0'],fi:['Finnland','#fff','#1550a5','#fff'],it:['Italien','#0a8f4a','#fff','#d22'],fr:['Frankreich','#1a3f9c','#fff','#e2232e'],dk:['Dänemark','#c8102e','#fff','#c8102e'],se:['Schweden','#0a5ca8','#fc0','#0a5ca8'],nl:['Niederlande','#ae1c28','#fff','#21468b'],pl:['Polen','#fff','#fff','#dc143c'],ch:['Schweiz','#d52b1e','#fff','#d52b1e'],at:['Österreich','#ed2939','#fff','#ed2939'],es:['Spanien','#c60b1e','#ffc400','#c60b1e'],gb:['Großbritannien','#012169','#fff','#c8102e'],be:['Belgien','#111','#fae042','#ed2939']};
 // Marken für die Karriere: Bonus auf Leistung, Aero, Grip, Zuverlässigkeit, Boxenstopp
 const MARKEN = {
@@ -52,25 +52,35 @@ const ROUTINIERS = [16,80,10,7,11,3]; // nur diese können im Spiel ihre Karrier
 const NEULINGE = [[4,'Tim Rosenau','RSN'],[15,'Felipe Arantz','ARA'],[28,'Moritz Helmbrecht','HEL'],[39,'Dario Fenzoni','FEN'],[50,'Sven Aldermann','ALD'],[61,'Loic Marchetaud','MCH']];
 // Belohnungspass: Erfahrung für die nächste Stufe und Belohnung je Stufe
 const PASS_STUFEN = 40, passBedarf = n => 120+n*10;
-const passLohn = n => n===40?{t:'Epischer Fahrer sicher',a:'epik'}:n%10===0?{t:'Meister-Kiste',a:'gold'}:n%5===0?{t:'Podium-Kiste',a:'silber'}:n%5===1?{t:`${200+n*40} Münzen`,a:'m',n:200+n*40}:n%5===2?{t:'Boxen-Kiste',a:'bronze'}:n%5===3?{t:`${8+Math.floor(n/2)} Credits`,a:'c',n:8+Math.floor(n/2)}:{t:`${4+Math.floor(n/4)} Fahrerkarten`,a:'k',n:4+Math.floor(n/4)};
+const passLohn = n => n===40?{t:'Profi-Fahrer sicher',a:'epik'}:n%10===0?{t:'Meister-Kiste',a:'gold'}:n%5===0?{t:'Podium-Kiste',a:'silber'}:n%5===1?{t:`${200+n*40} Münzen`,a:'m',n:200+n*40}:n%5===2?{t:'Boxen-Kiste',a:'bronze'}:n%5===3?{t:`${8+Math.floor(n/2)} Credits`,a:'c',n:8+Math.floor(n/2)}:{t:`${4+Math.floor(n/4)} Fahrerkarten`,a:'k',n:4+Math.floor(n/4)};
 // Teamzentrale: vier Gebäude mit je fünf Stufen
 const ZENTRALE = [['crew','Boxencrew','Schnellere Stopps'],['wind','Windkanal','Mehr Aerodynamik und Grip'],['akad','Fahrerakademie','Alle deine Fahrer werden besser'],['fans','Fanshop','Mehr Münzen nach jedem Rennen']];
 const ZENTRALE_KOSTEN = [1500,4000,9000,18000,35000];
 // Abzeichen: [Text, Messwert, Ziel, Credits]
 const ABZEICHEN = [['Erstes Rennen','rennen',1,10],['25 Rennen','rennen',25,30],['100 Rennen','rennen',100,100],['50 Autos überholt','ueber',50,25],['500 Autos überholt','ueber',500,100],['Erstes Podium','podien',1,40],['10 Podien','podien',10,80],['Erster Sieg','siege',1,60],['10 Siege','siege',10,150],['Doppelsieg','doppel',1,150],['Sieg im Regen','regen',1,80],['10-mal vor dem Rivalen','rivale',10,60],['Meister der DTM','titel',1,300]];
 const WERTE = ['Überholen','Verteidigen','Konstanz','Reifen','Sprit','Regen'];
-const SELTEN = ['Gewöhnlich','Selten','Episch'];
+// Seltenheit der Teile, von 0 bis 5. Farben: --s0 bis --s5 in werk.css und Werk.FARBE
+const SELTEN = ['Häufig','Selten','Sehr selten','Episch','Legendär','Mythisch'];
+// Können der Fahrer, von 0 bis 3, mit der Farbe aus derselben Reihe: grau, blau, lila, gold
+const KOENNEN = ['Anfänger','Durchschnittlicher Fahrer','Profi','Champ'], KOENNEN_FARBE = [0,2,3,4];
 
-// Teile: je Bereich vier Stück. Werte: Leistung, Aero, Grip, Zuverlässigkeit, Boxenstopp
+// Teile: je Bereich sechs Stück, eins je Seltenheit. Werte: Leistung, Aero, Grip, Zuverlässigkeit, Boxenstopp
 const TEILWERTE = ['Leistung','Aero','Grip','Zuverlässigkeit','Boxenstopp'];
 const BEREICHE = [['bremse','Bremsen'],['getriebe','Getriebe'],['heck','Heckflügel'],['front','Splitter'],['fahrwerk','Fahrwerk'],['motor','Motor']];
 const TEILE = [
-  ['bremse','Stahlscheibe',0,[2,3,6,5,4]],['bremse','Renn-Sechskolben',0,[3,5,5,3,5]],['bremse','Kühlschacht Pro',1,[4,6,8,6,6]],['bremse','Endurance-Anker',2,[6,7,11,9,8]],
-  ['getriebe','Sechsgang Basis',0,[6,2,3,5,4]],['getriebe','Kurzer Achsantrieb',0,[6,3,5,3,3]],['getriebe','Schaltwippe Sprint',1,[9,5,5,5,6]],['getriebe','Sequenziell X',2,[12,6,7,8,8]],
-  ['heck','Flacher Flügel',0,[6,4,3,4,3]],['heck','Steiler Flügel',0,[2,7,5,4,3]],['heck','Schwanenhals',1,[5,10,6,5,4]],['heck','Hockenheim-Paket',2,[9,12,8,7,5]],
-  ['front','Serien-Splitter',0,[3,6,4,4,3]],['front','Dive Planes',0,[2,7,6,3,3]],['front','Tunnel-Splitter',1,[5,10,7,4,4]],['front','Bodenkante Evo',2,[7,13,9,7,5]],
-  ['fahrwerk','Straßenfeder',0,[2,4,6,5,3]],['fahrwerk','Curb-Killer',0,[3,3,8,4,3]],['fahrwerk','Vier-Wege-Dämpfer',1,[4,6,11,5,4]],['fahrwerk','Norisring-Setup',2,[7,7,14,8,6]],
-  ['motor','Saugmotor',0,[7,2,2,6,3]],['motor','Biturbo',0,[9,2,2,3,3]],['motor','Rennmapping B',1,[12,3,4,6,4]],['motor','Werksmotor 2026',2,[15,5,6,10,6]],
+  ['bremse','Stahlscheibe',0,[2,3,6,5,4]],['bremse','Renn-Sechskolben',1,[4,6,6,4,5]],['bremse','Kühlschacht Pro',2,[4,6,8,6,6]],['bremse','Endurance-Anker',3,[6,7,11,9,8]],
+  ['getriebe','Sechsgang Basis',0,[6,2,3,5,4]],['getriebe','Kurzer Achsantrieb',1,[8,4,5,4,4]],['getriebe','Schaltwippe Sprint',2,[9,5,5,5,6]],['getriebe','Sequenziell X',3,[12,6,7,8,8]],
+  ['heck','Flacher Flügel',0,[6,4,3,4,3]],['heck','Steiler Flügel',1,[3,8,6,4,4]],['heck','Schwanenhals',2,[5,10,6,5,4]],['heck','Hockenheim-Paket',3,[9,12,8,7,5]],
+  ['front','Serien-Splitter',0,[3,6,4,4,3]],['front','Dive Planes',1,[3,8,6,4,4]],['front','Tunnel-Splitter',2,[5,10,7,4,4]],['front','Bodenkante Evo',3,[7,13,9,7,5]],
+  ['fahrwerk','Straßenfeder',0,[2,4,6,5,3]],['fahrwerk','Curb-Killer',1,[3,4,9,5,4]],['fahrwerk','Vier-Wege-Dämpfer',2,[4,6,11,5,4]],['fahrwerk','Norisring-Setup',3,[7,7,14,8,6]],
+  ['motor','Saugmotor',0,[7,2,2,6,3]],['motor','Biturbo',1,[11,3,3,4,4]],['motor','Rennmapping B',2,[12,3,4,6,4]],['motor','Werksmotor 2026',3,[15,5,6,10,6]],
+  // Ab hier legendär und mythisch. Neue Teile immer hinten anhängen, die Nummern stehen in den Spielständen
+  ['bremse','Carbon-Keramik GT',4,[8,8,14,11,10]],['bremse','Titan-Bremse Rotglut',5,[10,10,17,12,11]],
+  ['getriebe','Magnesium-Sechsgang',4,[15,7,9,10,10]],['getriebe','Blitzschalter',5,[18,8,10,12,12]],
+  ['heck','Doppeldecker-Flügel',4,[10,16,10,8,7]],['heck','Orkanflügel',5,[12,19,12,9,8]],
+  ['front','Vortex-Splitter',4,[8,16,12,8,7]],['front','Asphalt-Hobel',5,[10,19,14,9,8]],
+  ['fahrwerk','Drei-Kammer-Dämpfer',4,[8,9,17,10,7]],['fahrwerk','Schwebefahrwerk',5,[10,11,20,11,8]],
+  ['motor','Meistermotor',4,[18,6,8,12,7]],['motor','Roter Riese',5,[22,7,9,13,9]],
 ].map((a,i) => ({id:'t'+i,bereich:a[0],name:a[1],selten:a[2],werte:a[3]}));
 
 const STUFE_KARTEN = [2,4,8,15,30,60,100,160], STUFE_KOSTEN = [100,250,600,1200,2500,5000,9000,15000];
@@ -90,11 +100,11 @@ const SERIEN = [
   ['Junior-Team',380,900,2600,52,59,[6,0]],['Kundenteam',560,1500,4300,62,66,[3,7]],['Werksteam',780,2500,7000,73,74,[5,1]],['DTM-Elite',1050,4000,11000,85,82,[7,3,6]],
 ].map((a,i)=>({nr:i+1,name:a[0],flaggen:a[1],einsatz:a[2],gewinn:a[3],auto:a[4],fahrer:a[5],strecken:a[6]}));
 const KISTEN = {
-  bronze:{name:'Boxen-Kiste',zeit:180,karten:9,stapel:3,muenzen:[80,160],credits:[1,3],chance:[.8,.19,.01],lack:.03,preis:30},
-  silber:{name:'Podium-Kiste',zeit:1800,karten:22,stapel:4,muenzen:[250,450],credits:[3,7],chance:[.66,.29,.05],lack:.1,preis:90},
-  gold:{name:'Meister-Kiste',zeit:10800,karten:50,stapel:5,muenzen:[800,1400],credits:[8,16],chance:[.5,.36,.14],lack:.3,preis:240},
+  bronze:{name:'Boxen-Kiste',zeit:180,karten:9,stapel:3,muenzen:[80,160],credits:[1,3],chance:[.6,.26,.1,.032,.007,.001],fahrer:[.62,.33,.045,.005],lack:.03,preis:30},
+  silber:{name:'Podium-Kiste',zeit:1800,karten:22,stapel:4,muenzen:[250,450],credits:[3,7],chance:[.42,.3,.17,.08,.025,.005],fahrer:[.45,.4,.13,.02],lack:.1,preis:90},
+  gold:{name:'Meister-Kiste',zeit:10800,karten:50,stapel:5,muenzen:[800,1400],credits:[8,16],chance:[.25,.29,.23,.15,.065,.015],fahrer:[.25,.43,.26,.06],lack:.3,preis:240},
 };
 const PUNKTE = [25,20,16,13,11,10,9,8,7,6,5,4,3,2,1], QUALI_PUNKTE = [3,2,1];
 // Eigene Bilder: Datei in bilder/ legen und hier mit Startnummer eintragen, z. B. fahrer:{17:'bilder/fahrer-17.png'}
 const BILDER = {autos:{}, fahrer:{}, strecken:{}};
-if (typeof module !== 'undefined') module.exports = {FAHRER,ARTEN,artVon,TALENTE,TEILE,STRECKEN,SERIEN,KISTEN,PUNKTE};
+if (typeof module !== 'undefined') module.exports = {SELTEN,FAHRER,ARTEN,artVon,TALENTE,TEILE,STRECKEN,SERIEN,KISTEN,PUNKTE};

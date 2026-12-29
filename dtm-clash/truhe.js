@@ -4,7 +4,7 @@ const Truhe=(()=>{
     bronze:{haut:'#b8371a',haut2:'#7d1f0d',metall:'#e39a5b',licht:'#ff9a3d',zeichen:'BOX',grund:['#48180c','#160806']},
     silber:{haut:'#1f4fb0',haut2:'#122c6e',metall:'#e4ebf7',licht:'#7fc4ff',zeichen:'P1',grund:['#123064','#050d24']},
     gold:{haut:'#15161d',haut2:'#0a0a10',metall:'#f3bb2c',licht:'#ffd34d',zeichen:'DTM',grund:['#4a3305','#120c04']},
-  }, FARBE=['#9fb0dc','#2f97ff','#c04dff','#ffc928'], v3=(...a)=>new THREE.Vector3(...a), klemm=u=>Math.max(0,Math.min(1,u));
+  }, FARBE=['#9aa5b8','#25c268','#2a8cff','#b044f5','#ffbe22','#ff2a3f','#2ee6ff'], v3=(...a)=>new THREE.Vector3(...a), klemm=u=>Math.max(0,Math.min(1,u));
   // Quader mit runden Kanten
   const quader=(w,h,d,r=.06)=>{ const s=new THREE.Shape(),x=w/2-r,y=h/2-r,e=Math.min(r,.05),k=r; s.moveTo(-x,-y-k+e);s.lineTo(x,-y-k+e);s.quadraticCurveTo(x+k-e,-y-k+e,x+k-e,-y);s.lineTo(x+k-e,y);s.quadraticCurveTo(x+k-e,y+k-e,x,y+k-e);s.lineTo(-x,y+k-e);s.quadraticCurveTo(-x-k+e,y+k-e,-x-k+e,y);s.lineTo(-x-k+e,-y);s.quadraticCurveTo(-x-k+e,-y-k+e,-x,-y-k+e); const g=new THREE.ExtrudeGeometry(s,{depth:d-2*e,bevelThickness:e,bevelSize:e,bevelSegments:3,curveSegments:5}); g.translate(0,0,-(d-2*e)/2); return g; };
   // Deckel: gewölbt, Scharnier hinten unten im Ursprung
@@ -48,8 +48,8 @@ const Truhe=(()=>{
     B={v,s,g,art,A,schein,schatten,kegel,lampe,punkte,cam,teil:Array.from({length:N},()=>({t:0,p:v3(),v:v3()})),pi:0,t:ruhig?9:0,offen:0,auf:-1,ruck:9,beben:0,ruhig,farbe:new T.Color(A.licht),gelandet:!!ruhig}; v.r.compile(s,cam); return B; }
   function funken(n,kraft,y,farbe){ if(!B||B.ruhig)return; if(farbe)B.punkte.material.color.set(farbe); for(let i=0;i<n;i++){const q=B.teil[B.pi++%N],a=Math.random()*6.283,r=Math.random();q.t=.6+Math.random()*.9;q.p.set(Math.cos(a)*r,y,Math.sin(a)*r*.6);q.v.set(Math.cos(a)*(1+r)*kraft*.45,(1.2+Math.random()*2)*kraft,Math.sin(a)*(.6+r)*kraft*.4);} }
   function oeffnen(){ if(!B||B.auf>=0)return; B.t=Math.max(B.t,1);B.auf=0; }
-  // Eine Karte fliegt heraus: Truhe hüpft, Licht nimmt die Farbe der Seltenheit an. sel 3 = Sonderlackierung
-  function stoss(sel,farbe){ if(!B)return; B.ruck=0; B.farbe.set(farbe||FARBE[sel]||B.A.licht); funken(sel>1?70:26,sel>1?3.2:2.1,1.2,'#'+B.farbe.getHexString()); if(sel>1)B.beben=.35; }
+  // Eine Karte fliegt heraus: Truhe hüpft, Licht nimmt die Farbe der Seltenheit an. sel 6 = Sonderlackierung
+  function stoss(sel,farbe){ if(!B)return; B.ruck=0; B.farbe.set(farbe||FARBE[sel]||B.A.licht); funken(sel>2?70:26,sel>2?3.2:2.1,1.2,'#'+B.farbe.getHexString()); if(sel>2)B.beben=.35; }
   const feder=(t,f,d)=>Math.exp(-t*d)*Math.sin(t*f);
   function lauf(dt,hoch){ if(!B)return; const {v,g,cam}=B; B.t+=dt; const t=B.t,w=v.w,h=v.h,eng=w/h<.9;
     // Einflug, Landung mit Stauchen
