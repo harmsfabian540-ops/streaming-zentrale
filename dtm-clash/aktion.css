@@ -34,7 +34,7 @@
 #hud.geteilt.hoch .sp-schild{left:10px}#hud.geteilt.hoch .sp-schild.sp1{bottom:auto;top:calc((100% - var(--ph))/2 - 36px)}
 #hud.geteilt .ak{width:min(400px,calc(50vw - 20px));margin:0;transform-origin:bottom}#hud.geteilt .ak.sp1{left:calc(25% - min(200px,25vw - 10px))}#hud.geteilt .ak.sp2{left:calc(75% - min(200px,25vw - 10px))}
 #hud.geteilt.hoch .ak{width:min(400px,calc(100vw - 20px));left:calc(50% - min(200px,50vw - 10px))}#hud.geteilt.hoch .ak.sp1{bottom:calc(50% + 10px)}
-#hud.geteilt .ak-box{padding-top:12px}#hud.geteilt .ak-box h3{font-size:20px;padding-top:16px}#hud.geteilt.hoch .ak-dreh{width:118px;height:118px}#hud.geteilt.hoch #stand,#hud.geteilt.hoch .ak small{display:none}#hud.geteilt.hoch .ak{padding:9px 12px 13px;bottom:8px}#hud.geteilt.hoch .ak h3{font-size:20px}#hud.geteilt.hoch .ak p{margin:2px 0 7px;font-size:15px}#hud.geteilt.hoch .ak-wahl button{min-height:48px;flex-direction:row;font-size:16px}#hud.geteilt.hoch .ak button svg{width:22px;height:22px}#hud.geteilt.hoch .sp-n{float:right;margin:0}#hud.geteilt.hoch #karte{width:92px;height:92px}#hud.geteilt.hoch .ak-bahn{margin:6px 0}
+#hud.geteilt .ak-box{padding-top:12px}#hud.geteilt .ak-box h3{font-size:20px;padding-top:16px}#hud.geteilt.hoch .ak-dreh{width:118px;height:118px}#hud.geteilt.hoch #stand,#hud.geteilt.hoch .ak small{display:none}#hud.geteilt.hoch .ak{padding:9px 12px 13px;bottom:8px}#hud.geteilt.hoch .ak h3{font-size:20px}#hud.geteilt.hoch .ak p{margin:2px 0 7px;font-size:15px}#hud.geteilt.hoch .ak-wahl button{min-height:48px;flex-direction:row;font-size:16px}#hud.geteilt.hoch .ak button svg{width:22px;height:22px}#hud.geteilt.hoch .sp-n{float:right;margin:0}#hud.geteilt.hoch #karte{width:110px;height:92px}#hud.geteilt.hoch .ak-bahn{margin:6px 0}
 #hud.geteilt .ak.sp1 .ak-wahl button.an{background:var(--p1);color:var(--tinte)}
 #hud.geteilt .ak~*{pointer-events:none}
 #hud.geteilt #funk{bottom:auto!important;top:calc(64px + var(--ob))}
@@ -109,7 +109,7 @@
 @keyframes ak-rein2{from{transform:translateY(calc(50% + 40px)) scale(.94);opacity:0}}
 #hud.hoch:not(.geteilt) #aktion .ak.fertig{bottom:calc(var(--ph) + 12px);transform:none}
 #hud:not(.geteilt) #pulte>*{transition:opacity .2s}#hud.hoch.entscheidet:not(.geteilt) #pulte>*{opacity:.12;pointer-events:none}
-#stand,#karte{transition:opacity .25s}#hud.entscheidet:not(.geteilt) :is(#stand,#karte){opacity:0}
+#stand,#karte{transition:opacity .25s}#hud.entscheidet:not(.geteilt) :is(#stand,#karte){opacity:0;pointer-events:none}
 /* Zu zweit: jedes Fenster liegt genau auf der eigenen Karte, beide Rennbilder bleiben frei */
 #hud.geteilt #aktion{bottom:0;z-index:6}
 #hud.geteilt #aktion .ak{--r:12px;width:calc(50vw - var(--r) - 5px);left:var(--r);right:auto;bottom:calc(5px + env(safe-area-inset-bottom,0px));margin:0;padding:8px 10px 13px;max-height:calc(var(--ph) - 5px);transform-origin:50% 100%}
