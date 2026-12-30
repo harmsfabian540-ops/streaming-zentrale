@@ -94,3 +94,9 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 - `menueLaden()` bereitet Kisten, Vorschaubilder, Auto und Werkstatt hinter einem kurzen Ladebalken vor. Solange sich das Auto dreht (`autoDa()`), läuft keine Nebenarbeit. Reste werden nur auf den anderen Seiten und beim Laden eines Rennens erledigt.
 - Das Menü hat eine eigene Schärfe (`setzMenue`, `menueMessen`), getrennt von der im Rennen. Schafft das Gerät keine 60 Bilder, wird sie schrittweise kleiner und das Spiegelbild fällt weg.
 - „Neue Karriere“ steht auf der Seite Karriere: Team, Marke, Farben und Muster wählen, dann bestätigen. Die bisherige Karriere bleibt in `st.alt` liegen und lässt sich zurückholen. Es gibt immer genau eine solche Sicherung.
+
+## Tankfenster
+
+- Statt eines Balkens steht im Pult ein Knopf mit dem Füllstand: weiß reicht mit Normal, gelb muss sparen, rot reicht auch mit Sparen nicht.
+- Das Fenster zeigt je Motorstufe die Reichweite in Runden, was bis ins Ziel fehlt und einen Rat. Die Stufe lässt sich dort direkt umschalten. Boosts und Safety-Car sind nicht eingerechnet.
+- Rennen und Anzeige nutzen dieselbe Formel (`Sim.verbrauch`).

@@ -177,7 +177,7 @@ const Sim = (() => {
       const anteil=c.v*dt/S.L*(8/S.runden), lang=still(r)?.35:1;
       if(r.gruen&&c.zustand==='renn'&&!c.ziel){
         const R=REIFEN[c.reifen]; c.wear=Math.min(1,c.wear+R.wear*anteil*[.62,1,1.5][c.tempo]*(1.2-c.werte[3]*.004)*(c.art==='sanft'?.85:c.art==='angreifer'?1.06:1)*lang*(c.reifen==='regen'?1+1.8*(1-r.regen):1-.3*r.regen));
-        c.sprit=Math.max(0,c.sprit-c.v*dt/S.L/S.runden*89*[.74,1,1.3][c.motor]*(1.08-c.werte[4]*.0014)*lang-(c.boostT>0?dt*.35:0));
+        c.sprit=Math.max(0,c.sprit-c.v*dt/S.L*verbrauch(r,c,c.motor)*lang-(c.boostT>0?dt*.35:0));
       }
       if(c.auto_&&c.boost>0&&c.boostT<=0&&r.gruen&&!still(r)&&c.zustand==='renn'&&vor&&vor.d-c.d<9&&c.runde>1&&Math.random()<dt*.05) boost(r,c);
       if(c.zustand==='renn') vor=c;
@@ -225,6 +225,8 @@ const Sim = (() => {
   }
   // Abstand in Rennsekunden
   const abstand=(r,a,b)=>(a.ziel&&b.ziel?b.ziel-a.ziel:Math.max(0,(a.d-b.d)/(r.S.L/r.S.rundenzeit)))*r.S.skala;
-  return {REIFEN,baueStrecke,qualifying,qualiZeit,wetter,neu,schritt,boost,flagge,gelb,imGelb,still,neustart,rot,safety,duell,lage,passt,ergebnis,abstand,idx,clamp,rnd};
+  // Sprit in Prozent je Runde. Dieselbe Zahl nutzt das Tankfenster, damit die Anzeige stimmt
+  function verbrauch(r,c,motor){ return 89/r.S.runden*[.74,1,1.3][motor]*(1.08-c.werte[4]*.0014); }
+  return {verbrauch,REIFEN,baueStrecke,qualifying,qualiZeit,wetter,neu,schritt,boost,flagge,gelb,imGelb,still,neustart,rot,safety,duell,lage,passt,ergebnis,abstand,idx,clamp,rnd};
 })();
 if (typeof module !== 'undefined') module.exports = Sim;
