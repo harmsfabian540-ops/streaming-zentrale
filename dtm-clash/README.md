@@ -100,3 +100,10 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 - Statt eines Balkens steht im Pult ein Knopf mit dem Füllstand: weiß reicht mit Normal, gelb muss sparen, rot reicht auch mit Sparen nicht.
 - Das Fenster zeigt je Motorstufe die Reichweite in Runden, was bis ins Ziel fehlt und einen Rat. Die Stufe lässt sich dort direkt umschalten. Boosts und Safety-Car sind nicht eingerechnet.
 - Rennen und Anzeige nutzen dieselbe Formel (`Sim.verbrauch`).
+
+## Leistung und Seite vor dem Rennen
+
+- Fans und Fahnen werden nur gezeichnet, wenn ihr Block im Bild ist (`frustumCulled`, bei Instanzen in three.js sonst aus). Schatten: entfernte Autos nutzen `wurf()` mit rund 60 Dreiecken, Menschen die einfachste Stufe, die Kante braucht 4 Abfragen.
+- Menü: Spiegelbild mit einfachem Stoff, kein Neuzeichnen unter offenen Fenstern. „Grafik“ (Karriere, unten): Auto, Schön, Flüssig, gespeichert je Gerät (`setzGrafik`).
+- `vorstart.js`/`vorstart.css`: Seite vor dem Rennen ohne Scrollen. `plan()` rechnet mit den Reifenwerten der Simulation alle Strategien mit ein oder zwei Stopps durch, die beste Startwahl bekommt den orangen Schimmer (`.tipp`).
+- Tag oder Nacht und Wetter werden ausgelost (`los_`), in der Karriere fest je Rennen, damit neu öffnen nichts ändert.
