@@ -178,7 +178,7 @@ const Sim = (() => {
       const quer=c.zustand==='box'||Math.abs(c.lat)>6?15:c.ueber?5.5:4.2; c.d0=c.d; c.d+=c.v*dt; { const box=c.zustand==='box'||Math.abs(c.lat)>6,ziel=clamp((latZ-c.lat)*(box?9:2.6),-quer,quer),m=(box?90:c.ueber?13:9)*dt; c.latV+=clamp(ziel-c.latV,-m,m); c.lat+=c.latV*dt; }
       const anteil=c.v*dt/S.L*(8/S.runden), lang=still(r)?.35:1;
       if(r.gruen&&c.zustand==='renn'&&!c.ziel){
-        const R=REIFEN[c.reifen]; c.wear=Math.min(1,c.wear+R.wear*anteil*[.62,1,1.5][c.tempo]*(1.2-c.werte[3]*.004)*(c.art==='sanft'?.85:c.art==='angreifer'?1.06:1)*lang*(c.reifen==='regen'?1+1.8*(1-r.regen):1-.3*r.regen));
+        const R=REIFEN[c.reifen]; c.wear=Math.min(1,c.wear+R.wear*anteil*[.62,1,1.5][c.tempo]*(1.2-c.werte[3]*.004)*(1-(c.auto.schon||0))*(c.art==='sanft'?.85:c.art==='angreifer'?1.06:1)*lang*(c.reifen==='regen'?1+1.8*(1-r.regen):1-.3*r.regen));
         c.sprit=Math.max(0,c.sprit-c.v*dt/S.L*verbrauch(r,c,c.motor)*lang-(c.boostT>0?dt*.35:0));
       }
       if(c.auto_&&c.boost>0&&c.boostT<=0&&r.gruen&&!still(r)&&c.zustand==='renn'&&vor&&vor.d-c.d<9&&c.runde>1&&Math.random()<dt*.05) boost(r,c);
