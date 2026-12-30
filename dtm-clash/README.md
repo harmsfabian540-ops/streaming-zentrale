@@ -109,5 +109,8 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 - Tag oder Nacht und Wetter werden ausgelost (`los_`), in der Karriere fest je Rennen, damit neu öffnen nichts ändert.
 - `auszug.js`: Der Weg ins Rennen. `#laden.tor` ist ein Garagentor in Teamfarbe, die Lämpchen zeigen den Ladestand. Danach rollt das eigene Auto aus seiner Garage (`Auszug`, 4,7 Sekunden, überspringbar, aus bei `st.trailer===false` oder wenig Bewegung). `Startampel`: Wer schnell auf Grün drückt, bekommt über `Sim.starten` Schwung für bis zu drei Autos, ein Frühstart kostet Plätze. Kein Zufall. Zu zweit hat jeder einen Knopf (W und I).
 - Aktionskarten gibt es nicht mehr. Alte Spielstände mit `hand` und `hand2` laden weiter, die Felder werden ignoriert.
+- `formen.js`: weiche Körper aus Querschnitten (Karts, Truck)
+- `werkhalle.js`: Halle mit vier verschiedenen Wänden, Dach, Toren, Hebebühne und Radwechsel. Genutzt von `training.js` und den Räumen in `zentrale.js`
+- `landkarte.js`: Karriereseite als 3D-Landschaft. Baut sich schrittweise auf (`Land.vor`), wird im Rennen freigegeben (`Land.weg`). Ohne WebGL zeigt `karriere.js` die flache SVG-Karte
 - `karriere.js`/`karriere.css`: Karriereseite mit Landkarte und Team-Truck, Vertrag, Halten unterwegs, Auto-Entwicklung, Angeboten anderer Marken, Fahrerakten, Abschied und Ruhmeshalle. Stand in `st.kar` (entsteht bei alten Spielständen von selbst). Alles hat eine feste, vorher sichtbare Wirkung, kein Glück.
 - `karte.js`: Länderumrisse aus Natural Earth (gemeinfrei).

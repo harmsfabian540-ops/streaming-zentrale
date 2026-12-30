@@ -30,3 +30,21 @@
 @media(max-width:380px){.ke-z{grid-template-columns:1fr 82px}.ke-i{display:none}.kr-wahl button{padding:0 9px;font-size:16px}}
 @media(prefers-reduced-motion:reduce){.nadel .puls,.ke-stufen .baut,.kv.fest path{animation:none}.kv.fest path{stroke-dashoffset:0}}
 @media(max-width:430px){.kr-wahl{gap:4px}.kr-wahl button{padding:0 7px;font-size:16px}.kr-titel h1{font-size:36px}.kr-titel span{font-size:15px}.kr-fahrt{padding:12px 14px;gap:10px}}
+
+/* Die Karte füllt die ganze Seite, alles andere liegt darauf */
+main.landk{overflow:hidden;position:relative;color:#f1f4ff;--tinte:#f1f4ff;--grau:#a9b5e2;--hell:#0a1030;background:linear-gradient(#3f93dc,#bcdcf0 42%);transition:background-color .4s}main.landk.da{background:none}
+.landk .karr{max-width:none;height:100%;padding:8px 12px 12px;gap:8px;grid-template-rows:auto minmax(0,1fr);position:relative;pointer-events:none}.landk .karr button{pointer-events:auto}
+.landk .kr-wahl{margin:0;padding:0;pointer-events:auto;z-index:4}.landk .kr-wahl button{background:rgba(9,14,46,.86)}.landk .kr-wahl .an{background:#fff}
+.landk .kr-reise{display:block;position:static;min-height:0}.landk .kr-karte{position:absolute;inset:0;border:0;border-radius:0;background:none;overflow:hidden}.landk .kr-map{position:absolute;inset:0;max-height:none;pointer-events:auto;touch-action:none;cursor:grab;opacity:0;transition:opacity .5s}.landk.da .kr-map{opacity:1}
+.landk .kr-titel{left:14px;top:62px;bottom:auto}.landk .kr-titel h1{font-size:38px}
+.landk .kr-seite{position:absolute;left:12px;right:12px;bottom:12px;gap:8px;z-index:3;transition:transform .45s cubic-bezier(.3,.8,.3,1),opacity .3s}.landk.faehrt .kr-seite,.landk.faehrt .kr-wahl{transform:translateY(24px);opacity:0;pointer-events:none}.landk.faehrt .kr-wahl{transform:translateY(-24px)}.kr-wahl{transition:transform .45s,opacity .3s}
+.landk .kr-seite button,.landk .kr-seite section{pointer-events:auto}.landk .kr-fahrt{box-shadow:0 12px 30px rgba(5,10,36,.35)}.landk .kr-info>*{background:rgba(13,21,66,.93);padding:8px 10px}.landk .kr-info .ruf{background:#2b50f0}
+.ko{position:absolute;left:-26px;top:-52px;width:52px;height:52px;display:block;color:#fff;z-index:1;background:none}.ko b{position:absolute;left:9px;bottom:7px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#101c58;border:2px solid #fff;box-shadow:0 3px 8px rgba(5,10,36,.4);font:italic 800 17px/1 var(--kopf)}.ko b::after{content:'';position:absolute;left:50%;bottom:-9px;translate:-50%;border:6px solid transparent;border-top:8px solid #fff;border-bottom:0}
+.ko span{position:absolute;bottom:47px;left:26px;translate:-50%;white-space:nowrap;font:700 16px/1.05 var(--kopf);text-shadow:0 1px 3px #071034,0 0 7px #071034;text-align:center}.ko small{display:none;font:600 14px/1.25 Saira,sans-serif}.ko.war b{background:#5a68a0}.ko.gold b{background:var(--gold);color:#1c1300}.ko.jetzt b{background:var(--rot)}.ko.jetzt,.ko.nah{z-index:3}.ko.nah span{background:rgba(9,14,46,.92);padding:8px 12px;border-radius:9px;font-size:20px;text-shadow:none}.ko.nah small{display:block;margin-top:3px;color:#d6defc}
+.ko.halt b{background:#fff;color:#d5180c;border-color:#d5180c;font-size:21px;animation:k-hops 1.5s ease-in-out infinite}.ko.halt b::after{border-top-color:#d5180c}.landk.faehrt .ko.halt{opacity:0}@keyframes k-hops{50%{transform:translateY(-5px)}}
+@media(max-width:560px){.ko span{font-size:14px}.ko:not(.jetzt,.nah,.halt) span{opacity:.92}.landk .kr-info span{display:none}.landk .kr-info b{font-size:21px}.landk .kr-fahrt h2{font-size:23px}.landk .termin{margin:0}}
+@media(min-width:820px),(max-height:560px) and (orientation:landscape){.landk .kr-seite{left:auto;right:18px;bottom:18px;width:min(400px,42vw)}.landk .kr-wahl button{flex:0 0 auto}.landk .kr-wahl{margin-right:auto}}
+@media(max-height:560px) and (orientation:landscape){.landk .kr-info span,.landk .kr-titel{display:none}.landk .kr-seite{right:12px;bottom:8px;gap:6px}.landk .kr-fahrt{padding:9px 12px;gap:7px}}
+.landk .ka{max-height:46vh;overflow-y:auto;background:rgba(9,14,46,.9);padding:10px;border-radius:12px}
+@media(prefers-reduced-motion:reduce){.ko.halt b{animation:none}}
+.landk:not(.da) .ko{visibility:hidden}

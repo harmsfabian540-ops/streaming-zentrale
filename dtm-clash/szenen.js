@@ -21,18 +21,25 @@ const Szenen=(()=>{
     // Jede Figur mit Kennung behält ihre Haltung und gleitet in die nächste, statt zu springen
     gleit(id){ let m=this.merk.get(id); if(!m||this.zt-m.z>.4||m.z>this.zt)this.merk.set(id,m={o:null,ry:null}); m.z=this.zt; return m; }
     blick(id,ry,fest){ const m=this.gleit(id); if(fest)return m.ry=ry; if(m.ry==null)return m.ry=ry; const d=Math.atan2(Math.sin(ry-m.ry),Math.cos(ry-m.ry)); return m.ry+=d*(1-Math.exp(-this.dt*11)); }
-    weich(id,o){ const m=this.gleit(id),n={huefte:.93,neig:0,hz:0,hx:0,kipp:0,dreh:0,kopf:0,blick:0,fl:[.11,0,0],fr:[-.11,0,0],hl:[.25,.88,.06],hr:[-.25,.88,.06],griffL:o.griff??.45,griffR:o.griff??.45,...o}; if(!m.o){m.o={};for(const k in n)m.o[k]=Array.isArray(n[k])?[...n[k]]:n[k];return m.o;}
-      const f=1-Math.exp(-this.dt*(o.flott||15)); for(const k in n){const a=n[k];if(o.fest&&(k==='fl'||k==='fr'||k==='huefte'))m.o[k]=Array.isArray(a)?[...a]:a;else if(Array.isArray(a))for(let i=0;i<3;i++)m.o[k][i]+=(a[i]-m.o[k][i])*f;else if(typeof a==='number'&&typeof m.o[k]==='number')m.o[k]+=(a-m.o[k])*f;else m.o[k]=a;} return m.o; }
+    weich(id,o){ const m=this.gleit(id),n={huefte:.93,neig:0,hz:0,hx:0,kipp:0,dreh:0,kopf:0,blick:0,fl:[.11,0,0],fr:[-.11,0,0],hl:[.25,.88,.06],hr:[-.25,.88,.06],griffL:o.griff??.45,griffR:o.griff??.45,...o}; m.g=o.geht?Math.min(1,(m.g||0)+this.dt*7):0; if(!m.o){m.o={};for(const k in n)m.o[k]=Array.isArray(n[k])?[...n[k]]:n[k];return m.o;}
+      const f=1-Math.exp(-this.dt*(o.flott||15)); for(const k in n){const a=n[k];const fuss_=k==='fl'||k==='fr';if((o.fest||m.g>=1)&&(fuss_||k==='huefte'))m.o[k]=Array.isArray(a)?[...a]:a;else if(Array.isArray(a)){const q=fuss_?Math.max(f,m.g):f,z=m.o[k];for(let i=0;i<3;i++)z[i]+=(a[i]-z[i])*q;if(fuss_){z[3]=(z[3]||0)+((a[3]??z[3]??0)-(z[3]||0))*q;z[4]=(z[4]||0)+((a[4]||0)-(z[4]||0))*q;}}else if(typeof a==='number'&&typeof m.o[k]==='number')m.o[k]+=(a-m.o[k])*f;else m.o[k]=a;} return m.o; }
+    // Von selbst gehen: Jemand soll zu (x,z). Aus der Bewegung entstehen Schritte, Blickrichtung, Anlaufen und Stehenbleiben. ry und o gelten im Stehen
+    geh(id,x,z,ry,o){ const w=this.wege??=new Map(); let m=w.get(id); if(!m||this.zt-m.z_>.5||m.z_>this.zt)w.set(id,m={x,z,ry,ph:0,k:0,v:0}); m.z_=this.zt; const dt=this.dt||1e-3,dx=x-m.x,dz=z-m.z,d=Math.hypot(dx,dz),f=q=>1-Math.exp(-dt*q); m.x=x;m.z=z; m.v+=(d/dt-m.v)*f(14); const rennt=m.v>2.6,ziel=klemm(m.v/(rennt?2.6:.95)); m.k+=((ziel<.06?0:Math.max(.35,ziel))-m.k)*f(9); m.ph+=d*(rennt?RENN:SCHRITT)/Math.max(.35,m.k);
+      let a=(d/dt>.12?Math.atan2(dx,dz):m.v>.3?m.ry:ry)-m.ry; a=Math.atan2(Math.sin(a),Math.cos(a)); const dreh=a*f(d/dt>.12?9:6); m.ry+=dreh; if(m.k<.3&&Math.abs(dreh)>dt*.5){m.k+=(.3-m.k)*f(12);m.ph+=dt*6.5;} // auf der Stelle drehen heißt kleine Schritte
+      const k=m.k,g=lauf(m.ph,Math.max(.001,k),rennt),n={...o}; if(k>.02){ const q=Math.min(1,k*1.6),mi=(u,v)=>u==null?v:Array.isArray(v)?v.map((e,i)=>i<3?misch(u[i]??e,e,q):e):misch(u,v,q); for(const e of ['huefte','hx','neig','dreh','kipp','griff','fl','fr'])n[e]=mi(o[e]??({huefte:.945,fl:[.13,0,.03],fr:[-.13,0,-.03]})[e]??0,g[e]); if(!o.traegt)for(const e of ['hl','hr'])n[e]=mi(o[e],g[e]); n.geht=true; }
+      this.person(x,0,z,m.ry,{...n,id,flott:o.flott||13,drehtSelbst:true}); return m; }
     // o: siehe Mensch.haltung, dazu farben {f Fahrer, rolle, gr Bildgröße} und hans (Nackenschutz)
-    person(x,y,z,ry,o){ if(!Mensch.da||this.n>=this.max)return; if(o.id){ry=this.blick(o.id,ry,o.fest);o=this.weich(o.id,o);} const P=this.p.makeRotationY(ry).setPosition(x,y,z).premultiply(this.b), v=this.v,e=P.elements,d=Math.hypot(e[12]-v.cp.x,e[13]+.9-v.cp.y,e[14]-v.cp.z)*Math.tan(v.cam.fov/114.6)*2.1,st=v.stufe||0;
+    person(x,y,z,ry,o){ if(!Mensch.da||this.n>=this.max)return; if(o.id){ry=this.blick(o.id,ry,o.fest||o.drehtSelbst);o=this.weich(o.id,o);} const P=this.p.makeRotationY(ry).setPosition(x,y,z).premultiply(this.b), v=this.v,e=P.elements,d=Math.hypot(e[12]-v.cp.x,e[13]+.9-v.cp.y,e[14]-v.cp.z)*Math.tan(v.cam.fov/114.6)*2.1,st=v.stufe||0;
       const m=this.leib[this.n]??=(q=>(this.sc.add(q),q))(Mensch.figur()); this.n++; m.visible=true; m.matrix.copy(P); const fern=this.eigen===false; m.geometry=Mensch.netz(d<(o.farben.rolle==='crew'?2.6:st?3.5:6.5)?0:d<(fern?st?5:8:st?12:20)?1:2,m.hans=!!o.hans); m.material=Mensch.stoff(o.farben.f,o.farben.rolle,o.farben.gr,v.env); m.castShadow=fern?d<9:st<1||d<14; if(fern&&d>9&&m.wer===o.id&&(this.zaehl+this.n)%3)return; m.wer=o.id; m.haltung(o); }
     rad(x,y,z,ry,rz,ring){ const m=new T.Matrix4().makeRotationFromEuler(new T.Euler(0,ry,rz,'YXZ')).setPosition(x,y,z); this.dazu('reif',m,'#15161a');this.dazu('felge',m,'#6d727c');this.dazu('ring',m,ring); }
     schild(x,y,z,ry,farbe){ this.dazu('scheibe',new T.Matrix4().makeRotationY(ry).setPosition(x,y,z),farbe); }
   }
   const leute=v=>{ if(v.leute?.sc===v.sc)return v.leute; v.leute?.leib.forEach(m=>m.frei()); return v.leute=new Leute(v); };
   // Schritt: der stehende Fuß bleibt am Boden, der andere schwingt nach vorn. ph läuft mit SCHRITT je Meter, dann rutscht nichts
-  const SCHRITT=4.2, fuss=(ph,x,k)=>{ const u=((ph/(2*PI))%1+1)%1; if(u<.5)return [x,0,(.374-u*1.496)*k]; const s=(u-.5)*2,e=s*s*(3-2*s); return [x,.17*Math.sin(PI*s)*k,(-.374+.748*e)*k]; };
-  const lauf=(ph,k=1)=>({huefte:.9-.022*Math.cos(2*ph)*k,neig:.13*k,dreh:.15*Math.cos(ph)*k,kipp:.03*Math.sin(ph)*k,griff:.8,fl:fuss(ph,.09,k),fr:fuss(ph+PI,-.09,k)});
+  // Gehen: Fuß steht 56 % der Zeit und gleitet dann mit genau dem Tempo weiter, mit dem er abhebt und aufsetzt. Rennen (RENN je Meter) hat längere Schritte
+  // Werte 4 und 5 eines Fußes: Neigung der Sohle und ob sie gilt
+  const SCHRITT=4.6,RENN=3, sohle=(u,s,D)=>u<D?u/D<.12?-.2*(1-u/D/.12):.55*weich(.66,1,u/D):misch(.55,-.2,weich(0,.85,s)), fuss=(ph,x,k,rennt)=>{ const D=rennt?.37:.56,A=PI/(rennt?RENN:SCHRITT)*D,u=((ph/(2*PI))%1+1)%1,s=(u-D)/(1-D),p=sohle(u,s,D)*k; if(u<D)return [x,0,A*(1-2*u/D)*k,p,1]; const m=-2*A*(1-D)/D,q=s*s,c=q*s; return [x,(rennt?.24:.115)*Math.sin(PI*s)**1.4*(1.2-.4*s)*k,(-A*(2*c-3*q+1)+m*(2*c-3*q+s)+A*(3*q-2*c))*k,p,1]; };
+  const lauf=(ph,k=1,rennt=false)=>{const c=Math.cos(ph),q=rennt?1.35:1,arm=(s,g)=>[s*(rennt?.27:.255),(rennt?1.06:.93)+.05*Math.max(0,g)*q,.05+(rennt?.1:0)+.23*g*q*k];return {huefte:misch(.93,rennt?.885:.905,k)-(rennt?-.03:.018)*Math.cos(2*ph)*k,hx:.024*Math.sin(ph)*k,neig:(rennt?.17:.055)*k,dreh:.13*c*k,kipp:.022*Math.sin(ph)*k,griff:.7,hl:arm(1,-c),hr:arm(-1,c),fl:fuss(ph,.085,k,rennt),fr:fuss(ph+PI,-.085,k,rennt)};};
   const sanft=(u,r=.1)=>{ u=klemm(u); const h=1/(1-r); return u<r?h*u*u/(2*r):u>1-r?1-h*(1-u)*(1-u)/(2*r):h*(u-r/2); }; // weich an- und auslaufen
   const steht=(i,t)=>[{hl:[.06,1.12,.24],hr:[-.08,1.16,.25],griff:.6},{hl:[.24,.97,.05],hr:[-.24,.97,.05],griff:.55},{hl:[.27,.79,.08],hr:[-.1,1.24,.26],griff:.7},{hl:[.05,.85,-.17],hr:[-.05,.83,-.18],griff:.6}].map((o,k)=>({fl:[.15,0,.04],fr:[-.14,0,-.03],...o,huefte:.945+.003*Math.sin(t*2+i),hx:.02*Math.sin(t*.4+i),kipp:.02*Math.sin(t*.4+i),neig:.02,dreh:.08*Math.sin(t*.3+i*1.7),blick:.35*Math.sin(t*.5+i*2)}))[i%4];
   // Laufweg über mehrere Punkte: Ort, Blickrichtung und Schrittlänge
@@ -58,9 +65,9 @@ const Szenen=(()=>{
       // Sparsam bei fernen Autos: L.voll 2 ganze Mannschaft, 1 nur die sichtbare Seite, 0 nur die Räder
       const alle=L.voll??2, sicht=Math.sign((L.v.cp.x-L.b.elements[12])*L.b.elements[0]+(L.v.cp.z-L.b.elements[14])*L.b.elements[2])||1;
       g.raeder.forEach((q,k)=>{ if(!alle||alle<2&&Math.sign(q.position.x)!==sicht)return; const hx=q.position.x,hz=q.position.z,s=Math.sign(hx),spur=s===I,vorn=hz>0,ri=vorn?1:-1, ziel=[hx+s*.78,hz], aussen=[-I*1.95,hz+(vorn?.2:-.2)], W=spur?[[-I*1.8,ri*3.1],[I*.5,ri*3.05],[I*1.75,ri*2.7],ziel]:[aussen,ziel];
-        const hin=weich(0,.17,P),rueck=weich(.79,.97,P), da=P>=.17&&P<.79, w=weg(W,da?1:P<.5?hin:1-rueck), ph=w.s*SCHRITT+k; let o,ry2;
+        const hin=weich(0,.17,P),rueck=weich(.79,.97,P), da=P>=.17&&P<.79, w=weg(W,da?1:P<.5?hin:1-rueck), ph=w.s*RENN+k; let o,ry2;
         const neuP=[hx+s*.5,y0,hz-ri*.82],altP=[hx+s*.62,y0,hz+ri*.8];
-        if(!da){ const rennt=P>0&&P<1; ry2=P>=.79&&rennt?w.ry+PI:P>=1||P===0?I*PI/2:w.ry; ry2=L.blick(nr+'r'+k,ry2); o={...(rennt?lauf(ph):{huefte:.92,neig:.05}),hl:[.3,.97,.33],hr:[-.3,.93,.33],griff:.35}; const vx=Math.sin(ry2)*.36,vz=Math.cos(ry2)*.36; L.rad(w.x+vx,.95,w.z+vz,ry2,0,P<.5?neu:alt); }
+        if(!da){ const rennt=P>0&&P<1; ry2=P>=.79&&rennt?w.ry+PI:P>=1||P===0?I*PI/2:w.ry; ry2=L.blick(nr+'r'+k,ry2); o={...(rennt?{...lauf(ph,1,true),geht:true}:{huefte:.92,neig:.05}),hl:[.3,.97,.33],hr:[-.3,.93,.33],griff:.35}; const vx=Math.sin(ry2)*.36,vz=Math.cos(ry2)*.36; L.rad(w.x+vx,.95,w.z+vz,ry2,0,P<.5?neu:alt); }
         else { ry2=L.blick(nr+'r'+k,-s*PI/2); const runter=weich(.17,.2,P)*(1-weich(.75,.79,P)), schraub=P>.2&&P<.32||P>.6&&P<.75; o={griff:.4,huefte:misch(.92,.46,runter),neig:misch(.1,.5,runter),hz:-.12*runter,fl:[.17,0,.2*runter],fr:[-.16,runter*.06,-.28*runter],kopf:.1};
           const Hy=y0+hub-0; let hand=null;
           // neues Rad: abgestellt, dann auf die Nabe; altes Rad: herunter und zur Seite
@@ -196,5 +203,5 @@ const Szenen=(()=>{
   const anzug=(v,c)=>Mensch.stoff(c.fahrer,'crew',kleid(v,c.fahrer,'crew',c.wer==='ich'?1024:512).gr,v.env);
   // Boxengasse einmal zeichnen, damit Shader und Texturen aller Teams bereitliegen
   function probe(v,r){ const I=v.S.innen,k=v3(),z=v3(); for(const a of [-.6,-.2,.2,.6]){ v.punkt(v.S.L*v.S.box*a,I*7,k);v.punkt(v.S.L*v.S.box*(a+.12),I*15.6,z);k.y+=2; v.cp.copy(k);v.cl.copy(z);v.cam.position.copy(k);v.cam.lookAt(z);v.cam.fov=60;v.mitte(v.oben);crew(v,r,0,0);v.r.render(v.sc,v.cam); } }
-  return {leute,kleid,stopp,steht,lauf,SCHRITT,pokal,SCHNITT,anzug,probe,crew,boxKamera,nacht,nachtBild,kegel,ehrung,ehrungBild,stand};
+  return {sanft,leute,kleid,stopp,steht,lauf,SCHRITT,pokal,SCHNITT,anzug,probe,crew,boxKamera,nacht,nachtBild,kegel,ehrung,ehrungBild,stand};
 })();
