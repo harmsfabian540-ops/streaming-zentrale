@@ -135,3 +135,20 @@ main.werk{background:linear-gradient(180deg,rgba(5,8,26,.55),transparent 160px)}
 .zen-k{min-height:44px;margin-top:0;align-content:center}
 .fstart em{white-space:nowrap}
 @media(max-width:380px){.fs-b{width:70px}.fs-b img{height:100px}.fstart{height:92px}.fstart b{font-size:16px}.fstart b.lang{font-size:14.5px}.fs-r .rat{--n:21px;width:35px;height:40px}.fs-r .gesicht{width:21px;height:21px}}
+
+/* 3D-Porträts auf allen Fahrerkarten */
+.k3{display:block}.k3 img{animation:k3 .25s both}@keyframes k3{from{opacity:0}}
+.karte.fk .bild{height:148px;display:block}.karte.fk .bild .k3{position:absolute;inset:0}.karte.fk .bild .k3 img{position:absolute;right:-6px;bottom:-14px;margin:0;width:auto;height:160px;filter:drop-shadow(-6px 6px 8px rgba(4,8,28,.45))}
+.karte.fk .bild svg.helm{position:absolute;right:14px;bottom:4px;margin:0;width:104px;height:98px}
+.fk-nr{position:absolute;left:4px;bottom:-22px;font:italic 800 104px/1 var(--kopf);color:rgba(255,255,255,.16)}
+.karte.fk .fk-r{padding:9px 0 0 9px;background:none;gap:6px}.fk-r .flagge{box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.karte.fk .bild::before{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--g);z-index:1}
+.fk-s{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px;font:700 14px/1 var(--kopf);color:#dbe3ff}.fk-s .fs-s{margin:0}
+.karte.fk{transition:transform .16s,box-shadow .2s}.karte.fk:active{transform:scale(.97)}@media(hover:hover){.karte.fk:hover{transform:translateY(-4px)}.fstart:hover{transform:translateY(-3px)}}
+.dlg .fgross .k3{position:absolute;inset:0;overflow:hidden}.dlg .fgross .k3 img{position:absolute;right:4%;bottom:-20px;height:236px;width:auto;max-width:none}
+.t-vorn .karte.fk .bild .k3 img{height:112%}
+.d-k{position:relative;width:92px;height:84px;display:block}.d-k .k3{position:absolute;inset:0;overflow:hidden;border-radius:46px 46px 12px 12px;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.03))}.d-k .k3 img{position:absolute;left:50%;transform:translateX(-50%);bottom:-16px;height:104px}.d-k .k3 svg{height:70px;margin-top:10px}.d-k .gesicht{position:absolute;right:-2px;bottom:-2px;width:28px;height:28px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.duo-b{background:linear-gradient(100deg,color-mix(in srgb,var(--team) 26%,#141d4d),#141d4d 32% 68%,color-mix(in srgb,var(--team) 26%,#141d4d))}
+@media(prefers-reduced-motion:reduce){.k3 img{animation:none}}
+/* In der Kistenbühne gelten eigene Plätze, die Namen gibt es auch im Training und in der Zentrale */
+#truhe .t-info{position:relative;left:auto;right:auto;top:auto;gap:5px}#truhe .t-kopf{position:relative;align-items:center;padding:calc(10px + var(--ob)) 16px 0}#truhe .t-feld{height:auto;place-items:start center;align-content:start}

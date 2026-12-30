@@ -84,6 +84,7 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
   - Freundschaft im Duo (−100 bis 100): ab 40 gibt es +2, ab −40 gibt es −2.
   - Nachwuchs: Sichtung, Training und Aufstieg. Aufsteiger stehen in `st.junior` und werden beim Laden hinter die 21 Grundfahrer in `TALENTE` gehängt.
   - Boxencrew: drei Stationen mit je acht Stufen. Jede Stufe macht den Stopp im Rennen 0,07 s schneller.
+- `hofbau.js`: Gebäude, Baustellen, Truck, Tor, Zaun und Fahnen auf dem Hof der Zentrale. Fertige Gebäude bleiben in `zentrale.js` (`behalte`) liegen, solange Teamname und Farben gleich sind
 - `zentrale.js`: 3D-Bühnen fürs Teamleben: Gelände mit sieben Gebäuden (Stufe 0 bis 5), Innenräume, Büro und Pressesaal. Baukasten `bau()` macht aus vielen Klötzen ein Netz.
   Die Oberflächen (Putz, Trapezblech, Beton, Holz, Metall, Stoff) rechnet ein Shader aus dem Attribut `art`, Fenster zeigen gerechnete Räume (`glas`). `W.bau` nutzt auch die Halle in `training.js`.
 - `koepfe.js`: erfundene Leute mit Gesicht (Abstandsfunktion, abgetastet als Kugel), Mimik als Morphs, gemalte Alltagskleidung auf dem Körper aus `mensch.js`. `vorrat()` rechnet die Köpfe im Menü in 4-ms-Häppchen vor.
