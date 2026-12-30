@@ -107,3 +107,6 @@ main.werk{background:linear-gradient(180deg,rgba(5,8,26,.55),transparent 160px)}
 .w-auto{top:44%}.w-auto i{left:76%}.w-auto i.li{right:76%}
 @media(max-height:560px) and (orientation:landscape){.unten{max-width:none;grid-template-columns:1fr 1.15fr;gap:8px 12px;padding-bottom:8px}.unten .paar{grid-area:1/1}.unten .kisten{grid-area:2/1}.unten .modi{grid-area:1/2/3/3}.cta.gp{padding-block:8px}.gp .umriss{height:78%}.kiste{font-size:14px}.serie{padding-top:8px}.serie h1{font-size:34px}.t-fuss{min-height:34vh}#stopp{top:calc(66px + var(--ob))}}
 @media(max-height:560px) and (orientation:landscape){.rechts{display:flex;width:auto;align-items:start}.serie p{display:none}.t-fuss p{font-size:20px;place-self:end start}}
+
+.nk{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.nk>div{flex:1 1 220px}.nk p{margin:2px 0 0}.nk .zwei{flex:0 1 auto;min-height:48px;padding-inline:20px}
+.gp .u2{animation:none}

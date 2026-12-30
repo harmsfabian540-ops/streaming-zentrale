@@ -88,3 +88,9 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
   Die Oberflächen (Putz, Trapezblech, Beton, Holz, Metall, Stoff) rechnet ein Shader aus dem Attribut `art`, Fenster zeigen gerechnete Räume (`glas`). `W.bau` nutzt auch die Halle in `training.js`.
 - `koepfe.js`: erfundene Leute mit Gesicht (Abstandsfunktion, abgetastet als Kugel), Mimik als Morphs, gemalte Alltagskleidung auf dem Körper aus `mensch.js`. `vorrat()` rechnet die Köpfe im Menü in 4-ms-Häppchen vor.
 - `geschichten.js`, `zentrale.css`: Regeln und Texte. Nach jedem Karriererennen kommt etwas: nach dem Samstag eine Geschichte (`G`), nach dem Sonntag eine Pressekonferenz (`FR`). Jede Antwort hat eine feste Wirkung (`wirke`): Münzen, Beliebtheit, Laune, Freundschaft, Trainingstage, Fahrerwerte und Rivale im nächsten Rennen. Fortsetzungen stehen in `st.folge`, Versprechen in `st.ziel2`. Alle Personen sind erfunden, echte Fahrer sagen nichts.
+
+## Ruhiges Menü und neue Karriere
+
+- `menueLaden()` bereitet Kisten, Vorschaubilder, Auto und Werkstatt hinter einem kurzen Ladebalken vor. Solange sich das Auto dreht (`autoDa()`), läuft keine Nebenarbeit. Reste werden nur auf den anderen Seiten und beim Laden eines Rennens erledigt.
+- Das Menü hat eine eigene Schärfe (`setzMenue`, `menueMessen`), getrennt von der im Rennen. Schafft das Gerät keine 60 Bilder, wird sie schrittweise kleiner und das Spiegelbild fällt weg.
+- „Neue Karriere“ steht auf der Seite Karriere: Team, Marke, Farben und Muster wählen, dann bestätigen. Die bisherige Karriere bleibt in `st.alt` liegen und lässt sich zurückholen. Es gibt immer genau eine solche Sicherung.

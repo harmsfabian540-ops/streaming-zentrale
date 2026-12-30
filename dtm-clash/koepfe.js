@@ -42,7 +42,8 @@ const Koepfe=(()=>{ const T=THREE,PI=Math.PI,klemm=(v,a=0,b=1)=>v<a?a:v>b?b:v,mi
   const lager=new Map(); let lauf=null;
   const holen=(wer,o)=>{ if(!lager.has(wer)){const g=lauf?.wer===wer?lauf.g:rechne(o);if(lauf?.wer===wer)lauf=null;let r;while(!(r=g.next()).done);lager.set(wer,r.value);} return lager.get(wer); };
   // Im Menü nebenher vorrechnen, höchstens 4 ms am Stück
-  function vorrat(darf){ const t=setInterval(()=>{ if(!darf()||!Mensch.da)return; if(!lauf){const w=Object.keys(LEUTE).find(k=>k!=='r3'&&!lager.has(k));if(!w)return clearInterval(t);lauf={wer:w,g:rechne(LEUTE[w])};} const e=performance.now()+4;let r;do r=lauf.g.next();while(!r.done&&performance.now()<e);if(r.done){lager.set(lauf.wer,r.value);lauf=null;} },50); }
+  function weiter(ms){ if(!Mensch.da)return false; if(!lauf){const w=Object.keys(LEUTE).find(k=>k!=='r3'&&!lager.has(k));if(!w)return false;lauf={wer:w,g:rechne(LEUTE[w])};} const e=performance.now()+ms;let r;do r=lauf.g.next();while(!r.done&&performance.now()<e);if(r.done){lager.set(lauf.wer,r.value);lauf=null;} return true; }
+  function vorrat(darf){ const t=setInterval(()=>{ if(darf()&&Mensch.da&&!weiter(4))clearInterval(t); },50); }
   // o: haut, haar, haarart, breit, kinn, nase, alt, kind, bart, stoppel, kappe, brille, lippe, auge, ohrring
   function kopf(o,env,wer='x'){ const G=new T.Group(),Ru=RUHE(o),D=holen(wer,o),H=new T.Color(o.haut),HA=new T.Color(o.haar),L=new T.Color(o.lippe||'#a5524a'),rot=new T.Color('#c8503c'),dunkel=new T.Color('#3a1712'),t=new T.Color();
     const q=D.q;
@@ -98,5 +99,5 @@ const Koepfe=(()=>{ const T=THREE,PI=Math.PI,klemm=(v,a=0,b=1)=>v<a?a:v>b?b:v,mi
         const s=o.kopf||1.06; k.matrix.copy(M).multiply(K_).multiply(S.makeScale(s,s,s).setPosition(0,1.643+(s-1)*.1,.026)); k.matrixWorldNeedsUpdate=true;
         zw-=dt;if(zw<-.16)zw=1.6+2.6*(.5+.5*Math.sin(t*7.3+x)); const zu=zw<0?Math.sin(-zw/.16*PI):0,ziel=[laune==='gut'?1:0,laune==='mies'?1:0,zu,redet?redet*klemm(.5+.5*Math.sin(t*15)+.35*Math.sin(t*23.7))*.85:0],f=[7,7,60,26]; for(let i=0;i<4;i++){mi[i]+=(ziel[i]-mi[i])*(1-Math.exp(-dt*f[i]));k.haut.morphTargetInfluences[i]=mi[i];} k.zahn.visible=mi[3]>.1; bl+=((Math.sin(t*.7+x*3)>.75?.16:0)-bl)*(1-Math.exp(-dt*14)); k.augen.forEach(e=>e.rotation.set(-.02,bl+(h.blick||0)*-.4,0)); },
       weg(){k.weg();mat.map?.dispose();mat.dispose();m.frei();}}; }
-  return {person,kopf,LEUTE,vorrat};
+  return {person,kopf,LEUTE,vorrat,weiter};
 })();
