@@ -185,5 +185,5 @@ const Training=K=>{ const T=THREE,{esc,ton,ruhig}=K,PI=Math.PI, klemm=(v,a=0,b=1
   // werkzeug: Bühne und Bausteine für zentrale.js
   Object.assign(werkzeug,{lage,buehne,licht,flaeche,kasten,start,malen,halle,stapel,kart,sitz,hoch,ruf});
   return {werkzeug,crew,runde,sichtung,schau,wahl,rede,reagiere,ende,get an(){return !!m},get m(){return m},platz(){ const p=$('.t-pult'),q=p&&p.offsetWidth<innerWidth*.6; return [q?0:p?.offsetHeight||0,$('.t-kopf')?.offsetHeight||0,q?p.offsetWidth:0]; },
-    lauf(dt,t,roh){ if(!m)return; dt=Math.min(dt,.05); try{K.v3().messen(roh);m.lauf(dt,t);}catch(e){console.error(e);ende();} }};
+    lauf(dt,t,roh){ if(!m)return; dt=Math.min(dt,.05); try{K.v3().messen(roh);m.lauf(dt,t);}catch(e){console.error(e);ende();K.toast('Da ging etwas schief: '+String(e.message).slice(0,60));} }};
 };
