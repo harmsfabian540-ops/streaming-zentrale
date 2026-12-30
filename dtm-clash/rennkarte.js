@@ -29,7 +29,7 @@ const Rennkarte=(()=>{ const B=420,H=350,KIPP=.7,FONT='"Saira Condensed",sans-se
     for(const c of da.filter(c=>!c.wer).map(c=>[c,auto(c)]).sort((a,b)=>a[1][1]-b[1][1])){ punkt(g,...c[1],7.5*r,c[0].fahrer.farben[0],c[0]===L[0]?'#ffc62e':'#fff'); }
     if(R.scAuto){const [x,y]=ort(S.X[Sim.idx(S,R.scAuto.d)],S.Z[Sim.idx(S,R.scAuto.d)]);punkt(g,x,y,11*r,'#ff6a00');g.fillStyle='#fff';g.font=`800 14px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText('SC',x,y+1);}
     const meine=da.filter(c=>c.wer).map(c=>({c,p:auto(c),f:c.wer==='ich'?c.farbe||'#2ee6ff':'#ff5a3c'})).sort((a,b)=>(a.c===ich)-(b.c===ich)); let vor=null;
-    for(const m of meine){ const [x,y]=m.p; if(m.c===ich){const u=t*.9%1;g.beginPath();g.ellipse(x,y+3,12*r+u*20,(12*r+u*20)*KIPP,0,0,7);g.globalAlpha=1-u;strich(g,3,m.f);g.globalAlpha=1;} const eng=vor&&Math.abs(vor[0]-x)<78&&Math.abs(vor[1]-y)<34; m.h=eng?64:32; vor=m.p; }
+    for(const m of meine){ const [x,y]=m.p; if(m.c===ich){const u=t*.9%1;g.beginPath();g.ellipse(x,y+3,12*r+u*20,(12*r+u*20)*KIPP,0,0,7);g.globalAlpha=1-u;strich(g,3,m.f);g.globalAlpha=1;} const eng=vor&&Math.abs(vor[0]-x)<78&&Math.abs(vor[1]-y)<34; m.h=eng?68:32; vor=m.p; }
     for(const m of meine)schild(g,...m.p,m.c.fahrer.kurz,m.f,m.h*(1+zoom*.25)); for(const m of meine)punkt(g,...m.p,10.5*r,m.f);
     if(zoom)g.restore();
     // Kopfzeile: Ort und Stand der Runde

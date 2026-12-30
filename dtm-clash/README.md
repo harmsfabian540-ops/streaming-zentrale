@@ -111,6 +111,10 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 - Aktionskarten gibt es nicht mehr. Alte Spielstände mit `hand` und `hand2` laden weiter, die Felder werden ignoriert.
 - `formen.js`: weiche Körper aus Querschnitten (Karts, Truck)
 - `werkhalle.js`: Halle mit vier verschiedenen Wänden, Dach, Toren, Hebebühne und Radwechsel. Genutzt von `training.js` und den Räumen in `zentrale.js`
+- `raeume.js`, `raeume.css`: Akademie (Simulatoren, Modellrennbahn, Ampelduell), Fanshop (Kasse als Aufgabe) und Entwicklungszentrum (Motor, Windkanal, Reifen; Ausbau über `karriere.js`). Münzen aus den Aufgaben gibt es einmal je Rennen (`st.raumLohn`)
+- `rennkarte.js`: Streckenkarte im Rennen, gekippt mit Seitenwand. Antippen wechselt zwischen ganzer Strecke und Mitfahren
+- `ergebnis.js`, `ergebnis.css`: Rangliste im Rennen, Anzeige für die schnellste Runde, Zieleinlauf und Ergebnisseite
+- `pass.js`: Belohnungspass als Leiste
 - `landkarte.js`: Karriereseite als 3D-Landschaft. Baut sich schrittweise auf (`Land.vor`), wird im Rennen freigegeben (`Land.weg`). Ohne WebGL zeigt `karriere.js` die flache SVG-Karte
 - `karriere.js`/`karriere.css`: Karriereseite mit Landkarte und Team-Truck, Vertrag, Halten unterwegs, Auto-Entwicklung, Angeboten anderer Marken, Fahrerakten, Abschied und Ruhmeshalle. Stand in `st.kar` (entsteht bei alten Spielständen von selbst). Alles hat eine feste, vorher sichtbare Wirkung, kein Glück.
 - `karte.js`: Länderumrisse aus Natural Earth (gemeinfrei).
