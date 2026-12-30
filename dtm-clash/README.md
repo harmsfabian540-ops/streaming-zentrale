@@ -114,6 +114,7 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 - `werkhalle.js`: Halle mit vier verschiedenen Wänden, Dach, Toren, Hebebühne und Radwechsel. Genutzt von `training.js` und den Räumen in `zentrale.js`
 - `index.html` lädt alle Dateien mit `?v=…`. Die Zahl bei jeder Änderung erhöhen, sonst mischt der Browser alte und neue Dateien
 - `raeume.js`, `raeume.css`: Akademie (Simulatoren, Modellrennbahn, Ampelduell), Fanshop (Kasse als Aufgabe) und Entwicklungszentrum (Motor, Windkanal, Reifen; Ausbau über `karriere.js`). Münzen aus den Aufgaben gibt es einmal je Rennen (`st.raumLohn`)
+- `raumspiele.js`: Haupthalle, Boxencrew, Fitnessraum und Pokalmuseum mit je einer Aufgabe. Belohnungen (`LOHN`, bester Versuch je Rennen) stehen in `geschichten.js`
 - `rennkarte.js`: Streckenkarte im Rennen, gekippt mit Seitenwand. Antippen wechselt zwischen ganzer Strecke und Mitfahren
 - `ergebnis.js`, `ergebnis.css`: Rangliste im Rennen, Anzeige für die schnellste Runde, Zieleinlauf und Ergebnisseite
 - `pass.js`: Belohnungspass als Leiste
