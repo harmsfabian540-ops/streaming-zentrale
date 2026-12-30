@@ -51,7 +51,7 @@ const ENDE = ['möchte mehr Zeit für die Familie','hört nach langer Karriere a
 const ROUTINIERS = [16,80,10,7,11,3]; // nur diese können im Spiel ihre Karriere beenden
 const NEULINGE = [[4,'Tim Rosenau','RSN'],[15,'Felipe Arantz','ARA'],[28,'Moritz Helmbrecht','HEL'],[39,'Dario Fenzoni','FEN'],[50,'Sven Aldermann','ALD'],[61,'Loic Marchetaud','MCH']];
 // Belohnungspass: Erfahrung für die nächste Stufe und Belohnung je Stufe
-const PASS_STUFEN = 40, passBedarf = n => 120+n*10;
+const PASS_STUFEN = 40, passBedarf = n => 160+n*20;
 const passLohn = n => n===40?{t:'Profi-Fahrer sicher',a:'epik'}:n%10===0?{t:'Meister-Kiste',a:'gold'}:n%5===0?{t:'Podium-Kiste',a:'silber'}:n%5===1?{t:`${200+n*40} Münzen`,a:'m',n:200+n*40}:n%5===2?{t:'Boxen-Kiste',a:'bronze'}:n%5===3?{t:`${8+Math.floor(n/2)} Credits`,a:'c',n:8+Math.floor(n/2)}:{t:`${4+Math.floor(n/4)} Fahrerkarten`,a:'k',n:4+Math.floor(n/4)};
 // Teamzentrale: vier Gebäude mit je fünf Stufen
 const ZENTRALE = [['crew','Boxencrew','Schnellere Stopps'],['wind','Windkanal','Mehr Aerodynamik und Grip'],['akad','Fahrerakademie','Alle deine Fahrer werden besser'],['fit','Fitnessraum','Bessere Laune nach jedem Rennen'],['fans','Fanshop','Mehr Münzen nach jedem Rennen'],['pokal','Pokalraum','Mehr Münzen für jedes Podium']];

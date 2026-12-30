@@ -89,7 +89,7 @@ const Sim = (() => {
   const neueLuft=(r,c)=>{ const vor=c.groll>=1&&r.reihe?.[c.platz-2]?.wer==='ich'; c.luft=Math.random()<(vor?.85:{angreifer:.55,wild:.45,mauer:.15,sanft:.15}[c.art]??.28)?0:rnd(8,20); };
   function neueRunde(r,c) {
     const S=r.S; c.runde++;
-    if(c.runde>1&&c.rundeStart!=null){ c.letzte=(r.t-c.rundeStart)*S.skala; if(!c.beste||c.letzte<c.beste)c.beste=c.letzte; } c.rundeStart=r.t;
+    if(c.runde>1&&c.rundeStart!=null){ c.letzte=(r.t-c.rundeStart)*S.skala; if(!c.beste||c.letzte<c.beste)c.beste=c.letzte; if(!r.show&&c.letzte<(r.besteR||1e9)-.0005){r.besteR=c.letzte;if(c.runde>3)meldung(r,'schnell',c,c.letzte);} } c.rundeStart=r.t;
     if(c.runde>S.runden){ c.ziel=r.t; meldung(r,'ziel',c); return; }
     c.laune=rnd(-1,1)*(.009-.00006*c.werte[2]); neueLuft(r,c);
     if(c.zustand==='renn'&&r.gruen&&c.runde>1&&!still(r)&&!r.show&&!c.ausBei) {

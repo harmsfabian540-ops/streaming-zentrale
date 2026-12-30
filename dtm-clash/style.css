@@ -33,7 +33,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:7px 6px;t
 #hud{position:fixed;inset:0;pointer-events:none;font-family:var(--kopf)}#hud button{pointer-events:auto}
 .oben{position:absolute;left:10px;right:10px;top:calc(8px + var(--ob));display:flex;gap:8px;justify-content:space-between;align-items:start}.info{white-space:nowrap;background:rgba(10,22,99,.86);border-radius:6px;padding:5px 12px;font-size:16px;display:grid}.info b{font:italic 800 24px/1.05 var(--kopf)}
 .tasten{display:flex;gap:6px}.tasten button{white-space:nowrap;background:rgba(10,22,99,.86);border-radius:6px;min-width:44px;padding:0 10px;font-size:16px}
-#stand{position:absolute;left:10px;top:calc(70px + var(--ob));width:142px;background:rgba(10,22,99,.8);border-radius:6px;overflow:hidden;font-weight:700;font-size:15px}#stand div{display:grid;grid-template-columns:22px 7px 1fr auto;gap:6px;align-items:center;padding:0 7px 0 4px;height:21px;font-variant-numeric:tabular-nums}#stand span:first-child{text-align:right}#stand i{height:14px;transform:skewX(-12deg)}#stand .ich{background:#0798b3}#stand .gegner{background:#c92a10}#stand .aus{opacity:.5}#stand em{font-style:normal;font-weight:500;font-size:14px}
+#stand{position:absolute;left:10px;top:calc(70px + var(--ob));width:142px;background:rgba(10,22,99,.8);border-radius:6px;overflow:hidden;font-weight:700;font-size:15px}#stand .tz{display:grid;align-items:center;font-variant-numeric:tabular-nums}#stand .aus{opacity:.5}#stand em{font-style:normal;font-weight:500;font-size:14px}
 #karte{position:absolute;right:10px;top:calc(66px + var(--ob));width:116px;height:116px}
 #funk{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--ph) + 12px);background:#fff;color:var(--tinte);font:700 18px/1.15 var(--kopf);padding:7px 14px;border-radius:5px;max-width:calc(100vw - 24px);text-align:center;opacity:0;transition:opacity .2s}#funk.an{opacity:1}#funk.rot{background:var(--rot);color:#fff}#funk.gelb{background:#ffcf1a}
 #pulte{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 8px calc(8px + var(--un));background:var(--nacht);max-width:900px;margin:auto}
@@ -43,7 +43,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:7px 6px;t
 .akt{display:grid;grid-template-columns:1fr 1fr;gap:6px}.akt button{border-radius:5px;min-height:48px;font-size:18px;font-style:italic;font-weight:800}.akt .boost{background:var(--rot)}.akt .boost.an{background:var(--cyan);color:var(--nacht)}.akt .box{background:#fff;color:var(--blau)}.akt .box.an{background:#ffcf1a;color:#111}.akt small{display:block;font:600 13px Saira}
 .boxwahl{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.boxwahl button{display:grid;place-items:center;min-height:50px}
 .platzz{font:italic 800 76px/1 var(--kopf)}.duell{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;text-align:center}.duell .k{font-size:54px}.beute{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
-@media(min-width:900px) and (min-height:700px){h1{font-size:52px}#stand{width:176px;font-size:17px}#stand div{height:24px}#karte{width:170px;height:170px}}
+@media(min-width:900px) and (min-height:700px){h1{font-size:52px}#karte{width:170px;height:170px}}
 @media(max-height:560px){.pult{grid-template-columns:1fr 1fr}.pult .pkopf{grid-column:1/-1}#stand{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -54,7 +54,7 @@ input{width:100%;font:600 18px Saira,sans-serif;padding:10px 12px;border:2px sol
 .wahl .nr{min-width:34px;font-size:27px}.wahl{gap:7px;padding-inline:8px}.wahl b{font-size:17px}
 
 .rechts{display:grid;gap:8px;flex:none;width:112px}.passk{position:relative;display:grid;gap:4px;text-align:center}.passk .balken{height:8px}.passk u{position:absolute;top:-5px;right:-5px;width:15px;height:15px;border-radius:50%;background:var(--rot)}.blau .balken{color:var(--tinte)}.balken.gross-b{height:26px;line-height:26px;font-size:16px}
-.passl{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}.pstufe{display:grid;grid-template-columns:46px 58px 1fr auto;gap:10px;align-items:center;background:#fff;border-radius:8px;padding:8px 12px;min-height:62px}.pstufe .k{font-size:30px;color:#8390b8}.pstufe.frei .k{color:var(--rot)}.pstufe.da{opacity:.55}.pstufe b{font:800 18px/1.1 var(--kopf)}.pk{height:42px;display:grid;place-items:center}.pk svg{height:42px;width:56px}.pk.geld{background:none;padding:0}.pk.geld i{width:32px;height:32px}
+.pk{height:42px;display:grid;place-items:center}.pk svg{height:42px;width:56px}.pk.geld{background:none;padding:0}.pk.geld i{width:32px;height:32px}
 .news{display:grid;grid-template-columns:52px 1fr;gap:10px}.news b{font:italic 800 20px var(--kopf);color:var(--blau)}.news small{display:block;color:var(--grau);font-size:14px}
 
 .rival{display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:center}.rival img{width:110px}.rival small{display:block;color:var(--grau)}.rival .k{font-size:34px}
@@ -62,7 +62,7 @@ input{width:100%;font:600 18px Saira,sans-serif;padding:10px 12px;border:2px sol
 .abz{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px 8px;text-align:center}.abz svg{width:46px;display:block;margin:0 auto 4px}.abz b{display:block;font-size:14px;line-height:1.15}.abz small{color:var(--grau)}.abz div:not(.an) b{color:var(--grau)}
 .zeitung{background:#fff;border-top:4px solid var(--tinte);border-bottom:1px solid var(--tinte);padding:10px 14px;text-align:center}.zeitung small{display:block;color:var(--grau)}.zeitung b{font:800 25px/1.1 var(--kopf)}
 .konfetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:99}.konfetti i{position:absolute;top:-20px;width:9px;height:15px;animation:fall 3s linear both}@keyframes fall{to{transform:translateY(110vh) rotate(900deg)}}
-#stand .rivale{background:rgba(255,59,29,.75)}
+
 .lohn{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-weight:700}.lohn li{padding-left:16px;position:relative}.lohn li::before{content:'';position:absolute;left:0;top:.45em;width:8px;height:8px;background:var(--rot);transform:skewX(-14deg)}
 
 /* Tutorial */
@@ -103,7 +103,7 @@ input{width:100%;font:600 18px Saira,sans-serif;padding:10px 12px;border:2px sol
 @media(max-height:560px){#karte{width:104px;height:104px;top:calc(60px + var(--ob))}#fotoK{top:calc(60px + var(--ob));right:124px}}
 @media(max-height:385px){#karte{width:76px;height:76px}#fotoK{right:96px}}
 /* Hochkant: kleine Tabelle, damit das Auto frei bleibt */
-@media(max-width:599px) and (orientation:portrait){#stand{width:112px;font-size:13px;top:calc(71px + var(--ob))}#stand div{height:18px;gap:4px;grid-template-columns:17px 5px 1fr auto;padding:0 5px 0 3px}#stand i{height:11px}#stand em{font-size:12px}}
+@media(max-width:599px) and (orientation:portrait){#stand{width:112px;font-size:13px;top:calc(71px + var(--ob))}}
 
 /* Stoppuhr und Siegerehrung */
 #stopp{position:absolute;left:50%;top:calc(12px + var(--ob));transform:translateX(-50%);font:italic 800 64px/1 var(--kopf);font-variant-numeric:tabular-nums;color:#fff;background:rgba(10,22,99,.86);border-radius:8px;padding:6px 22px 8px 16px}#stopp[hidden]{display:none}#stopp.ok{background:#0c7a3a}
