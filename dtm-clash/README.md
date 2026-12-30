@@ -42,6 +42,12 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 - `tafel` in `view3d.js`: kleine Startnummer über den eigenen Autos und dem Rivalen, in der Verfolgeransicht nicht über dem eigenen.
 - `werkVorrat` malt im Leerlauf je Aufruf ein Material der Werkstatt in ein winziges Bild. `isXRRenderTarget` sorgt dafür, dass dabei dieselben Programme wie am Bildschirm entstehen.
 
+## Wiederholung (`wieder.js`)
+
+- Schneidet Weg, Seite und Tempo aller Autos zehnmal je Sekunde in einen Ringspeicher mit. Bei einem eigenen Überholmanöver (`merke`) wird daraus eine Szene, die besten drei bleiben (Platz, Rivale, letzte Runden).
+- Nach dem Ziel spielt `bild` sie auf einer Kopie des Rennens ab (`Object.create`), das echte Ergebnis bleibt unberührt. Zwei Kameras: vor den Autos her, dann am Streckenrand in Zeitlupe. Danach folgt die Siegerehrung.
+- Schatten: `shadowMap.render` in `view3d.js` tauscht nahe Autos nur für den Schatten gegen ihr leichtes Netz (rund 5.500 statt 27.000 Dreiecke).
+
 ## Menü, Truhen und flüssiges Fahren
 - `menue.css`: Aussehen von Menü, Karten, Neuigkeiten, Laden und Truhen-Bühne. Akzente kommen aus der eigenen Teamfarbe.
 - `truhe.js`: 3D-Truhen als Vorschaubild und als Bühne zum Öffnen. Der Ablauf (ein Tippen je Fundstück) steht in `game.js` bei „Truhe öffnen“. Die Beute ist schon vor der Bühne gutgeschrieben.

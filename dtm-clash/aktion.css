@@ -141,3 +141,7 @@
 #hud.geteilt.entscheidet .hk{opacity:0;pointer-events:none}
 /* Linkskurve: Zeichen für innen, außen und antäuschen spiegeln */
 #hud .ak-wahl.links :is([data-ak=innen],[data-ak=aussen],[data-ak=finte]) svg{transform:scaleX(-1)}
+/* Wiederholung nach dem Rennen */
+.wdh .w-marke{position:absolute;left:14px;top:calc(max(9vh,34px) + 12px);padding:5px 13px 6px;background:var(--rot);color:#fff;font:italic 800 19px/1 var(--kopf);transform:skewX(-10deg)}
+#film .w-wisch{top:-5%;bottom:-5%;left:0;right:auto;width:150%;height:110%;background:linear-gradient(90deg,#0b1440 0 62%,var(--rot) 62% 78%,#fff 78% 82%,transparent 82%);transform:translateX(-130%) skewX(-14deg);animation:w-wisch .75s cubic-bezier(.6,0,.3,1) both;pointer-events:none}
+@keyframes w-wisch{from{transform:translateX(-22%) skewX(-14deg)}to{transform:translateX(-135%) skewX(-14deg)}}
