@@ -48,3 +48,4 @@ main.landk{overflow:hidden;position:relative;color:#f1f4ff;--tinte:#f1f4ff;--gra
 .landk .ka{max-height:46vh;overflow-y:auto;background:rgba(9,14,46,.9);padding:10px;border-radius:12px}
 @media(prefers-reduced-motion:reduce){.ko.halt b{animation:none}}
 .landk:not(.da) .ko{visibility:hidden}
+.kr-titel{transition:opacity .3s}.land-weit .kr-titel{opacity:0}
