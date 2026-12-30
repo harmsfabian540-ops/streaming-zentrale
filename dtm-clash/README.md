@@ -59,7 +59,7 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 - **Duelle:** Nah an einem Gegner wird es Zeitlupe. Kein Zufall: `Sim.lage` misst Kurve, Tempo, Reifen und Linie, `Sim.passt` bewertet den gewählten Zug, dazu kommt der selbst getroffene Bremspunkt. `Sim.duell` bringt den Ausgang auf die Strecke. Auch Fahrfehler und Defekte der eigenen Autos folgen nur aus Reifen, Tempo und Motormodus, mit Warnung am Funk.
 - **Boxenstopp:** Vier Räder, viermal im grünen Bereich tippen. **Boost:** Balken im Grünen stoppen, je genauer, desto stärker und länger.
 - **Überraschungen:** Etwa eine je Runde (Trümmer, Rauch, Schauer, Teamstreit und mehr), dazu Safety-Car, Regen und Erinnerung an den Pflichtstopp.
-- **Aufträge** mit Münzen und Boost als Lohn, **Aktionskarten:** drei von neun, vor dem Rennen gewählt.
+- **Aufträge** mit Münzen und Boost als Lohn.
 - **Zu zweit:** Geteiltes Bild am selben Gerät, jeder hat ein Auto. Hochkant oben und unten, quer links und rechts. Tasten A, S, D, W und J, K, L, I.
 - „Ingenieur entscheidet“ schaltet Duelle, Boxenspiel, Boost-Balken und Fragen ab. Je Fahrer ist höchstens ein Fenster offen.
 - **Flaggen:** Band ganz oben, Leuchttafeln an der Strecke und Farbe auf der Karte. Gelb gilt nur an der Stelle (Dreher, Trümmer, stehendes Auto), Safety-Car und Rot überall. Rot kommt höchstens einmal je Rennen, bei schwerem Unfall oder zu viel Regen, mit freier Reifenwahl und Neustart (`Sim.rot`, `Sim.neustart`).
@@ -107,3 +107,5 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 - Menü: Spiegelbild mit einfachem Stoff, kein Neuzeichnen unter offenen Fenstern. „Grafik“ (Karriere, unten): Auto, Schön, Flüssig, gespeichert je Gerät (`setzGrafik`).
 - `vorstart.js`/`vorstart.css`: Seite vor dem Rennen ohne Scrollen. `plan()` rechnet mit den Reifenwerten der Simulation alle Strategien mit ein oder zwei Stopps durch, die beste Startwahl bekommt den orangen Schimmer (`.tipp`).
 - Tag oder Nacht und Wetter werden ausgelost (`los_`), in der Karriere fest je Rennen, damit neu öffnen nichts ändert.
+- `auszug.js`: Der Weg ins Rennen. `#laden.tor` ist ein Garagentor in Teamfarbe, die Lämpchen zeigen den Ladestand. Danach rollt das eigene Auto aus seiner Garage (`Auszug`, 4,7 Sekunden, überspringbar, aus bei `st.trailer===false` oder wenig Bewegung). `Startampel`: Wer schnell auf Grün drückt, bekommt über `Sim.starten` Schwung für bis zu drei Autos, ein Frühstart kostet Plätze. Kein Zufall. Zu zweit hat jeder einen Knopf (W und I).
+- Aktionskarten gibt es nicht mehr. Alte Spielstände mit `hand` und `hand2` laden weiter, die Felder werden ignoriert.

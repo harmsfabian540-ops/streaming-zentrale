@@ -1,21 +1,10 @@
-// Alles, was man im Rennen selbst entscheidet: Duelle, Boxenstopp, Boost, Überraschungen, Aufträge und Aktionskarten.
+// Alles, was man im Rennen selbst entscheidet: Duelle, Boxenstopp, Boost, Überraschungen und Aufträge.
 // K gibt Zugriff auf das Spiel (siehe game.js). Es ist nie mehr als eine Entscheidung je Fahrer offen
-const KARTEN_AKTION={
-  wind:{n:'Windschatten',t:'8 Sekunden Sog, wenn jemand vor dir fährt',i:'M3 8h12a3 3 0 1 0-3-3M3 12h16M3 16h9a3 3 0 1 1-3 3'},
-  kuehl:{n:'Reifen kühlen',t:'Reifen werden um 18 % frischer',i:'M12 2v20M4 7l16 10M20 7L4 17M9 4l3 3 3-3M9 20l3-3 3 3'},
-  ablenk:{n:'Ablenken',t:'Der Fahrer vor dir macht einen Fehler',i:'M4 10v4h4l6 5V5L8 10zM17 9c2 2 2 4 0 6M20 6c4 4 4 8 0 12'},
-  tuer:{n:'Eiserne Tür',t:'15 Sekunden kommt keiner vorbei',i:'M12 2l8 3v6c0 5-3 9-8 11-5-2-8-6-8-11V5zM9 12l2 2 4-4'},
-  tank:{n:'Reservetank',t:'12 % mehr Sprit',i:'M5 21V4h9v17zM14 10h3v7a2 2 0 0 0 4 0V9l-3-3M8 7h3'},
-  extra:{n:'Extra-Boost',t:'Zwei Boosts dazu',i:'M13 2L5 13h6l-1 9 9-12h-6z'},
-  flick:{n:'Blitzreparatur',t:'Alle Schäden sind weg',i:'M14 7a4 4 0 0 0-5.500 4.800L3 17.300 6.700 21l5.500-5.500A4 4 0 0 0 17 10l-2.500 2.500-2.500-.5-.5-2.500z'},
-  stopp:{n:'Blitzstopp',t:'Dein nächster Stopp ist 2,5 Sekunden schneller',i:'M12 6a8 8 0 1 0 .1 0M9 2h6M12 10v4l3 2'},
-  regen:{n:'Regentanz',t:'In der nächsten Runde regnet es, für alle',i:'M6 14a4 4 0 0 1 0-8 6 6 0 0 1 11-1 4.500 4.500 0 0 1 1 9M8 17l-1 4M13 17l-1 4M18 17l-1 4'},
-};
 const Aktion=K=>{
   const {$,esc,clamp,rnd,aus,ton,funk,konfetti,ruhig}=K, NAME=c=>c.fahrer.name.split(' ').slice(1).join(' '), symbol=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   let R=null,L=null;
   const frei=c=>c.zustand==='renn'&&!c.ziel, rest=()=>K.meine().filter(frei), vorn=c=>R.autos.filter(o=>o!==c&&frei(o)&&o.d>c.d).sort((a,b)=>a.d-b.d)[0], hinten=c=>R.autos.filter(o=>o!==c&&frei(o)&&o.d<c.d).sort((a,b)=>b.d-a.d)[0], hand=c=>L.zwei?K.meine().indexOf(c):0;
-  function start(r,zwei,show){ R=r; const s=K.st(); L={an:!show,selbst:!show&&s.selbst!==false,zwei:!!zwei,offen:new Map(),ruhe:6,f:1,runde:1,wo:rnd(.25,.6),dringend:[],kalt:new Map(),paar:new Map(),letzte:[],warte:new Map(),auftrag:null,auftragT:9,ziehT:0,geregnet:false,karten:show?[]:[s.hand,...(zwei?[s.hand2]:[])].map(h=>h.map(id=>({id,da:true}))),b:{duelle:0,gewonnen:0,auftraege:0,muenzen:0,perfekt:0}}; }
+  function start(r,zwei,show){ R=r; const s=K.st(); L={an:!show,selbst:!show&&s.selbst!==false,zwei:!!zwei,offen:new Map(),ruhe:6,f:1,runde:1,wo:rnd(.25,.6),dringend:[],kalt:new Map(),paar:new Map(),letzte:[],warte:new Map(),auftrag:null,auftragT:9,geregnet:false,b:{duelle:0,gewonnen:0,auftraege:0,muenzen:0,perfekt:0}}; }
   // ---------- Fenster ----------
   function oeffne(c,art,html,dauer,mehr={}){ const e=document.createElement('div'),nr=c.fahrer.nr; e.className=`ak ak-${art} ${L.zwei?'sp'+(hand(c)+1):''}`; e.innerHTML=(L.zwei?`<em class="sp-n">${esc(K.st().namen[hand(c)])}</em>`:'')+html; $('#aktion').append(e); const p={c,nr,art,e,t:dauer,dauer,...mehr}; L.offen.set(nr,p); if(art==='frage'&&!L.zwei&&K.v3()){K.v3().lage=nr;K.v3().lageT=0;} const u=$('.ak-uhr',e); if(u)p.uhr=u; bereit(); return p; }
   function zu(p,text,gut){ if(L.offen.get(p.nr)===p)L.offen.delete(p.nr); L.ruhe=Math.max(L.ruhe,5.5); if(p.art==='frage'){const v=K.v3();setTimeout(()=>{if(v&&v.lage===p.nr&&![...(L?.offen.values()||[])].some(q=>q.art==='frage'))v.lage=null;},text?1700:0);} if(!text){p.e.remove();return bereit();} p.e.className+=` fertig ${gut===true?'gut':gut===false?'mies':''}`; p.e.innerHTML=(L.zwei?`<em class="sp-n">${esc(K.st().namen[hand(p.c)])}</em>`:'')+`<b class="ak-erg">${text}</b>`; setTimeout(()=>p.e.remove(),1900); bereit(); }
@@ -54,7 +43,7 @@ const Aktion=K=>{
         { const l=K.Sim.lage(R,g>0?c:o,g>0?o:c),t=bester(l,l.deckt)[1]; const z=bester(l,l.deckt)[0]; if(o.wer!=='ich'&&(g>0?t<-1.2:t<=0||Math.min(...['innen','aussen','mitte'].map(d=>K.Sim.passt(l,z,d)))>.8)){L.kalt.set(c.fahrer.nr,R.t+2);continue;} } L.warte.set(c.fahrer.nr,R.t); if(c!==K.fokus())L.fremd=R.t+60; g>0?duell(c,o):duell(o,c); return true; } } return false; }
   // ---------- Boxenstopp: vier Räder, viermal im richtigen Moment tippen ----------
   const RADZEIT=1.15;
-  function boxSpiel(c){ c.akBox=c.stopps; if(c.blitz){ kuerzer(c,-2.5); c.blitz=false; } const da=L.offen.get(c.fahrer.nr); if(da){da.D?loesenNot(da):zu(da);} if(!L.selbst||!L.zwei&&L.offen.size)return; if(!L.zwei&&K.fokus()!==c)K.schau(c);
+  function boxSpiel(c){ c.akBox=c.stopps; const da=L.offen.get(c.fahrer.nr); if(da){da.D?loesenNot(da):zu(da);} if(!L.selbst||!L.zwei&&L.offen.size)return; if(!L.zwei&&K.fokus()!==c)K.schau(c);
     const p=oeffne(c,'box',`<div class="ak-dreh"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="d0" cx="60" cy="60" r="48"/><circle class="d1" cx="60" cy="60" r="48" pathLength="100"/><circle class="d2" cx="60" cy="60" r="48" pathLength="100"/><g class="zg"><path d="M60 2v24"/></g></svg><button data-ak="tipp">Jetzt!${L.zwei||K.maus?`<kbd>${L.zwei?TASTE[hand(c)][1]:'Leertaste'}</kbd>`:''}</button></div><div class="ak-r"><h3>Räder wechseln!</h3><div class="ak-raeder">${'<i></i>'.repeat(4)}</div><p>Tippe, wenn der Zeiger im Grünen ist.</p></div>`,99,{rad:0,u:0,summe:0,wahl:()=>rad(p)}); neuesRad(p); }
   const kuerzer=(c,s)=>{ s=Math.max(s,4.2-c.standzeit); c.standzeit+=s; c.standT=Math.max(.02,c.standT+s/R.S.skala); c.vT=c.standT; };
   function neuesRad(p){ p.u=0; p.z=rnd(.5,.82); const b=p.e.querySelector('.d1'),g=p.e.querySelector('.d2'); b.style.strokeDasharray='22 78';b.style.strokeDashoffset=-(p.z-.11)*100; g.style.strokeDasharray='8 92';g.style.strokeDashoffset=-(p.z-.04)*100; }
@@ -106,12 +95,7 @@ const Aktion=K=>{
     if(a.fertig){ if((a.fertig-=dt)<=0){L.auftrag=null;L.auftragT=rnd(9,18);leiste();} return; } const vorbei=a.c.d>=a.bis||a.c.ziel||a.c.zustand==='aus', gut=a.ok||a.pruef?.call(a)||a.ende&&vorbei&&a.c.zustand!=='aus'&&!a.pech(), mies=!gut&&(vorbei||a.pech?.());
     if(gut||mies){ a.fertig=3.2; a.gut=gut; if(gut){ const s=K.st(); s.muenzen+=a.lohn; a.c.boost++; L.b.auftraege++;L.b.muenzen+=a.lohn; K.speichern(); ton('kiste'); } leiste(); return; } if((a.tick=(a.tick||0)-dt)<=0){a.tick=.5;leiste();} }
   function leiste(){ const e=$('#auftrag'); if(!e)return; const a=L?.an?L.auftrag:null,n=a?Math.max(1,Math.ceil((a.bis-a.c.d)/R.S.L)):0,h=!a?'<span>Nächster Auftrag kommt gleich</span>':a.fertig?a.gut?`<b>Geschafft!</b><span>+${a.lohn} Münzen, +1 Boost</span>`:'<span>Auftrag verpasst</span>':`<b>${L.zwei?esc(K.st().namen[hand(a.c)]):a.c.fahrer.kurz}</b><span>${a.t}</span><em>${n===1?'letzte Runde':`noch ${n} Runden`}</em>`; if(e._h!==h)e.innerHTML=e._h=h; e.className=(a?.fertig?a.gut?'gut':'mies':a?'':'leer')+(L.zwei&&a?' sp'+(hand(a.c)+1):'')+(e.classList.contains('neu')?' neu':''); }
-  // ---------- Aktionskarten ----------
-  const GEHT={wind:c=>{const o=vorn(c);return o&&o.d-c.d<45;},ablenk:c=>{const o=vorn(c);return o&&o.d-c.d<70;},flick:c=>c.schaden>.02,kuehl:c=>c.wear>.05,tank:c=>c.sprit<95,stopp:c=>!c.blitz&&c.runde<R.S.runden,regen:c=>R.regen<.3&&c.runde<R.S.runden-1};
-  const TUT={wind:c=>{c.windT=8;return 'Im Sog!';},kuehl:c=>{frisch(c,.18);return 'Reifen gekühlt.';},ablenk:c=>{const o=vorn(c);fehler(o,1.5);return `${NAME(o)} passt nicht auf!`;},tuer:c=>{c.schildT=15;return 'Hier kommt keiner vorbei.';},tank:c=>{c.sprit=Math.min(100,c.sprit+12);return 'Tank aufgefüllt.';},extra:c=>{c.boost+=2;return 'Zwei Boosts mehr!';},flick:c=>{c.schaden=0;return 'Alles wieder heil.';},stopp:c=>{c.blitz=true;return 'Die Crew steht bereit.';},regen:()=>{regne(2);return 'Es zieht sich zu!';}};
   const fahrer=i=>L.zwei?K.meine()[i]:K.fokus();
-  function hand_(){ const e=$('#handkarten'); if(!e||!L)return; const h=L.karten.map((k,i)=>{const c=fahrer(i),los=c&&frei(c)&&R.gruen;return `<div class="hk ${L.zwei?'sp'+(i+1):''}">${k.map((x,j)=>x.da?`<button data-karte="${i},${j}" ${los&&(GEHT[x.id]?.(c)??true)?'':'disabled'} title="${KARTEN_AKTION[x.id].t}">${symbol(KARTEN_AKTION[x.id].i)}<span>${KARTEN_AKTION[x.id].n}</span></button>`:'').join('')}</div>`;}).join(''); if(e._h!==h)e.innerHTML=e._h=h; }
-  function spiele(i,j){ const k=L?.karten[i]?.[j],c=fahrer(i); if(!k?.da||!c||!frei(c)||!R.gruen||!(GEHT[k.id]?.(c)??true))return; k.da=false; const t=TUT[k.id](c),x=KARTEN_AKTION[k.id],e=document.createElement('div'); e.className=`ausgespielt ${L.zwei?'sp'+(i+1):''}`; e.innerHTML=`<div>${symbol(x.i)}<b>${x.n}</b><span>${t}</span></div>`; $('#hud').append(e); setTimeout(()=>e.remove(),1700); ton('auf'); hand_(); }
   // ---------- Takt ----------
   // Wie viel Rennzeit in diesem Bild vergeht. Bei offenen Entscheidungen läuft das Rennen in Zeitlupe
   function takt(dt,tempo){ const x=takt_(dt,tempo),v=K.v3(); if(v&&dt>0)v.langsam=x/dt; return x; }
@@ -120,10 +104,9 @@ const Aktion=K=>{
       if(p.uhr)p.uhr.style.transform=`scaleX(${Math.max(0,p.t/p.dauer)})`; if(p.art==='box'){ if(p.c.zustand!=='box'||p.c.gehalten){zu(p);continue;} p.u+=dt/RADZEIT; p.e.querySelector('.zg').style.transform=`rotate(${Math.min(1,p.u)*360}deg)`; if(p.u>=1)rad(p,true); }
       else if(p.nadel){ const x=(p.dauer-p.t)/.85%2; p.u=x>1?2-x:x; p.nadel.style.left=p.u*100+'%'; } if(p.t<=0&&L.offen.get(p.nr)===p)p.ab?.(); }
     if(L.selbst)for(const c of K.meine())if(c.zustand==='box'&&!c.gehalten&&c.v===0&&c.standT>0&&c.standT<c.standzeit/R.S.skala&&c.akBox!==c.stopps)boxSpiel(c); 
-    if(!L.selbst)for(const c of K.meine())if(c.blitz&&c.zustand==='box'&&!c.gehalten&&c.v===0&&c.standT>0){kuerzer(c,-2.5);c.blitz=false;}
-    auftrag(dt); if((L.ziehT-=dt)<=0){L.ziehT=.35;hand_();} if(L.offen.size||!L.selbst||!R.gruen||R.rot)return; if((L.ruhe-=dt)<=0)(L.dringend.length||L.spaeter||L.ab)&&sucheFrage()||sucheDuell()||(L.ruhe<-3||L.dringend.length)&&sucheFrage(); }
+    auftrag(dt); if(L.offen.size||!L.selbst||!R.gruen||R.rot)return; if((L.ruhe-=dt)<=0)(L.dringend.length||L.spaeter||L.ab)&&sucheFrage()||sucheDuell()||(L.ruhe<-3||L.dringend.length)&&sucheFrage(); }
   function ereignis(art){ if(art==='rot'&&L?.an){for(const p of [...L.offen.values()])p.D?loesenNot(p):zu(p);} if(!L?.selbst||!DRINGEND[art])return; L.dringend=rest().map(c=>({c,art})); L.ruhe=Math.min(L.ruhe,1.2); }
-  function druck(e){ const b=e.target.closest?.('[data-ak],[data-karte]'); if(!b||b.disabled||!L||!K.laeuft())return; if(e.type==='click'&&e.detail!==0)return; if(e.type==='pointerdown'&&e.button)return; if(b.dataset.karte){ const [i,j]=b.dataset.karte.split(','); spiele(+i,+j); return; } const p=[...L.offen.values()].find(p=>p.e.contains(b)); if(p){e.preventDefault();p.wahl(b.dataset.ak);} }
+  function druck(e){ const b=e.target.closest?.('[data-ak]'); if(!b||b.disabled||!L||!K.laeuft())return; if(e.type==='click'&&e.detail!==0)return; if(e.type==='pointerdown'&&e.button)return; const p=[...L.offen.values()].find(p=>p.e.contains(b)); if(p){e.preventDefault();p.wahl(b.dataset.ak);} }
   addEventListener('pointerdown',druck); addEventListener('click',druck);
   addEventListener('keydown',e=>{ if(!L?.an||!K.laeuft()||e.repeat||e.target.matches?.('input'))return; const k=e.key.toUpperCase(); for(const p of L.offen.values()){ const i=(L.zwei?TASTE[hand(p.c)]:['1','2','3','4']).indexOf(k),leer=!L.zwei&&k===' ',b=[...p.e.querySelectorAll('[data-ak]')]; if(p.art==='box'||p.nadel){ if(L.zwei?i===1:leer||i>=0){e.preventDefault();p.wahl();return;} } else if(b[i]&&!b[i].disabled){e.preventDefault();p.wahl(b[i].dataset.ak);return;} else if(leer)e.preventDefault(); }
     const w=L.zwei?['W','I'].indexOf(k):k==='W'?0:-1; if(w>=0){const c=fahrer(w);if(c)K.boost(c.fahrer.nr);} });

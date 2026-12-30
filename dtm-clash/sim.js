@@ -124,7 +124,7 @@ const Sim = (() => {
     for(let n=0;n<lauf.length;n++) { const c=lauf[n]; if(c.zustand==='aus') continue;
       const i=c.ix; c.roh=S.V[i]*tempoFaktor(r,c,i); let v=c.roh, latZ=clamp(S.linie[i]*70,-1,1)*3.4;
       if(!r.gruen){ v=20; latZ=(c.gi??c.i)%2?2.4:-2.4; }
-      else if(c.d-(c.startD||0)<60) { v=Math.min(v,20+Math.max(0,r.t+r.startT)*11); latZ=(c.gi??c.i)%2?2.4:-2.4; }
+      else if(c.d-(c.startD||0)<60) { v=Math.min(v,20+Math.max(0,r.t+r.startT)*(11+(c.startK||0))); latZ=(c.gi??c.i)%2?2.4:-2.4; }
       if(c.ausBei&&c.d>=c.ausBei&&c.zustand==='renn'&&r.gruen){ ausfall(r,c); continue; }
       if(c.boostT>0)c.boostT-=dt; if(c.fehlerT>0)c.fehlerT-=dt; if(c.stossT>0)c.stossT-=dt; if(c.windT>0)c.windT-=dt; if(c.siegT>0)c.siegT-=dt; if(c.opferT>0)c.opferT-=dt; if(c.schildT>0)c.schildT-=dt;
       if(c.zustand==='box') {
@@ -149,6 +149,8 @@ const Sim = (() => {
         let block=null; for(let k=1;k<Z;k++){const o=kreis[(c.kp-k+Z)%Z],g=vorne(o,c);if(g>32)break;if(o.zustand!=='box'&&Math.abs(o.lat-c.lat)<2.2){block=o;break;}}
         const platz=(o,seite)=>{const z=o.lat+seite*2.55;if(Math.abs(z)>4.9)return -9;let q=5-Math.abs(z);for(const w of lauf)if(w!==c&&w!==o&&w.zustand!=='box'&&Math.abs(nah(w,c))<9&&Math.abs(w.lat-z)<2.2)q-=8;return q;};
         const seite=o=>{const a=platz(o,1),b=platz(o,-1);return Math.max(a,b)<-1?0:a>b?1:-1;};
+        // Guter Start: der Reihe nach an den nächsten Autos vorbei, solange der Schwung reicht
+        if(c.startN>0&&!c.jagt&&r.gruen&&!ruhe){ if(r.t>c.startBis)c.startN=0; else { const o=kreis.filter(o=>o!==c&&o.zustand==='renn'&&!(c.wer==='ich'&&o.wer==='ich')&&nah(o,c)>c.lang*.6&&nah(o,c)<34).sort((a,b)=>nah(a,c)-nah(b,c))[0]; if(o){c.startN--;c.jagt=o;c.jagtT=c.startZ;} } }
         // Gewonnenes Duell: dranbleiben, bis das Auto wirklich vorbei ist
         if(c.jagt){ const o=c.jagt; c.jagtT-=dt; if(c.jagtT<=0||o.zustand!=='renn'||o.ziel||c.d>o.d+c.lang||ruhe)c.jagt=null; else { c.siegT=Math.max(c.siegT||0,1); o.opferT=Math.max(o.opferT||0,1); if(!c.ueber&&nah(o,c)<14){const s_=seite(o);if(s_){c.ueber=o;c.ueberT=4;c.seite=s_;}} } }
         if(block&&ruhe&&r.gruen){ v=Math.min(v,Math.max(0,block.v+(vorne(block,c)-c.lang-3)*.6)); c.ueber=null; }
@@ -218,6 +220,8 @@ const Sim = (() => {
   // Ausgang eines Duells auf die Strecke bringen: a greift an, b verteidigt, s ist die Seite von a
   function duell(r,a,b,ok,s){ if(Math.abs(b.lat+s*2.55)>4.9)s=-s; a.ueber=null;
     if(ok){ a.ueber=b;a.ueberT=11;a.seite=s;a.siegT=8;a.versuch=2;b.boostT=0;b.opferT=6;a.jagt=b;a.jagtT=16;b.versuch=6;b.ueber=null; } else { a.versuch=9;a.siegT=0;a.jagt=null;a.opferT=3.5;a.wear=Math.min(1,a.wear+.015);b.siegT=1.5; } }
+  // Start: n Plätze Schwung nach guter Reaktion, bei Frühstart (-1) kommt das Auto schlechter weg
+  function starten(r,c,n){ if(n<0){c.startK=-4;c.opferT=Math.max(c.opferT||0,3-(r.t+r.startT));} else {c.startK=n;c.startN=n;c.startZ=[0,3.3,4,6][n];c.startBis=r.t+[0,7,12,18][n];} }
   function boost(r,c,k=1,t=4.5){ if(c.boost<=0||c.boostT>0||c.zustand!=='renn'||!r.gruen||still(r)) return false; c.boost--; c.boostT=t; c.boostK=k; return true; }
   function ergebnis(r) {
     const S=r.S; for(const c of r.autos){ c.gesamt=c.zustand==='aus'?1e9-c.d:((c.ziel||r.t+(S.runden*S.L-c.d)/(S.L/S.rundenzeit))-0)*S.skala; if(c.zustand!=='aus'){c.strafe=(c.stopps?0:30)+(c.extra||0);c.gesamt+=c.strafe;} }
@@ -227,6 +231,6 @@ const Sim = (() => {
   const abstand=(r,a,b)=>(a.ziel&&b.ziel?b.ziel-a.ziel:Math.max(0,(a.d-b.d)/(r.S.L/r.S.rundenzeit)))*r.S.skala;
   // Sprit in Prozent je Runde. Dieselbe Zahl nutzt das Tankfenster, damit die Anzeige stimmt
   function verbrauch(r,c,motor){ return 89/r.S.runden*[.74,1,1.3][motor]*(1.08-c.werte[4]*.0014); }
-  return {verbrauch,REIFEN,baueStrecke,qualifying,qualiZeit,wetter,neu,schritt,boost,flagge,gelb,imGelb,still,neustart,rot,safety,duell,lage,passt,ergebnis,abstand,idx,clamp,rnd};
+  return {verbrauch,REIFEN,baueStrecke,qualifying,qualiZeit,wetter,neu,schritt,boost,starten,flagge,gelb,imGelb,still,neustart,rot,safety,duell,lage,passt,ergebnis,abstand,idx,clamp,rnd};
 })();
 if (typeof module !== 'undefined') module.exports = Sim;

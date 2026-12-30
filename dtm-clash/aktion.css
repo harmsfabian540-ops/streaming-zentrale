@@ -10,7 +10,7 @@
 #hud .ak button{min-height:58px;border-radius:9px;background:#fff;color:var(--tinte);font:800 18px/1.05 var(--kopf);display:flex;align-items:center;justify-content:center;gap:7px;padding:6px 8px;text-align:center;touch-action:manipulation;transition:transform .1s}
 #hud .ak-duell .ak-wahl button{flex-direction:column;gap:2px;padding:8px 4px}
 #hud .ak button:active{transform:scale(.95)}#hud .ak button:disabled{opacity:.4}#hud .ak button.an{opacity:1;background:var(--rot);color:#fff}
-.ak svg,#handkarten svg,.ausgespielt svg,.deck svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.ak button svg{width:30px;height:30px}
+.ak svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.ak button svg{width:30px;height:30px}
 .ak kbd{display:none;font:700 13px/1 var(--kopf);border:1.5px solid currentColor;border-radius:4px;padding:2px 5px;opacity:.65}@media(hover:hover) and (pointer:fine){.ak kbd{display:inline-block}}
 .ak-uhr{position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--rot);transform-origin:left}
 .ak.fertig{background:#2a356e;text-align:center;padding:14px;pointer-events:none;animation:ak-weg 1.9s both}.ak.gut{background:#0c7a3a}.ak.mies{background:#b3220c}.ak-erg{font:italic 800 23px/1.12 var(--kopf)}
@@ -25,10 +25,7 @@
 /* Aufträge */
 #auftrag{grid-column:1/-1;display:flex;gap:9px;align-items:center;min-height:32px;padding:4px 11px;border-radius:7px;background:#1c2a78;font:700 16px/1.1 var(--kopf);overflow:hidden}#auftrag b{color:var(--sp,var(--cyan));font-weight:800;white-space:nowrap}#auftrag span{flex:1;min-width:0}#auftrag em{font-style:normal;color:#c6d0ff;white-space:nowrap;font-size:14px}#auftrag.leer{color:#aab6ea}#auftrag.gut{background:#0c7a3a}#auftrag.gut b{color:#fff}#auftrag.mies{background:#4a2331}#auftrag.neu{animation:ak-neu .8s}@keyframes ak-neu{30%{background:#ff3b1d}}
 /* Karten in der Hand */
-#handkarten{position:absolute;left:0;right:0;bottom:calc(var(--ph) + 8px);display:flex;justify-content:center;transition:opacity .2s;z-index:2}.hk{display:flex;gap:6px}#hud .hk button{width:86px;min-height:54px;border-radius:8px;background:linear-gradient(160deg,#3f66f2,#16277f);color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.35),0 5px 12px rgba(3,6,24,.4);display:grid;place-items:center;align-content:center;gap:1px;padding:4px 2px;font:700 13px/1 var(--kopf);touch-action:manipulation}#hud .hk button:disabled{filter:saturate(.25) brightness(.7)}#hud .hk button:active{transform:translateY(-6px)}.hk svg{width:22px;height:22px}
-#hud.entscheidet:not(.geteilt) #handkarten,#hud.show #handkarten{opacity:0;visibility:hidden}#hud:not(.show) #funk{bottom:calc(var(--ph) + 70px)}#hud.entscheidet:not(.geteilt) #funk{opacity:0}
-.ausgespielt{position:absolute;inset:0 0 var(--ph) 0;display:grid;place-items:center;pointer-events:none;z-index:4}.ausgespielt div{width:176px;padding:18px 12px 16px;border-radius:14px;background:linear-gradient(160deg,#4f78ff,#16277f);box-shadow:0 0 0 4px #fff,0 20px 50px rgba(3,6,24,.6);display:grid;justify-items:center;text-align:center;gap:6px;animation:ak-karte 1.7s cubic-bezier(.2,.9,.3,1) both}.ausgespielt svg{width:58px;height:58px}.ausgespielt b{font:italic 800 25px/1 var(--kopf)}.ausgespielt span{font:600 16px/1.15 var(--kopf)}
-@keyframes ak-karte{0%{transform:translateY(60vh) rotate(-24deg) scale(.5)}22%{transform:rotate(3deg) scale(1.08)}30%,78%{transform:none;opacity:1}100%{transform:scale(1.35);opacity:0}}
+#hud:not(.show) #funk{bottom:calc(var(--ph) + 14px)}#hud.entscheidet:not(.geteilt) #funk{opacity:0}
 /* Zu zweit am selben Gerät: hoch = oben und unten, sonst links und rechts */
 #hud.geteilt #fotoK{display:none}.pult.sp1,.pult.sp2{border-color:var(--sp)}
 #hud.geteilt::after{content:'';position:absolute;left:0;right:0;top:0;bottom:var(--ph);background:linear-gradient(#0a1663,#0a1663) center/6px 100% no-repeat;z-index:1}#hud.geteilt.hoch::after{background-size:100% 6px}
@@ -39,17 +36,15 @@
 #hud.geteilt.hoch .ak{width:min(400px,calc(100vw - 20px));left:calc(50% - min(200px,50vw - 10px))}#hud.geteilt.hoch .ak.sp1{bottom:calc(50% + 10px)}
 #hud.geteilt .ak-box{padding-top:12px}#hud.geteilt .ak-box h3{font-size:20px;padding-top:16px}#hud.geteilt.hoch .ak-dreh{width:118px;height:118px}#hud.geteilt.hoch #stand,#hud.geteilt.hoch .ak small{display:none}#hud.geteilt.hoch .ak{padding:9px 12px 13px;bottom:8px}#hud.geteilt.hoch .ak h3{font-size:20px}#hud.geteilt.hoch .ak p{margin:2px 0 7px;font-size:15px}#hud.geteilt.hoch .ak-wahl button{min-height:48px;flex-direction:row;font-size:16px}#hud.geteilt.hoch .ak button svg{width:22px;height:22px}#hud.geteilt.hoch .sp-n{float:right;margin:0}#hud.geteilt.hoch #karte{width:92px;height:92px}#hud.geteilt.hoch .ak-bahn{margin:6px 0}
 #hud.geteilt .ak.sp1 .ak-wahl button.an{background:var(--p1);color:var(--tinte)}
-#hud.geteilt #handkarten{display:block;top:0;bottom:var(--ph)}#hud.geteilt .hk{position:absolute;bottom:8px}#hud.geteilt .hk.sp1{right:calc(50% + 12px)}#hud.geteilt .hk.sp2{right:10px}#hud.geteilt.hoch .hk.sp1{right:10px;bottom:calc(50% + 10px)}#hud.geteilt .hk button{width:66px;font-size:12px}#hud.geteilt .ak~*{pointer-events:none}
-#hud.geteilt .ausgespielt.sp1{right:50%}#hud.geteilt .ausgespielt.sp2{left:50%}#hud.geteilt.hoch .ausgespielt{left:0;right:0}#hud.geteilt.hoch .ausgespielt.sp1{bottom:calc(50% + var(--ph)/2)}#hud.geteilt.hoch .ausgespielt.sp2{top:calc((100% - var(--ph))/2)}
+#hud.geteilt .ak~*{pointer-events:none}
 #hud.geteilt #funk{bottom:auto!important;top:calc(64px + var(--ob))}
 /* Vor dem Rennen und Ergebnis */
 .zeit{grid-template-columns:1fr 1fr!important}.zeit .reif{min-height:46px;font:800 18px var(--kopf)}
 .dlg .paar label{display:grid;gap:4px;font:700 15px var(--kopf)}.dlg .paar input{border-color:var(--sp);border-width:3px}.dlg .block.sp1,.dlg .block.sp2{border-left:5px solid var(--sp)}
-.deck{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.deck button{display:grid;justify-items:center;align-content:start;gap:3px;padding:10px 5px;border-radius:9px;background:rgba(255,255,255,.08);color:#fff;text-align:center;border:2px solid transparent;touch-action:manipulation}.deck button.an{background:linear-gradient(160deg,#3f66f2,#16277f);border-color:var(--cyan)}.deck svg{width:30px;height:30px}.deck b{font:800 16px/1.05 var(--kopf)}.deck small{font:500 12.5px/1.2 Saira,sans-serif;color:#cfd8ff}
 .cta.fest{position:sticky;bottom:0;z-index:2}
 .zweier{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center}.zweier div{background:var(--sp);color:var(--tinte);border-radius:9px;padding:8px}.zweier b{display:block;font:italic 800 40px/1 var(--kopf)}.zweier small{font-size:14px}.zweier strong{font:italic 800 22px/1.05 var(--kopf)}
-@media(max-height:560px){.ak{padding:8px 12px 12px;bottom:6px}.ak p{margin-bottom:6px}.ak small{display:none}#hud .ak button{min-height:44px}.ak-dreh{width:118px;height:118px}#hud .ak-dreh button{inset:19px;font-size:18px}.ak-raeder{margin:4px 0}#hud .hk button{min-height:44px;width:74px}#hud:not(.show) #funk{bottom:calc(var(--ph) + 58px)}.ausgespielt div{padding:8px 10px;gap:3px}.ausgespielt svg{width:34px;height:34px}}
-@media(prefers-reduced-motion:reduce){.ak,.ausgespielt div,#auftrag.neu{animation:none}}
+@media(max-height:560px){.ak{padding:8px 12px 12px;bottom:6px}.ak p{margin-bottom:6px}.ak small{display:none}#hud .ak button{min-height:44px}.ak-dreh{width:118px;height:118px}#hud .ak-dreh button{inset:19px;font-size:18px}.ak-raeder{margin:4px 0}}
+@media(prefers-reduced-motion:reduce){#hud .ak,#auftrag.neu{animation:none}}
 
 #hud.entscheidet:not(.geteilt) :is(#wechsel,#fotoK){opacity:0;visibility:hidden}#wechsel,#fotoK{transition:opacity .2s}#hud.entscheidet:not(.geteilt) .akt .boost:not(.an){opacity:.45}
 .cta.fest{margin-bottom:-4px;box-shadow:0 4px 0 #b11f08,0 0 0 8px rgba(10,16,48,.0)}
@@ -57,7 +52,7 @@
 #funk{z-index:2}
 /* Handy quer: Bedienfeld in zwei flachen Zeilen, damit die Strecke Platz hat */
 @media(max-height:560px) and (orientation:landscape){#pulte{gap:4px 8px;padding-top:4px;padding-bottom:calc(4px + var(--un));max-width:none}#auftrag{min-height:22px;padding:1px 10px;font-size:14px}.pult{grid-template-columns:repeat(6,1fr);padding:4px 8px 6px;gap:4px 6px;align-items:center}.pult .pkopf{grid-column:span 2;min-height:36px}.pkopf .pl{font-size:26px;min-width:34px}.pkopf b{font-size:15px}.pkopf small{font-size:12px;white-space:nowrap}.pult .pkopf .r{display:none}.pult>*{grid-column:span 2;min-width:0}.pult .boxwahl{grid-column:span 4}.bk{grid-template-columns:auto 1fr auto;font-size:12px}#hud .stufen button{font-size:12.5px;padding:0;min-width:0;min-height:42px}#hud .akt button{min-height:42px;font-size:15px;padding:0;min-width:0}.akt small{font-size:11px}.akt .box small{display:none}.pkopf .live{display:none!important}#hud.entscheidet:not(.geteilt) #karte{opacity:0}#hud:not(.geteilt) .ak{left:auto;right:10px;margin:0;width:350px}
-#hud.geteilt #karte{display:none}#hud.geteilt .ak p{font-size:14px;margin:1px 0 5px}#hud.geteilt .ak h3{font-size:19px}#hud.geteilt .sp-n{float:right;margin:0}#hud.geteilt .ak-duell button{min-height:42px;flex-direction:row}#hud.geteilt .ak button svg{width:20px;height:20px}#hud.geteilt .hk button{width:62px}}
+#hud.geteilt #karte{display:none}#hud.geteilt .ak p{font-size:14px;margin:1px 0 5px}#hud.geteilt .ak h3{font-size:19px}#hud.geteilt .sp-n{float:right;margin:0}#hud.geteilt .ak-duell button{min-height:42px;flex-direction:row}#hud.geteilt .ak button svg{width:20px;height:20px}}
 .ak-lage{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 9px}.ak-lage span{background:#25337f;border-radius:5px;padding:3px 8px;font:700 15px/1.15 var(--kopf);color:#fff}
 #hud .ak-duell .ak-wahl{gap:6px}#hud .ak-duell .ak-wahl button{font-size:16px;padding:8px 2px}#hud.geteilt.hoch .ak-duell .ak-wahl button{flex-direction:column;font-size:14px;min-height:46px;padding:4px 1px;gap:1px}#hud.geteilt.hoch .ak-lage{margin:3px 0 6px;gap:4px}#hud.geteilt.hoch .ak-lage span{font-size:13px;padding:2px 6px}
 @media(max-height:560px){.ak-lage{margin:3px 0 6px;gap:4px}.ak-lage span{font-size:13px;padding:2px 6px}#hud .ak-duell .ak-wahl button{font-size:14px;min-height:42px;padding:4px 1px}#hud .ak-duell .ak-wahl svg{width:20px;height:20px}}
@@ -138,7 +133,6 @@
 .f-v{display:inline-block;min-width:1.05em;text-align:right}
 #film .f-weg{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);min-height:44px;padding:0 10px;background:none;color:#fff;font:700 16px/1 var(--kopf)}
 #film.zu{opacity:0;transition:opacity .24s;pointer-events:none}
-#hud.geteilt.entscheidet .hk{opacity:0;pointer-events:none}
 /* Linkskurve: Zeichen für innen, außen und antäuschen spiegeln */
 #hud .ak-wahl.links :is([data-ak=innen],[data-ak=aussen],[data-ak=finte]) svg{transform:scaleX(-1)}
 /* Wiederholung nach dem Rennen */
@@ -147,7 +141,7 @@
 @keyframes w-wisch{from{transform:translateX(-22%) skewX(-14deg)}to{transform:translateX(-135%) skewX(-14deg)}}
 
 /* Tank: Knopf mit Füllstand, darüber klappt das Fenster mit der Reichweite auf */
-.pult{position:relative}.rt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.rt .bk{grid-template-columns:1fr auto;gap:4px 6px}.rt .bk div{grid-area:2/1/3/3}
+.pult{position:relative}.rt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.rt .bk{grid-template-columns:1fr auto;gap:4px 3px}.rt .bk div{grid-area:2/1/3/3}
 #hud .tank{display:flex;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:0 9px;border-radius:7px;background:#fff;color:var(--tinte);font:800 16px/1 var(--kopf);white-space:nowrap;font-variant-numeric:tabular-nums}.tank svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#hud .tank.knapp{background:#ffcf1a}#hud .tank.leer{background:#d5180c;color:#fff}#hud .tank:disabled{opacity:.5}
 .tankf{position:absolute;left:-2px;right:-2px;bottom:-2px;min-height:calc(100% + 4px);z-index:3;display:grid;gap:4px;align-content:space-between;padding:6px 8px;border-radius:8px;background:#0b1440;border:2px solid #fff;color:#fff;animation:tank-auf .18s ease-out;transform-origin:70% 30%}@keyframes tank-auf{from{opacity:0;transform:scale(.92)}}
 .tk{display:flex;justify-content:space-between;align-items:center;gap:6px}.tk b{font:italic 800 24px/1 var(--kopf)}#hud .tk button{width:42px;height:40px;min-height:0;padding:0;border-radius:6px;background:rgba(255,255,255,.16);font-size:17px}.tankf p{margin:0;font:600 15px/1.2 var(--kopf)}.trat{min-height:2.4em}.tw b::after{content:' Runden'}
@@ -156,3 +150,18 @@
 @media(max-height:560px) and (orientation:landscape){#hud .tank{min-height:32px}.pult .rt{gap:6px}.tw b::after{content:none}}
 @media(prefers-reduced-motion:reduce){.tankf{animation:none}}
 @media(max-width:385px){.rt{gap:6px}.rt .bk{font-size:13px;column-gap:3px;letter-spacing:-.01em}#hud .tank{padding:0 6px;gap:3px;font-size:14px}.tank svg{width:16px;height:16px}}
+
+/* Boxentor: Ladebild vor dem Rennen, rollt danach hoch */
+#laden.tor{background:none;overflow:hidden;transition:none}.tor .t-blatt{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:0;background:repeating-linear-gradient(rgba(255,255,255,.16) 0 2px,rgba(255,255,255,.05) 2px 12px,rgba(0,0,0,.18) 40px,rgba(0,0,0,.42) 44px 46px),linear-gradient(100deg,color-mix(in srgb,var(--f1) 88%,#000),var(--f1) 45%,color-mix(in srgb,var(--f1) 70%,#000));will-change:transform}#laden.tor>.t-blatt{width:100%;justify-items:stretch;text-align:center}
+.t-nr{font:italic 800 min(52vw,44vh)/.8 var(--kopf);color:#fff;text-shadow:0 .03em 0 rgba(0,0,0,.35)}.t-name{justify-self:center;margin-top:24px;padding:9px 20px 7px;background:#0a1030;color:#fff;font:800 clamp(20px,5.4vw,34px)/1 var(--kopf);border-radius:4px}
+.t-kante{position:absolute;left:0;right:0;bottom:0;height:34px;background:repeating-linear-gradient(-45deg,#ffcf1a 0 22px,#14161c 22px 44px);border-top:4px solid #14161c}.t-info{position:absolute;left:0;right:0;top:calc(20px + env(safe-area-inset-top,0px));display:grid;justify-items:center;gap:3px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6)}#laden .t-info h1{font:italic 800 clamp(30px,8vw,54px)/1 var(--kopf);margin:0}#laden .t-info small{font:700 17px var(--kopf);color:#fff}
+.t-stand{position:absolute;left:0;right:0;bottom:62px;display:grid;justify-items:center;gap:9px}.t-leds{display:flex;gap:7px;padding:9px 12px;border-radius:8px;background:#0a0d1c}.t-leds i{width:16px;height:10px;border-radius:2px;background:#2a3050;transition:background .2s}.t-leds i.an{background:#ffb02e}.t-leds.fertig i{background:#35d567}.t-stand p{margin:0;font:700 18px/1 var(--kopf);color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.7)}
+#laden.tor.auf{pointer-events:none}.tor.auf .t-blatt{transform:translateY(-103%);transition:transform 1.15s cubic-bezier(.55,.05,.3,1)}
+/* Startampel */
+#start{position:absolute;left:0;right:0;bottom:calc(var(--ph) + 12px);display:grid;justify-items:center;gap:9px;z-index:6;pointer-events:none;animation:st-rein .3s ease-out both}@keyframes st-rein{from{transform:translateY(24px);opacity:0}}#hud.geteilt:not(.hoch) .st-k{width:100%;padding:0 12px;gap:24px}#hud.geteilt.film::after{display:none}#start.weg{opacity:0;transition:opacity .3s}
+.st-l{display:flex;gap:9px;padding:10px 14px;border-radius:12px;background:#0a0d1c}.st-l i{width:clamp(26px,8.4vw,42px);aspect-ratio:1;border-radius:50%;background:#242a42;box-shadow:inset 0 3px 6px rgba(0,0,0,.5)}.st-l i.an{background:#f0301c}.st-l.los i{background:#2bd165}
+.st-k{display:flex;gap:10px;width:min(430px,calc(100vw - 24px))}#hud #start button{flex:1;min-height:66px;border-radius:12px;background:#3a4264;color:#fff;font:italic 800 28px/1 var(--kopf);pointer-events:auto;touch-action:none;border:3px solid var(--sp,#fff);user-select:none;-webkit-user-select:none}#start button small{display:block;font:700 14px/1.2 var(--kopf);margin-top:3px}#hud #start.gruen button:not(.fertig){background:#2bd165;color:#04210e}#hud #start button.gut{background:#fff;color:#0c1440}#hud #start button.frueh{background:#d5180c;color:#fff}
+#hud.start #funk{display:none}
+@media(max-height:560px){#start{gap:5px}.st-l{padding:6px 10px}.st-l i{width:24px}#hud #start button{min-height:48px;font-size:22px}}
+@media(prefers-reduced-motion:reduce){.tor.auf .t-blatt{transition-duration:.01s}#start{animation:none}}
+@media(max-width:430px) and (orientation:portrait){#hud:not(.geteilt) .tank svg{display:none}}

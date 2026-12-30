@@ -81,7 +81,7 @@ const Szenen=(()=>{
     const zahl=r.autos.map(c=>[ort(c),c]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]),voll=r.autos.reduce((n,c)=>n+(c.zustand==='box'),0),max=[[3,7],[2,5],[1,3]][st]; let rang=0;
     for(const c of zahl){ const g=v.autos.get(c.fahrer.nr); if(g.radAb){g.raeder.forEach(q=>q.w.visible=true);g.radAb=false;} const imStopp=c.zustand==='box'&&c.boxPos!=null, d=imStopp?c.boxPos:platz(S,r,c);
       v.punkt(d,I*15.6,p); if(c.zustand==='aus'||p.distanceTo(v.cp)>weitG)continue; const ry=Math.atan2(p.tx,p.tz),f=c.fahrer; L.basis(p,ry); const K=kleid(v,f,'crew',c.wer==='ich'?1024:512);
-      if(!imStopp){ if(st<2&&voll<4&&p.distanceTo(v.cp)*Math.tan(v.cam.fov/114.6)*2.1<42)for(const k of [0,1])L.person(-I*(1.75+.25*((c.i+k)%2)),0,k*1.1-.6,I*PI/2+(c.i%3-1)*.25,{...steht(c.i*3+k,t),id:f.nr+'w'+k,farben:K}); continue; }
+      if(!imStopp){ if(st<2&&voll<4&&p.distanceTo(v.cp)*Math.tan(v.cam.fov/114.6)*2.1<42)for(const k of [0,1])L.person(-I*(1.75+.25*((c.i+k)%2)),0,v.auszug===c?k*4.2-2.1:k*1.1-.6,I*PI/2+(c.i%3-1)*.25,{...steht(c.i*3+k,t),id:f.nr+'w'+k,farben:K}); continue; }
       const P=stand(S,c,g.T); if(P>=1)g.nach=(g.nach||0)+(v.zweit?0:dt);else {g.nach=0;g.altR=c.reifen;g.neuR=c.box||c.reifen;} g.altR??=c.reifen;g.neuR??=c.reifen;
       L.voll=c.wer==='ich'||rang<max[0]?2:rang<max[1]?1:0; L.eigen=c.wer==='ich'; rang++; stopp(L,g,f.nr,P,I,t,K); L.voll=2;L.eigen=true;
     }
