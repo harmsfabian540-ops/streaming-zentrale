@@ -160,6 +160,5 @@ const Geschichten=K=>{ const {esc,zahl,clamp,ton,F}=K,st=()=>K.st(),TE=K.TE,Z=()
     if(m.k==='pokal'&&s.pokale.length){ const n=Math.min(15,s.pokale.length); if(v==='ehre'){s.ehre=pid(s.pokale[pokalAn]);K.speichern();ton('sieg');m.r.ehre(pokalAn);}else{pokalAn=(pokalAn+(v==='vor'?n-1:1))%n;ton('wisch');m.r.zeig(pokalAn);} PULT().innerHTML=pokalHtml(); return; }
     if(entw&&m.k==='fans'&&/^(m|c)\d$|^druck$|^zurueck$/.test(v)){ if(v==='zurueck'||v==='druck'){ let z=''; if(v==='druck'){s.trikot={...entw};if(!bestes('shirt')){(s.raumBest??={}).shirt={r:s.rennen_k,v:1};z=marken(wirke({fans:2}));}K.speichern();ton('sieg');} m.r.entwurf(s.trikot||{m:0,c:0},0);entw=null;PULT().innerHTML=(z?`<div class="sp-kopf"><b>Ab in den Verkauf!</b></div>${z}`:'')+raumHtml('fans');return; } entw[v[0]]=+v[1];ton('box');m.r.entwurf(entw,2);PULT().innerHTML=shirtHtml();return; }
     if(v==='zurueck'){PULT().innerHTML=raumHtml(m.k);return;} m.r.tipp?.(v); }
-  const zentraleKarte=()=>`<button class="z-karte" data-a="zentrale3d"><div><b>Teamzentrale</b><span>Rundgang in 3D: ansehen, reingehen, ausbauen</span></div><em>${Object.values(st().zentrale).reduce((a,b)=>a+b,0)} / 60</em></button>`;
-  return {entwNeu,zone,spiel,tipp,wahl,frage,antworte,nachRennen,oeffne,terminHtml,gelaende,baue,rein,zentraleKarte,setOrt:k=>{ort=k;Z().waehle(k);},G,FR,wirke,naechste,INFO,stufen};
+  return {entwNeu,zone,spiel,tipp,wahl,frage,antworte,nachRennen,oeffne,terminHtml,gelaende,baue,rein,setOrt:k=>{ort=k;Z().waehle(k);},G,FR,wirke,naechste,INFO,stufen};
 };
