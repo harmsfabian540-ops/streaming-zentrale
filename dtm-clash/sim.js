@@ -172,7 +172,7 @@ const Sim = (() => {
         for(let k=0;k<lauf.length;k++){const o=lauf[k];if(o===c||o.zustand==='box')continue;const g=Math.abs(nah(o,c));if(g>c.lang+1.2)continue;const q=c.lat-o.lat;if(Math.abs(q)<1.7)continue;latZ=q>0?Math.max(latZ,Math.min(4.9,o.lat+2.35)):Math.min(latZ,Math.max(-4.9,o.lat-2.35));}
         { const k=S.K[i],m=.36/Math.max(.02,Math.abs(k)); if(k*latZ>0) latZ=clamp(latZ,-m,m); } // in Haarnadeln nicht zu weit innen
         const rel=((c.d%S.L)+S.L)%S.L;
-        if(c.box&&rel>S.L*(1-S.box)-26&&rel<S.L*(1-S.box*.75)&&c.runde>=1&&c.runde<S.runden&&!c.ziel){ c.zustand='box'; c.gehalten=false; c.ueber=null; c.bogen=0; c.latEin=c.lat; c.boxPos=-S.L*S.box*.72+c.i*S.L*S.box*1.6/r.autos.length; c.standzeit=clamp(9.4-.035*c.auto.box+c.schaden*6+(c.wer==='ich'?0:rnd(-.4,.7)+(Math.random()<.04?3:0)),5.5,18); c.standT=c.standzeit/S.skala; meldung(r,'einfahrt',c); }
+        if(c.box&&rel>S.L*(1-S.box)-26&&rel<S.L*(1-S.box*.75)&&c.runde>=1&&c.runde<S.runden&&!c.ziel){ c.zustand='box'; c.gehalten=false; c.ueber=null; c.bogen=0; c.latEin=c.lat; c.boxPos=-S.L*S.box*.72+c.i*S.L*S.box*1.6/r.autos.length; c.standzeit=clamp(9.4-.035*c.auto.box+c.schaden*6+(c.wer==='ich'?0:rnd(-.4,.7)+(Math.random()<.04?3:0)),4.6,18); c.standT=c.standzeit/S.skala; meldung(r,'einfahrt',c); }
       }
       const beschl=v>c.v?(c.zustand==='box'?14:16):c.fehlerT>0||c.stossT>0?26:c.zustand==='box'&&!c.gehalten&&c.v>10?30:45; c.v+=clamp(v-c.v,-beschl*dt,beschl*dt); if(c.v<0)c.v=0;
       const quer=c.zustand==='box'||Math.abs(c.lat)>6?15:c.ueber?5.5:4.2; c.d0=c.d; c.d+=c.v*dt; { const box=c.zustand==='box'||Math.abs(c.lat)>6,ziel=clamp((latZ-c.lat)*(box?9:2.6),-quer,quer),m=(box?90:c.ueber?13:9)*dt; c.latV+=clamp(ziel-c.latV,-m,m); c.lat+=c.latV*dt; }

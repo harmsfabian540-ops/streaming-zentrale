@@ -99,6 +99,30 @@ const SERIEN = [
   ['Rookie-Test',0,0,150,21,38,[2,4]],['Clubsport',50,100,350,28,43,[0,2]],['Trophy',130,250,800,35,47,[3,4]],['GT-Pokal',240,500,1500,43,53,[1,5]],
   ['Junior-Team',380,900,2600,52,59,[6,0]],['Kundenteam',560,1500,4300,62,66,[3,7]],['Werksteam',780,2500,7000,73,74,[5,1]],['DTM-Elite',1050,4000,11000,85,82,[7,3,6]],
 ].map((a,i)=>({nr:i+1,name:a[0],flaggen:a[1],einsatz:a[2],gewinn:a[3],auto:a[4],fahrer:a[5],strecken:a[6]}));
+// Boxenteam: alle erfunden. [Name, Seltenheit, [Heben, Räder, Freigabe], Lieblingsplatz, Spruch, Aussehen]. Neue immer hinten anhängen
+// Aussehen: Kopfform aus Koepfe.LEUTE, dazu Haut, Haare, Größe und Brille
+const PLAETZE = [['heber','Wagenheber',0],['vl','Vorne links',1],['vr','Vorne rechts',1],['hl','Hinten links',1],['hr','Hinten rechts',1],['frei','Freigabe',2]];
+const KANN = ['Heben','Räder','Freigabe'];
+const BOXE = [
+  ['Ole Krummbiegel',0,[38,22,20],'heber','Hebt alles, auch seine Laune.',['b1',{}]],
+  ['Rieke Dombrowe',0,[20,36,24],'vl','Hat mal ein Rad verkehrt herum montiert. Nur einmal.',['b2',{}]],
+  ['Tamo Aslanbek',0,[22,35,22],'vr','Pfeift bei der Arbeit. Immer dasselbe Lied.',['b3',{}]],
+  ['Jette Overkamp',0,[18,34,28],'hl','Zählt laut mit. Meistens richtig.',['berta',{haut:'#ecc3a4',haar:'#c79a4b',auge:'#4a7a94'}]],
+  ['Kuno Pfannkuch',0,[30,33,16],'hr','Kommt wegen der Brötchen, bleibt wegen der Reifen.',['r1',{haut:'#dba884',haar:'#6b4526',gr:1.05,auge:'#5a7488',lippe:'#a8655a'}]],
+  ['Merle Sandvoss',0,[16,24,38],'frei','Schaut dreimal hin. Dann noch einmal.',['r2',{haar:'#3a241a'}]],
+  ['Bodo Eisenhaupt',1,[48,30,22],'heber','War früher Möbelpacker. Klaviere, vierter Stock.',['udo',{haar:'#8a8d92',gr:1.06}]],
+  ['Nele Quandtmeier',1,[24,47,30],'hr','Trainiert mit Eieruhr.',['ohlsen',{haar:'#e2c06e',brille:'#1c1e26'}]],
+  ['Fritjof Lammersen',1,[28,46,26],'vl','Spricht mit den Radmuttern. Sie hören zu.',['mika',{haar:'#b5652e',auge:'#4d8a5c'}]],
+  ['Zora Blitzinger',2,[30,57,38],'vr','Kein Rad hält sie länger als zwei Sekunden auf.',['tessa',{}]],
+  ['Gero Stemmhagen',2,[58,40,26],'heber','Frühstückt sechs Eier und einen Wagenheber.',['r1',{gr:1.09}]],
+  ['Ayla Wachsmut',2,[26,36,57],'frei','Sieht ein Auto kommen, bevor man es hört.',['b2',{haut:'#c98f6a',haar:'#1c1512',auge:'#3a2414'}]],
+  ['Magnus Drehmoor',3,[42,67,36],'hl','Sein Schlagschrauber hat einen Namen: Brigitte.',['b3',{haut:'#e6b591',haar:'#d1a453',auge:'#3f78a8',lippe:'#b06a5e',gr:1.06}]],
+  ['Pia Funkenflug',3,[34,68,44],'vl','Wechselt Räder schneller als ihre Meinung.',['r2',{haar:'#c8321e'}]],
+  ['Lasse Adlerblick',3,[34,44,68],'frei','Blinzelt nur in der Winterpause.',['mika',{haut:'#8d5a3c',haar:'#14100d',auge:'#2a1a10',lippe:'#8a4a42'}]],
+  ['Wanda Wuchtig',4,[80,56,44],'heber','Hat das Auto einmal ohne Heber angehoben. Aus Versehen.',['berta',{haut:'#8a5638',haar:'#15110e',auge:'#2a1a10',gr:1.08,lippe:'#8f4640'}]],
+  ['Bente Carstorf',4,[46,80,54],'vr','Fertig, bevor das Auto steht. Fast.',['ohlsen',{haar:'#f0ead8',brille:'#d4a017'}]],
+  ['Der alte Hinnerk',5,[70,92,72],'hr','Niemand weiß, wie alt er ist. Alle wissen, wie schnell.',['udo',{haar:'#f4f5f7',brille:'#c9a227',gr:1.02}]],
+].map((a,i) => ({id:'b'+i,name:a[0],selten:a[1],w:a[2],lieb:a[3],text:a[4],kopf:a[5]}));
 const KISTEN = {
   bronze:{name:'Boxen-Kiste',zeit:180,karten:9,stapel:3,muenzen:[80,160],credits:[1,3],chance:[.6,.26,.1,.032,.007,.001],fahrer:[.62,.33,.045,.005],lack:.03,preis:30},
   silber:{name:'Podium-Kiste',zeit:1800,karten:22,stapel:4,muenzen:[250,450],credits:[3,7],chance:[.42,.3,.17,.08,.025,.005],fahrer:[.45,.4,.13,.02],lack:.1,preis:90},
@@ -107,4 +131,4 @@ const KISTEN = {
 const PUNKTE = [25,20,16,13,11,10,9,8,7,6,5,4,3,2,1], QUALI_PUNKTE = [3,2,1];
 // Eigene Bilder: Datei in bilder/ legen und hier mit Startnummer eintragen, z. B. fahrer:{17:'bilder/fahrer-17.png'}
 const BILDER = {autos:{}, fahrer:{}, strecken:{}};
-if (typeof module !== 'undefined') module.exports = {SELTEN,FAHRER,ARTEN,artVon,TALENTE,TEILE,STRECKEN,SERIEN,KISTEN,PUNKTE};
+if (typeof module !== 'undefined') module.exports = {BOXE,PLAETZE,SELTEN,FAHRER,ARTEN,artVon,TALENTE,TEILE,STRECKEN,SERIEN,KISTEN,PUNKTE};

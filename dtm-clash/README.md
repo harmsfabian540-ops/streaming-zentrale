@@ -115,6 +115,8 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 - `index.html` lädt alle Dateien mit `?v=…`. Die Zahl bei jeder Änderung erhöhen, sonst mischt der Browser alte und neue Dateien
 - `raeume.js`, `raeume.css`: Akademie (Simulatoren, Modellrennbahn, Ampelduell), Fanshop (Kasse als Aufgabe) und Entwicklungszentrum (Motor, Windkanal, Reifen; Ausbau über `karriere.js`). Münzen aus den Aufgaben gibt es einmal je Rennen (`st.raumLohn`)
 - `raumspiele.js`: Haupthalle, Boxencrew, Fitnessraum und Pokalmuseum mit je einer Aufgabe. Belohnungen (`LOHN`, bester Versuch je Rennen) stehen in `geschichten.js`
+- `werkbank.js`, `werkbank.css`: Werkstattseite. Übersicht mit Scanner (`werk.js`, Bereich `alles`), Regal mit sechs 3D-Teilen (`Werk.modell`), Wischen, Einbauen am Auto
+- `boxenteam.js`: Boxenteam mit 18 erfundenen Leuten (`BOXE` in `data.js`), Karten aus Kisten, Aufstellung per Tippen oder Ziehen, Probelauf. Wirkung auf die Standzeit in `plus()` und `zeit()`
 - `rennkarte.js`: Streckenkarte im Rennen, gekippt mit Seitenwand. Antippen wechselt zwischen ganzer Strecke und Mitfahren
 - `ergebnis.js`, `ergebnis.css`: Rangliste im Rennen, Anzeige für die schnellste Runde, Zieleinlauf und Ergebnisseite
 - `pass.js`: Belohnungspass als Leiste
