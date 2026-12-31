@@ -127,7 +127,7 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 - `boxenplatz.js`: Umgebung der Boxenteam-Seite (Garage, Nachbarboxen, bemalter Boden, Ampel), wird von `boxenteam.js` aufgerufen
 - `kalender.js`, `kalender.css`: Karriere-Kalender auf der Startseite: Tage laufen lassen, zwei Trainingstage je Woche, Zwischenfälle, Abfahrt, Rennwochenende (feste Folgen, kein Zufall)
 - `vorfaelle.js`: 39 Zwischenfälle rund um Team und Auto mit festen Folgen, dazu die Bühnenbilder auf der Startseite
-- `streckentisch.js`: fliegende 3D-Streckeninsel vor dem Rennen mit Feld, Wetter und Testrunde (Bedienung in `vorstart.js`)
+- `streckentisch.js`: Strecke in klein vor dem Rennen, Gelände im Stil der Karrierekarte, echte Rennautos aus `autoCache`, Wetter und Testrunde (Bedienung in `vorstart.js`)
 - `testtag.js`: Trainingstag mit Start, Slalom und Vollbremsung, selbst fahren oder simulieren, dazu die Trainingsstufen der Fahrer
 - `klang.js`, `klang.css`: berechnete Motorklänge je Marke, Lautstärke, drei eigene Musikstücke fürs Menü
 - `ausbau.js`, `ausbau.css`: Seite Teamzentrale mit sechs Gebäuden als 3D-Modell, je zehn Ausbauten (5 und 10 groß), Preise, Wirkung und Umrechnung alter Spielstände
