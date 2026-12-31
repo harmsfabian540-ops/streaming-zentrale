@@ -131,3 +131,7 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 - `testtag.js`: Trainingstag mit Start, Slalom und Vollbremsung, selbst fahren oder simulieren, dazu die Trainingsstufen der Fahrer
 - `klang.js`, `klang.css`: berechnete Motorklänge je Marke, Lautstärke, drei eigene Musikstücke fürs Menü
 - `ausbau.js`, `ausbau.css`: Seite Teamzentrale mit sechs Gebäuden als 3D-Modell, je zehn Ausbauten (5 und 10 groß), Preise, Wirkung und Umrechnung alter Spielstände
+- `halle.js`: gemeinsame 3D-Halle mit Leinwand für Fahrerlager, Tabelle, Legenden, Entwicklung, Nachrichten, Galerie und Talente (`raum`, `text`, `kamera`)
+- `ladenbau.js`, `laden.css`: Laden als 3D-Raum mit Kisten auf Podesten. `fahrerlager.js`: Fahrer- und Nachwuchsseite
+- `schau.js`, `schau.css`: Tabelle, Legenden, Entwicklung, Nachrichten und Galerie. Zeigt nur an, die Regeln stehen in `game.js` und `karriere.js`
+- `talente.js`, `talente.css`: Talentbaum je Fahrer (`st.tal[nr]`: Fahrstil `s`, Stufen `t`, ausgegeben `a`, Zusatzpunkte `x`). Punkte zählen aus Rennen, Podien und Fahrerstufe. Die Wirkung steht in `sim.js` (`tl`), `quali.js` und `aktion.js` und ist nie zufällig

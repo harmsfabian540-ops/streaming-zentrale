@@ -43,11 +43,13 @@ const Sim = (() => {
     else for(let i=0;i<n;i++) a.push(0);
     return a;
   }
+  // Talente der eigenen Fahrer (talente.js): Stufe 0 bis 3, Gegner haben keine
+  const tl=(c,k)=>c.tal?.[k]||0;
   function neu(S, startfeld, plan, wx) {
     const r={S,t:0,sc:0,gruen:false,startT:-4,ende:false,ereignisse:[],wx,regen:wx[0]};
     r.autos=startfeld.map((e,i)=>{
       const p=e.wer==='ich'?plan[e.fahrer.nr]:null, reifen=p?.reifen||(wx[0]>.45?'regen':['soft','soft','medium','medium','hard'][Math.floor(rnd(5))]);
-      const c={art:e.fahrer.art,...e,i,d:-14-Math.floor(i/2)*9-(i%2)*2,lat:i%2?2.4:-2.4,v:20,reifen,wear:0,sprit:100,tempo:1,motor:1,boost:S.runden>10?5:3,latV:0,boostT:0,stopps:0,box:null,zustand:'renn',runde:0,letzte:0,beste:0,rundeStart:0,laune:0,fehlerT:0,ueber:null,ueberT:0,versuch:rnd(1),platz:i+1,start:i+1,ziel:0,strafe:0,schaden:0,stossT:0,auto_:e.wer!=='ich'};
+      const c={art:e.fahrer.art,...e,i,d:-14-Math.floor(i/2)*9-(i%2)*2,lat:i%2?2.4:-2.4,v:20,reifen,wear:0,sprit:100,tempo:1,motor:1,boost:S.runden>10?5:3,latV:0,boostT:0,stopps:0,box:null,zustand:'renn',runde:0,letzte:0,beste:0,rundeStart:0,laune:0,fehlerT:0,ueber:null,ueberT:0,versuch:rnd(1),platz:i+1,start:i+1,ziel:0,strafe:0,schaden:0,stossT:0,auto_:e.wer!=='ich'}; c.boost+=tl(c,'feuer');
       c.plan = reifen==='soft'?Math.round(S.runden*rnd(.38,.55)):reifen==='medium'?Math.round(S.runden*rnd(.45,.68)):Math.round(S.runden*rnd(.55,.78)); c.zoegern=Math.floor(rnd(0,2.4)); return c; });
     return r;
   }
@@ -57,7 +59,7 @@ const Sim = (() => {
     let f=1+.00042*(a.leistung*g+a.grip*(1-g)*.6+a.aero*(.4+.0*g)*(1-g*.5))+.00036*(c.werte[2]*.6+c.werte[0]*.4);
     f+=R.grip+c.laune-.035*c.wear*c.wear-(c.wear>.8?(c.wear-.8)*.35:0);
     f+=(c.tempo-1)*.012+(c.motor-1)*.01-c.sprit*.00008;
-    if(c.reifen==='regen') f-=.055*(1-w)+.02; else f-=.15*w; f-=.05*w*(1-c.werte[5]/140);
+    if(c.reifen==='regen') f-=.055*(1-w)+.02; else f-=.15*w*(tl(c,'eis')?.5:1); f+=.0026*tl(c,'linie')*(1-g)+.006*w*tl(c,'nass')+(c.platz>c.start?.0026*tl(c,'aufhol'):0); f-=.05*w*(1-c.werte[5]/140);
     if(c.art==='regen')f+=.01*w; if(c.art==='wild'&&c.tempo===2)f+=.003; if(c.sprit<=0) f-=.14; f-=c.schaden*.03; if(c.boostT>0) f+=.04*(c.boostK||1); if(c.windT>0) f+=.03; if(c.siegT>0) f+=.05; if(c.opferT>0) f-=.045; if(c.fehlerT>0) f*=.5; return f;
   }
   function kiDenken(r,c) {
@@ -91,16 +93,17 @@ const Sim = (() => {
     const S=r.S; c.runde++;
     if(c.runde>1&&c.rundeStart!=null){ c.letzte=(r.t-c.rundeStart)*S.skala; if(!c.beste||c.letzte<c.beste)c.beste=c.letzte; if(!r.show&&c.letzte<(r.besteR||1e9)-.0005){r.besteR=c.letzte;if(c.runde>3)meldung(r,'schnell',c,c.letzte);} } c.rundeStart=r.t;
     if(c.runde>S.runden){ c.ziel=r.t; meldung(r,'ziel',c); return; }
-    c.laune=rnd(-1,1)*(.009-.00006*c.werte[2]); neueLuft(r,c);
+    c.laune=rnd(-1,1)*(.009-.00006*c.werte[2])*(1-.25*tl(c,'rhyth'))+.0011*tl(c,'rhyth'); neueLuft(r,c);
     if(c.zustand==='renn'&&r.gruen&&c.runde>1&&!still(r)&&!r.show&&!c.ausBei) {
       const je=Math.min(1,8/S.runden), p=(c.art==='uhr'?.5:c.art==='wild'?1.4:1)*(.008+(100-c.werte[2])*.0003)+(c.tempo===2?.015:0)+(c.wear>.85?.07:0)+(r.regen>.4&&c.reifen!=='regen'?.09:0);
       const defekt=.0004+Math.max(0,100-c.auto.zuv)*.00003+(c.motor===2?.0012:0);
       const mein=c.wer==='ich'; if(mein){ // Belastung sammelt sich an, bei 1 passiert es. Vorher warnt der Funk
-        const r0=c.risiko||0,h0=c.hitze||0; c.risiko=Math.max(0,r0+(c.tempo===0?-.25:0)+Math.max(0,p*je-.009)/.14); c.hitze=Math.max(0,h0+(c.motor===2?.11+Math.max(0,70-c.auto.zuv)*.0012:c.motor===1?-.06:-.2));
+        const r0=c.risiko||0,h0=c.hitze||0; c.risiko=Math.max(0,r0+(c.tempo===0?-.25:0)+Math.max(0,p*je-.009)/.14*(1-.15*tl(c,'fehler'))); c.hitze=Math.max(0,h0+(c.motor===2?(.11+Math.max(0,70-c.auto.zuv)*.0012)*(1-.15*tl(c,'ruhe')):c.motor===1?-.06:-.2));
         if(c.risiko>=.6&&r0<.6)meldung(r,'warnR',c); if(c.hitze>=.6&&h0<.6)meldung(r,'warnM',c); }
       if((mein?c.hitze>=1:Math.random()<defekt*je)&&c.runde<S.runden) { c.ausBei=c.d+rnd(.1,.8)*S.L; }
       else if(!mein&&c.runde<S.runden&&Math.random()<.0028*je) { c.unfall=true; c.ausBei=c.d+rnd(.1,.8)*S.L; }
-      if(mein?c.risiko>=1:Math.random()<p*je) { c.risiko=0; c.fehlerT=rnd(1.2,2.4); gelb(r,c.d+45,4.5,'Dreher'); c.wear=Math.min(1,c.wear+.05); meldung(r,'fehler',c); }
+      if(mein&&c.risiko>=1&&tl(c,'uhr')&&!c.uhrWeg){ c.uhrWeg=true;c.risiko=.3;meldung(r,'uhrwerk',c); }
+      if(mein?c.risiko>=1:Math.random()<p*je) { c.risiko=0; c.fehlerT=rnd(1.2,2.4)*(1-.2*tl(c,'fang')); gelb(r,c.d+45,4.5,'Dreher'); c.wear=Math.min(1,c.wear+.05); meldung(r,'fehler',c); }
     }
     if(c.auto_) kiDenken(r,c);
   }
@@ -155,10 +158,10 @@ const Sim = (() => {
         if(c.jagt){ const o=c.jagt; c.jagtT-=dt; if(c.jagtT<=0||o.zustand!=='renn'||o.ziel||c.d>o.d+c.lang||ruhe)c.jagt=null; else { c.siegT=Math.max(c.siegT||0,1); o.opferT=Math.max(o.opferT||0,1); if(!c.ueber&&nah(o,c)<14){const s_=seite(o);if(s_){c.ueber=o;c.ueberT=4;c.seite=s_;}} } }
         if(block&&ruhe&&r.gruen){ v=Math.min(v,Math.max(0,block.v+(vorne(block,c)-c.lang-3)*.6)); c.ueber=null; }
         if(block&&r.gruen&&!ruhe) { const gap=vorne(block,c), lang=Math.max(c.lang,block.lang), ueberrundet=c.d-block.d>S.L*.5, langsam=ueberrundet||block.zustand==='aus'||block.fehlerT>0||block.ziel>0&&!c.ziel||c.v-block.v>9;
-          if(gap<26&&gap>6&&S.V[i]>48) v*=1.007;
+          if(gap<26&&gap>6&&S.V[i]>48) v*=1.007+.003*tl(c,'sog');
           if(langsam&&c.ueber!==block){ const s_=seite(block); if(s_){c.ueber=block;c.ueberT=4;c.seite=s_;} }
           if(c.ueber!==block&&gap<lang+2.6){ const adv=(c.roh-block.roh)/block.roh; c.versuch-=dt;
-            if(c.versuch<=0&&!gz){ c.versuch=1; if(!(block.schildT>0)&&(adv>0||c.boostT>0)){ const p=clamp(.13+adv*9+(c.werte[0]-block.werte[1])*.004+(c.art==='angreifer'?.04:0)-(block.art==='mauer'?.04:0)+(c.boostT>0?.36:0)-(block.boostT>0?.22:0)+(S.V[i]>48?.1:0),.03,.92);
+            if(c.versuch<=0&&!gz){ c.versuch=1; if(!(block.schildT>0)&&(adv>0||c.boostT>0)){ const p=clamp(.13+adv*9+(c.werte[0]-block.werte[1])*.004+(c.art==='angreifer'?.04:0)-(block.art==='mauer'?.04:0)+.06*(tl(c,'instinkt')-tl(block,'abwehr'))+(c.boostT>0?.36:0)-(block.boostT>0?.22:0)+(S.V[i]>48?.1:0),.03,.92);
               if(c.druckAuf!==block){c.druckAuf=block;c.druck=0;} c.druck+=p; if(c.druck>=1){ c.druck=0; const s_=seite(block); if(s_){c.ueber=block;c.ueberT=6;c.seite=s_;} } else if(adv>.004) c.wear=Math.min(1,c.wear+.002);} } }
           // Bremsen, bevor es kracht: erlaubte Geschwindigkeit aus dem freien Weg
           if(!(c.fehlerT>0)) v=Math.min(v,Math.sqrt(Math.max(0,block.v*block.v+2*20*(gap-lang-.35)))+(gap>lang+.35?.3:-.8));
@@ -172,13 +175,13 @@ const Sim = (() => {
         for(let k=0;k<lauf.length;k++){const o=lauf[k];if(o===c||o.zustand==='box')continue;const g=Math.abs(nah(o,c));if(g>c.lang+1.2)continue;const q=c.lat-o.lat;if(Math.abs(q)<1.7)continue;latZ=q>0?Math.max(latZ,Math.min(4.9,o.lat+2.35)):Math.min(latZ,Math.max(-4.9,o.lat-2.35));}
         { const k=S.K[i],m=.36/Math.max(.02,Math.abs(k)); if(k*latZ>0) latZ=clamp(latZ,-m,m); } // in Haarnadeln nicht zu weit innen
         const rel=((c.d%S.L)+S.L)%S.L;
-        if(c.box&&rel>S.L*(1-S.box)-26&&rel<S.L*(1-S.box*.75)&&c.runde>=1&&c.runde<S.runden&&!c.ziel){ c.zustand='box'; c.gehalten=false; c.ueber=null; c.bogen=0; c.latEin=c.lat; c.boxPos=-S.L*S.box*.72+c.i*S.L*S.box*1.6/r.autos.length; c.standzeit=clamp(9.4-.035*c.auto.box+c.schaden*6+(c.wer==='ich'?0:rnd(-.4,.7)+(Math.random()<.04?3:0)),4.6,18); c.standT=c.standzeit/S.skala; meldung(r,'einfahrt',c); }
+        if(c.box&&rel>S.L*(1-S.box)-26&&rel<S.L*(1-S.box*.75)&&c.runde>=1&&c.runde<S.runden&&!c.ziel){ c.zustand='box'; c.gehalten=false; c.ueber=null; c.bogen=0; c.latEin=c.lat; c.boxPos=-S.L*S.box*.72+c.i*S.L*S.box*1.6/r.autos.length; c.standzeit=clamp(9.4-.035*c.auto.box-.25*tl(c,'box')+c.schaden*6+(c.wer==='ich'?0:rnd(-.4,.7)+(Math.random()<.04?3:0)),4.6,18); c.standT=c.standzeit/S.skala; meldung(r,'einfahrt',c); }
       }
       const beschl=v>c.v?(c.zustand==='box'?14:16):c.fehlerT>0||c.stossT>0?26:c.zustand==='box'&&!c.gehalten&&c.v>10?30:45; c.v+=clamp(v-c.v,-beschl*dt,beschl*dt); if(c.v<0)c.v=0;
       const quer=c.zustand==='box'||Math.abs(c.lat)>6?15:c.ueber?5.5:4.2; c.d0=c.d; c.d+=c.v*dt; { const box=c.zustand==='box'||Math.abs(c.lat)>6,ziel=clamp((latZ-c.lat)*(box?9:2.6),-quer,quer),m=(box?90:c.ueber?13:9)*dt; c.latV+=clamp(ziel-c.latV,-m,m); c.lat+=c.latV*dt; }
       const anteil=c.v*dt/S.L*(8/S.runden), lang=still(r)?.35:1;
       if(r.gruen&&c.zustand==='renn'&&!c.ziel){
-        const R=REIFEN[c.reifen]; c.wear=Math.min(1,c.wear+R.wear*anteil*[.62,1,1.5][c.tempo]*(1.2-c.werte[3]*.004)*(1-(c.auto.schon||0))*(c.art==='sanft'?.85:c.art==='angreifer'?1.06:1)*lang*(c.reifen==='regen'?1+1.8*(1-r.regen):1-.3*r.regen));
+        const R=REIFEN[c.reifen]; c.wear=Math.min(1,c.wear+R.wear*anteil*[.62,1,1.5][c.tempo]*(1.2-c.werte[3]*.004)*(1-.06*tl(c,'reifen'))*(1-(c.auto.schon||0))*(c.art==='sanft'?.85:c.art==='angreifer'?1.06:1)*lang*(c.reifen==='regen'?1+1.8*(1-r.regen):1-.3*r.regen));
         c.sprit=Math.max(0,c.sprit-c.v*dt/S.L*verbrauch(r,c,c.motor)*lang-(c.boostT>0?dt*.35:0));
       }
       if(c.auto_&&c.boost>0&&c.boostT<=0&&r.gruen&&!still(r)&&c.zustand==='renn'&&vor&&vor.d-c.d<9&&c.runde>1&&Math.random()<dt*.05) boost(r,c);
@@ -197,7 +200,7 @@ const Sim = (() => {
   // Karosserien sind fest: Autos dürfen sich nie überdecken. Harte Treffer kosten Tempo, Reifen und Schaden.
   const BREIT=2.12;
   function treffer(r,a,b,wucht) { if(r.t-(a.trefferT||-9)<2.5||!r.gruen||r.t+r.startT<3) return; a.trefferT=b.trefferT=r.t; const s=clamp(wucht/45,.02,.3);
-    for(const [c,k] of [[a,1],[b,.7]]){ if(c.zustand!=='renn')continue; c.stossT=.7; c.schaden=Math.min(1,c.schaden+s*k); { const o=c===a?b:a,q=Math.sign(o.lat-c.lat)||1; if(c===a||Math.abs(a.d-b.d)<2.5)c.sv=q; if(c===b||Math.abs(a.d-b.d)<2.5)c.sh=q; } c.wear=Math.min(1,c.wear+.03*k); }
+    for(const [c,k] of [[a,1],[b,.7]]){ if(c.zustand!=='renn')continue; c.stossT=.7; c.schaden=Math.min(1,c.schaden+s*k*(1-.2*tl(c,'sanft'))); { const o=c===a?b:a,q=Math.sign(o.lat-c.lat)||1; if(c===a||Math.abs(a.d-b.d)<2.5)c.sv=q; if(c===b||Math.abs(a.d-b.d)<2.5)c.sh=q; } c.wear=Math.min(1,c.wear+.03*k); }
     if(wucht>7&&(a.wer==='ich'||b.wer==='ich'?wucht>10:Math.random()<.4)) b.fehlerT=Math.max(b.fehlerT,1.3); r.funken=(r.funken||[]); r.funken.push({a:a.fahrer.nr,b:b.fahrer.nr,w:wucht}); meldung(r,'kontakt',a,wucht>7?'hart':'leicht',b); }
   function trennen(r,lauf,dt) { const S=r.S;
     for(let lauf_=0;lauf_<3;lauf_++) { const Z=lauf.length; for(const c of lauf)c.rel=((c.d%S.L)+S.L)%S.L; const kr=[...lauf].sort((a,b)=>b.rel-a.rel);
@@ -214,15 +217,15 @@ const Sim = (() => {
   function lage(r,a,b){ const S=r.S,i=idx(S,a.d),w=Math.round(230/S.ds); let v0=0,j=0,m=1e9; for(let k=0;k<w;k++){const v=S.V[(i+k)%S.N];if(v<m){m=v;j=k;}} for(let k=0;k<=j;k++)v0=Math.max(v0,S.V[(i+k)%S.N]);
     let q=0; for(let k=Math.max(0,j-6);k<j+30;k++){const x=S.K[(i+k)%S.N];if(Math.abs(x)>Math.abs(q))q=x;} const ab=v0-m,art=ab>13?'hart':ab>4||m<46?'schnell':'gerade',hin=Math.sign(q)||1,o=(i+Math.round(j/2))%S.N,ta=tempoFaktor(r,a,o),tb=tempoFaktor(r,b,o),x=b.lat*hin;
     const adv=(ta-tb)/tb; return {art,hin,weit:Math.round(j*S.ds/10)*10,kmh:adv*S.V[i]*3.6,fa:a.art==='fuchs',fb:b.art==='fuchs',deckt:x>1?'innen':x<-1?'aussen':'mitte',reifen:b.wear-a.wear,abgefahren:a.wear>.6,nass:r.regen>.35,
-      plus:clamp(adv*70,-2.5,2.5)+clamp((b.wear-a.wear)*3,-1.5,1.5)+clamp((a.werte[0]-b.werte[1])*.02,-1,1)+(a.art==='angreifer'?.4:0)-(b.art==='mauer'?.6:0)+(b.wer==='ich'?(a.groll||0)*.25:0)-(a.wer==='ich'?(b.groll||0)*.25:0)}; }
+      plus:clamp(adv*70,-2.5,2.5)+clamp((b.wear-a.wear)*3,-1.5,1.5)+clamp((a.werte[0]-b.werte[1])*.02,-1,1)+(a.art==='angreifer'?.4:0)-(b.art==='mauer'?.6:0)+.3*(tl(a,'spaet')-tl(b,'abwehr'))+(b.wer==='ich'?(a.groll||0)*.25:0)-(a.wer==='ich'?(b.groll||0)*.25:0)}; }
   // Wie gut passt ein Angriff zur Lage? Über 0 reicht es, wenn der Bremspunkt stimmt
   function passt(l,zug,deckt=l.deckt){ return l.plus+(zug==='innen'?{hart:2,schnell:-.6,gerade:.2}[l.art]-(deckt==='innen'?3.5:0)-(l.nass?.5:0):zug==='aussen'?{hart:-.7,schnell:1.2,gerade:1.6}[l.art]-(deckt==='aussen'?3.5:0)+(l.nass?.8:0):{hart:1.4,schnell:.5,gerade:-1.8}[l.art]+(deckt==='mitte'?-1.8:1)-(l.abgefahren?1.2:0)+(l.fa?.7:0)-(l.fb?3:0)); }
   // Ausgang eines Duells auf die Strecke bringen: a greift an, b verteidigt, s ist die Seite von a
   function duell(r,a,b,ok,s){ if(Math.abs(b.lat+s*2.55)>4.9)s=-s; a.ueber=null;
     if(ok){ a.ueber=b;a.ueberT=11;a.seite=s;a.siegT=8;a.versuch=2;b.boostT=0;b.opferT=6;a.jagt=b;a.jagtT=16;b.versuch=6;b.ueber=null; } else { a.versuch=9;a.siegT=0;a.jagt=null;a.opferT=3.5;a.wear=Math.min(1,a.wear+.015);b.siegT=1.5; } }
   // Start: n Plätze Schwung nach guter Reaktion, bei Frühstart (-1) kommt das Auto schlechter weg
-  function starten(r,c,n){ if(n<0){c.startK=-4;c.opferT=Math.max(c.opferT||0,3-(r.t+r.startT));} else {c.startK=n;c.startN=n;c.startZ=[0,3.3,4,6][n];c.startBis=r.t+[0,7,12,18][n];} }
-  function boost(r,c,k=1,t=4.5){ if(c.boost<=0||c.boostT>0||c.zustand!=='renn'||!r.gruen||still(r)) return false; c.boost--; c.boostT=t; c.boostK=k; return true; }
+  function starten(r,c,n){ if(n<0){c.startK=-4;c.opferT=Math.max(c.opferT||0,3-(r.t+r.startT));} else {c.startK=n+.7*tl(c,'start');c.startN=n;c.startZ=[0,3.3,4,6][n];c.startBis=r.t+[0,7,12,18][n];} }
+  function boost(r,c,k=1,t=4.5){ if(c.boost<=0||c.boostT>0||c.zustand!=='renn'||!r.gruen||still(r)) return false; c.boost--; c.boostT=t+.6*tl(c,'boost'); c.boostK=k; return true; }
   function ergebnis(r) {
     const S=r.S; for(const c of r.autos){ c.gesamt=c.zustand==='aus'?1e9-c.d:((c.ziel||r.t+(S.runden*S.L-c.d)/(S.L/S.rundenzeit))-0)*S.skala; if(c.zustand!=='aus'){c.strafe=(c.stopps?0:30)+(c.extra||0);c.gesamt+=c.strafe;} }
     const l=[...r.autos].sort((a,b)=>a.gesamt-b.gesamt); l.forEach((c,i)=>c.endplatz=i+1); return l;
@@ -230,7 +233,7 @@ const Sim = (() => {
   // Abstand in Rennsekunden
   const abstand=(r,a,b)=>(a.ziel&&b.ziel?b.ziel-a.ziel:Math.max(0,(a.d-b.d)/(r.S.L/r.S.rundenzeit)))*r.S.skala;
   // Sprit in Prozent je Runde. Dieselbe Zahl nutzt das Tankfenster, damit die Anzeige stimmt
-  function verbrauch(r,c,motor){ return 89/r.S.runden*[.74,1,1.3][motor]*(1.08-c.werte[4]*.0014); }
+  function verbrauch(r,c,motor){ return 89/r.S.runden*[.74,1,1.3][motor]*(1.08-c.werte[4]*.0014)*(1-.03*tl(c,'sprit')); }
   return {verbrauch,REIFEN,baueStrecke,qualifying,qualiZeit,wetter,neu,schritt,boost,starten,flagge,gelb,imGelb,still,neustart,rot,safety,duell,lage,passt,ergebnis,abstand,idx,clamp,rnd};
 })();
 if (typeof module !== 'undefined') module.exports = Sim;
