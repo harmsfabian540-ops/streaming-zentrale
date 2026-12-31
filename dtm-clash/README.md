@@ -123,3 +123,4 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 - `landkarte.js`: Karriereseite als 3D-Landschaft. Baut sich schrittweise auf (`Land.vor`), wird im Rennen freigegeben (`Land.weg`). Ohne WebGL zeigt `karriere.js` die flache SVG-Karte
 - `karriere.js`/`karriere.css`: Karriereseite mit Landkarte und Team-Truck, Vertrag, Halten unterwegs, Auto-Entwicklung, Angeboten anderer Marken, Fahrerakten, Abschied und Ruhmeshalle. Stand in `st.kar` (entsteht bei alten Spielständen von selbst). Alles hat eine feste, vorher sichtbare Wirkung, kein Glück.
 - `karte.js`: Länderumrisse aus Natural Earth (gemeinfrei).
+- `landleben.js`: Leben auf der 3D-Karrierekarte (Verkehr, Rennautos, Schiffe, Windräder, Wahrzeichen, Tiere, Ballons, Streckenausstattung). Wird von `landkarte.js` aufgerufen, Kleines ist nur in der Nähe sichtbar
