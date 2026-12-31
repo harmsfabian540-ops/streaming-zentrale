@@ -135,3 +135,7 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 - `ladenbau.js`, `laden.css`: Laden als 3D-Raum mit Kisten auf Podesten. `fahrerlager.js`: Fahrer- und Nachwuchsseite
 - `schau.js`, `schau.css`: Tabelle, Legenden, Entwicklung, Nachrichten und Galerie. Zeigt nur an, die Regeln stehen in `game.js` und `karriere.js`
 - `talente.js`, `talente.css`: Talentbaum je Fahrer (`st.tal[nr]`: Fahrstil `s`, Stufen `t`, ausgegeben `a`, Zusatzpunkte `x`). Punkte zählen aus Rennen, Podien und Fahrerstufe. Die Wirkung steht in `sim.js` (`tl`), `quali.js` und `aktion.js` und ist nie zufällig
+- `helm.js`, `helm.css`: Helmstudio (14 Muster, 20 Farben, Visier, Zeichen). Stand in `st.helm[nr]`, ein Teil der Muster wird durch Rennen, Podien und Siege frei
+- `duell.js`: Team-Duell der beiden eigenen Fahrer über die Saison (`st.saison.td`), gewertet werden Ziel, Startplatz, schnellste Runde und bester Stopp
+- `foto.js`: Foto-Auftrag im Fotomodus. Fünf feste Kriterien geben Sterne, der Lohn zählt je Rennen einmal. Das Album liegt nur auf dem Gerät (`localStorage`, Fach `dtm-clash-fotos`)
+- Tageszeit in der Teamzentrale: `himmel` und `tageszeit` in `zentrale.js`, Wahl in `st.hofZeit`. Die Jahreszeit kommt aus dem Kalendertag
