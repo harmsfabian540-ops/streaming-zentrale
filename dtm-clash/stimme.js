@@ -4,7 +4,7 @@ const Stimme=(()=>{ const S=window.speechSynthesis; let v=null,wann=-9e9,bis=0,w
   if(S){ waehle(); S.addEventListener?.('voiceschanged',waehle); }
   const sauber=t=>t.replace(/[„“"…]/g,'').replace(/\bP(\d+)\b/g,'Platz $1').replace(/(\d),(\d+) s\b/g,'$1 Komma $2 Sekunden').replace(/\s%/g,' Prozent').replace(/\s+/g,' ').trim();
   // wichtig: unterbricht den letzten Satz. Alles andere wartet nicht, sondern fällt weg, damit nichts verspätet kommt
-  function sprich(t,{wichtig=false,hoch=.92,klick}={}){ if(!S||!v)return false; const j=performance.now(); if(S.speaking&&j<bis){ if(!wichtig)return false; S.cancel(); } else if(!wichtig&&j-wann<3500)return false; if(S.speaking||S.pending)S.cancel();
-    const u=wach=new SpeechSynthesisUtterance(sauber(t)); u.voice=v;u.lang=v.lang;u.rate=1.12;u.pitch=hoch;u.volume=1; u.onend=()=>klick?.(); u.onerror=()=>{}; wann=j; bis=j+1200+t.length*85; klick?.(); try{S.speak(u);}catch{return false;} return true; }
-  return {sprich,aus:()=>{try{S?.cancel();}catch{}},get da(){ if(!v&&S)waehle(); return !!v; }};
+  let laut=()=>1; function sprich(t,{wichtig=false,hoch=.92,klick}={}){ if(!S||!v)return false; const j=performance.now(); if(S.speaking&&j<bis){ if(!wichtig)return false; S.cancel(); } else if(!wichtig&&j-wann<3500)return false; if(S.speaking||S.pending)S.cancel();
+    const u=wach=new SpeechSynthesisUtterance(sauber(t)); u.voice=v;u.lang=v.lang;u.rate=1.12;u.pitch=hoch;u.volume=laut(); u.onend=()=>klick?.(); u.onerror=()=>{}; wann=j; bis=j+1200+t.length*85; klick?.(); try{S.speak(u);}catch{return false;} return true; }
+  return {sprich,set laut(f){laut=f;},aus:()=>{try{S?.cancel();}catch{}},get da(){ if(!v&&S)waehle(); return !!v; }};
 })();

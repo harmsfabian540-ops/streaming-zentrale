@@ -125,4 +125,7 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 - `karte.js`: Länderumrisse aus Natural Earth (gemeinfrei).
 - `landleben.js`: Leben auf der 3D-Karrierekarte (Verkehr, Rennautos, Schiffe, Windräder, Wahrzeichen, Tiere, Ballons, Streckenausstattung). Wird von `landkarte.js` aufgerufen, Kleines ist nur in der Nähe sichtbar
 - `boxenplatz.js`: Umgebung der Boxenteam-Seite (Garage, Nachbarboxen, bemalter Boden, Ampel), wird von `boxenteam.js` aufgerufen
+- `kalender.js`, `kalender.css`: Karriere-Kalender auf der Startseite: Tage laufen lassen, Wochenplan, besondere Tage, Abfahrt, Rennwochenende (feste Folgen, kein Zufall)
+- `testtag.js`: Training im Wochenplan mit Start, Slalom und Vollbremsung, selbst fahren oder simulieren, dazu die Trainingsstufen der Fahrer
+- `klang.js`, `klang.css`: berechnete Motorklänge je Marke, Lautstärke, drei eigene Musikstücke fürs Menü
 - `ausbau.js`, `ausbau.css`: Seite Teamzentrale mit sechs Gebäuden als 3D-Modell, je zehn Ausbauten (5 und 10 groß), Preise, Wirkung und Umrechnung alter Spielstände
