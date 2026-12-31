@@ -1,7 +1,7 @@
 // Fans: echte kleine Figuren auf Stufen. Jede hat eigene Farben und Bewegung, gerechnet wird alles auf der Grafikkarte
 const Fans=(()=>{
   const T=THREE, zuf=(a,b=0)=>b+Math.random()*(a-b), wahl=a=>a[Math.random()*a.length|0];
-  const uni={zeit:{value:0},jubel:{value:0},auto_:{value:new T.Vector3(0,-999,0)}};
+  const uni={zeit:{value:0},jubel:{value:0},ola:{value:0},auto_:{value:new T.Vector3(0,-999,0)}};
   // ---------- Figur ----------
   // Teile: 0 Oberteil, 1 Haut mit Gesicht, 2 Haare oder Kappe, 3 Hose, 4 Schal, 5 Schuh, 6 Arm, 7 Kappenschirm, 8 lange Haare. arm -1/1 für links und rechts
   // Schlauch aus Ringen [y, Breite, Tiefe, x, z] mit weichen Normalen. Gesicht, Muster und Kleidung malt der Shader, das kostet keine Dreiecke
@@ -30,9 +30,9 @@ const Fans=(()=>{
     const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('teil',new T.Float32BufferAttribute(A,2));g.setIndex(I); return g; }
   let netze=null; const netz=()=>netze??=[0,1,2,3].map(bau);
   function stoff(){ const m=new T.MeshLambertMaterial(); m.extensions={derivatives:true}; /* fwidth auch auf älteren Geräten */ m.onBeforeCompile=q=>{ Object.assign(q.uniforms,uni); q.vertexShader=q.vertexShader.replace('#include <common>',`#include <common>
-attribute vec2 teil;attribute vec3 fShirt;attribute vec3 fHaut;attribute vec3 fHaar;attribute vec4 fArt;uniform float zeit;uniform float jubel;uniform vec3 auto_;varying vec3 vS;varying vec3 vK;varying vec3 vC;varying vec3 vP;varying vec4 vH;varying vec3 vT;`)
+attribute vec2 teil;attribute vec3 fShirt;attribute vec3 fHaut;attribute vec3 fHaar;attribute vec4 fArt;uniform float zeit;uniform float jubel;uniform float ola;uniform vec3 auto_;varying vec3 vS;varying vec3 vK;varying vec3 vC;varying vec3 vP;varying vec4 vH;varying vec3 vT;`)
       .replace('#include <beginnormal_vertex>',`vec3 objectNormal=normal; vS=fShirt;vK=fHaar;vC=fHaut;vP=position;vH=fract(fArt.zzzx*vec4(13.7,29.3,53.1,17.9));
-vec3 ort_=(modelMatrix*instanceMatrix*vec4(0.,1.,0.,1.)).xyz; float laune=fArt.y+jubel*.5+.34*(1.-smoothstep(18.,62.,distance(ort_,auto_))); float takt_=zeit*(4.+fArt.x*1.3)+fArt.z*40.; float hoch_=smoothstep(.56,.76,laune+.1*sin(zeit*.5+fArt.z*31.)); vT=vec3(teil.x,hoch_,step(.5,fArt.w));
+vec3 ort_=(modelMatrix*instanceMatrix*vec4(0.,1.,0.,1.)).xyz; float laune=fArt.y+jubel*.5+.34*(1.-smoothstep(18.,62.,distance(ort_,auto_))); if(ola>0.){float w_o=fract(atan(ort_.z,ort_.x)/6.2832-zeit*.055);laune+=ola*exp(-pow((w_o-.5)*17.,2.));} float takt_=zeit*(4.+fArt.x*1.3)+fArt.z*40.; float hoch_=smoothstep(.56,.76,laune+.1*sin(zeit*.5+fArt.z*31.)); vT=vec3(teil.x,hoch_,step(.5,fArt.w));
 // Arme gehen vor dem Körper hoch. Drei Arten: beide Arme, ein Arm winkt, klatschen. Die Hand kommt immer etwas nach dem Ellbogen
 float art_=fract(fArt.z*7.31),r_=max(0.,1.36-position.y),nach_=takt_-r_*1.5,vor_=0.,w_=.1;
 if(art_<.45){vor_=hoch_*(2.62+.16*sin(nach_));w_+=hoch_*(.42+.16*sin(nach_-.7)-.3*smoothstep(.2,.4,r_));}
@@ -99,7 +99,7 @@ diffuseColor.rgb*=f_;`); }; m.customProgramCacheKey=()=>'fans'; return m; }
   function dazu(v,plaetze,farben){ for(let i=0;i<plaetze.length;i+=60){ const m=gruppe(v,plaetze.slice(i,i+60),farben,v.fans.mat); if(m){v.fans.add(m);v.fans.gruppen.push(m);} } }
   function weg(v){ if(!v.fans)return; v.fans.removeFromParent(); v.fans.traverse(o=>{if(o.isInstancedMesh){o.dispose();for(const g of o.netze||[o.geometry])g.dispose();}else o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose();}}); v.fans=null; }
   // je Bild: Zeit, Nähe und Detailstufe
-  function bild(v,dt,t,fokus,zo){ if(!v.fans)return; uni.zeit.value=t%1000; // Stimmung läuft weich nach, sonst springen alle Arme beim Kamerawechsel
+  function bild(v,dt,t,fokus,zo){ if(!v.fans)return; uni.zeit.value=t%1000; { const w=t%64; uni.ola.value=v.S?Math.max(0,Math.min(1,(w-26)/3,(52-w)/3)):0; } /* La-Ola läuft ab und zu einmal rund um die Strecke */ // Stimmung läuft weich nach, sonst springen alle Arme beim Kamerawechsel
     if(fokus){const q=uni.auto_.value;q.y<-900?q.copy(fokus):q.lerp(fokus,1-Math.exp(-dt*2.2));} v.jubel=Math.max(0,(v.jubel||0)-dt*.35); { const z=Math.min(1,v.jubel),j=uni.jubel; j.value+=(z-j.value)*(1-Math.exp(-dt*(z>j.value?5:1.6))); } const st=v.stufe||0,nah=st>1?0:st?2.5:4,mittel=st>1?5:st?9:14,fern=st>1?15:st?24:38; for(const m of v.fans.gruppen){ const d=(m.mitte.center.distanceTo(v.cp)-m.mitte.radius*.55)*zo,g=m.netze[d<nah?0:d<mittel?1:d<fern?2:3]; if(m.geometry!==g)m.geometry=g; m.count=d>(st>1?45:85)?Math.ceil(m.n*.62):m.n; } }
   return {tribuenen,dazu,weg,bild,uni,netz,gruppe,stoff};
 })();

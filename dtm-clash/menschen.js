@@ -145,21 +145,28 @@ const Mensch=(()=>{
   let R; const KN=da?MENSCH.knochen:[], nr=Object.fromEntries(KN.map((k,i)=>[k,i]));
   function ruhe(){ if(R)return R; const g=Object.fromEntries(Object.entries(MENSCH.gelenke).map(([k,a])=>[k,v(a)])); R={g};
     for(const S of 'LR'){ const o=g['oa'+S],e=g['ua'+S],m=g['mit'+S],d=m.clone().sub(o).normalize(),pol=e.clone().sub(o);pol.addScaledVector(d,-pol.dot(d)); R['a'+S]={l1:e.distanceTo(o),l2:m.distanceTo(e),B1:basis(e.clone().sub(o),pol).invert(),B2:basis(m.clone().sub(e),pol).invert()}; const h=g['os'+S],k=g['us'+S],f=g['fu'+S],vor=v3(S==='L'?.25:-.25,0,1); R['b'+S]={l1:k.distanceTo(h),l2:f.distanceTo(k),B1:basis(k.clone().sub(h),vor).invert(),B2:basis(f.clone().sub(k),vor).invert()}; }
+    R.n={};for(const S of 'LR')R.n[S]={os:g['os'+S],us:g['us'+S],fu:g['fu'+S],oa:g['oa'+S],ua:g['ua'+S],ha:g['ha'+S],sch:g['sch'+S],fi:g['fi'+S],fj:g['fj'+S],kur:g['kur'+S],dH:g['mit'+S].clone().sub(g['ua'+S]).normalize()};
     return R; }
-  const um=(M,z,r)=>new T.Matrix4().makeTranslation(z.x,z.y,z.z).multiply(M).multiply(new T.Matrix4().makeTranslation(-r.x,-r.y,-r.z));
-  const gelenk=(a,z,l1,l2,k)=>{ const d=z.clone().sub(a),L=klemm(d.length(),.08,(l1+l2)*.997);d.normalize(); const c=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(0,l1*l1-c*c)),q=k.clone().addScaledVector(d,-k.dot(d)).normalize(); return [a.clone().addScaledVector(d,c).addScaledVector(q,h),a.clone().addScaledVector(d,L),q]; };
+  const FU=[[.11,0,0],[-.11,0,0]],HA=[[.25,.88,.06],[-.25,.88,.06]];
+  // Schreibt jedes Bild in dieselben Zwischenspeicher: kein Müll, also keine kleinen Hänger, auch mit vielen Leuten im Bild
+  const EU=new T.Euler(),dreh_=(M,x,y,z)=>M.makeRotationFromEuler(EU.set(x,y,z,'YXZ')), um=(M,z,r)=>{const e=M.elements;e[12]=z.x-e[0]*r.x-e[4]*r.y-e[8]*r.z;e[13]=z.y-e[1]*r.x-e[5]*r.y-e[9]*r.z;e[14]=z.z-e[2]*r.x-e[6]*r.y-e[10]*r.z;return M;};
+  const X_=v3(),Y_=v3(),Z_=v3(),D_=v3(),Q_=v3(), basisIn=(M,y,k)=>{Y_.copy(y).normalize();X_.copy(k).addScaledVector(Y_,-k.dot(Y_));if(X_.lengthSq()<1e-6)X_.set(1,0,0).addScaledVector(Y_,-Y_.x);X_.normalize();return M.makeBasis(X_,Y_,Z_.crossVectors(X_,Y_));};
+  // Zwei Knochen vom Ansatz a zum Ziel z: Gelenk in G_, Ende in N_, Knickrichtung in Q_
+  const G_=v3(),N_=v3(), gelenk=(a,z,l1,l2,k)=>{ D_.copy(z).sub(a);const L=klemm(D_.length(),.08,(l1+l2)*.997);D_.normalize(); const c=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(0,l1*l1-c*c));Q_.copy(k).addScaledVector(D_,-k.dot(D_)).normalize(); G_.copy(a).addScaledVector(D_,c).addScaledVector(Q_,h);N_.copy(a).addScaledVector(D_,L); };
+  const m4=()=>new T.Matrix4(), MH=m4(),MB=m4(),MS=m4(),MU=m4(),MA=m4(),MF=m4(),MX=m4(), H_=v3(),mi_=v3(),bz_=v3(),kz_=v3(),hz_=v3(),zi_=v3(),pol_=v3(),sz_=v3(),ri_=v3(),dv_=v3();
   // o wie bei der alten Figur: huefte, neig, hz, kopf, blick, fl/fr, hl/hr, dazu dreh (Oberkörper) und griff (Finger 0 offen … 1 Faust)
-  function haltung(o,aus){ const r=ruhe(),g=r.g,neig=o.neig||0,mitte=g.osL.clone().add(g.osR).multiplyScalar(.5),H=v3(o.hx||0,(o.huefte??.93)*.943,o.hz||0),setz=(k,M)=>M.toArray(aus,nr[k]*16);
-    const MH=um(new T.Matrix4().makeRotationFromEuler(new T.Euler(neig*.45,(o.dreh||0)*.3,o.kipp||0,'YXZ')),H,mitte);setz('hueft',MH); const bz=g.brust.clone().applyMatrix4(MH),MB=um(new T.Matrix4().makeRotationFromEuler(new T.Euler(neig,o.dreh||0,-(o.kipp||0)*.6,'YXZ')),bz,g.brust);setz('brust',MB);
-    const kz=g.kopf.clone().applyMatrix4(MB);setz('kopf',um(new T.Matrix4().makeRotationFromEuler(new T.Euler(neig*.35+(o.kopf||0),(o.blick||0)+(o.dreh||0)*.4,0,'YXZ')),kz,g.kopf));
-    for(const [s,S,fu,ha] of [[1,'L',o.fl||[.11,0,0],o.hl||[.25,.88,.06]],[-1,'R',o.fr||[-.11,0,0],o.hr||[-.25,.88,.06]]]){
-      const a=r['b'+S],hz=g['os'+S].clone().applyMatrix4(MH),zq=fu[2]-(o.hz||0),zehe=((a,b,w)=>a+(b-a)*w)(klemm(-zq*1.5,-.25,.75)*Math.max(klemm(fu[1]/.05),klemm((-zq-.13)/.14)),fu[3]||0,fu[4]||0),[knie,fuss,kq]=gelenk(hz,v3(fu[0],fu[1]+g['fu'+S].y+Math.max(0,zehe)*.1,fu[2]),a.l1,a.l2,v3(s*(o.knie??.2),.05,1));
-      setz('os'+S,um(basis(knie.clone().sub(hz),kq).multiply(a.B1),hz,g['os'+S])); setz('us'+S,um(basis(fuss.clone().sub(knie),kq).multiply(a.B2),knie,g['us'+S])); setz('fu'+S,um(new T.Matrix4().makeRotationFromEuler(new T.Euler(zehe,s*.04,0,'YXZ')),fuss,g['fu'+S]));
+  // becken dreht nur die Hüfte (beim Gehen gegen die Schultern), Wert 5 eines Fußes dreht ihn auf seinem Platz
+  function haltung(o,aus){ const r=ruhe(),g=r.g,neig=o.neig||0,dr=o.dreh||0,setz=(k,M)=>M.toArray(aus,nr[k]*16); mi_.copy(g.osL).add(g.osR).multiplyScalar(.5);H_.set(o.hx||0,(o.huefte??.93)*.943,o.hz||0);
+    setz('hueft',um(dreh_(MH,neig*.45,dr*.3+(o.becken||0),o.kipp||0),H_,mi_)); bz_.copy(g.brust).applyMatrix4(MH);setz('brust',um(dreh_(MB,neig,dr,-(o.kipp||0)*.6),bz_,g.brust));
+    kz_.copy(g.kopf).applyMatrix4(MB);setz('kopf',um(dreh_(MX,neig*.35+(o.kopf||0),(o.blick||0)+dr*.4,o.schief||0),kz_,g.kopf));
+    for(let i=0;i<2;i++){ const s=i?-1:1,S=i?'R':'L',N=r.n[S],fu=(i?o.fr:o.fl)||FU[i],ha=(i?o.hr:o.hl)||HA[i],a=r['b'+S],fy=fu[5]||0; hz_.copy(N.os).applyMatrix4(MH);
+      const zq=fu[2]-(o.hz||0),z0=klemm(-zq*1.5,-.25,.75)*Math.max(klemm(fu[1]/.05),klemm((-zq-.13)/.14)),zehe=z0+((fu[3]||0)-z0)*(fu[4]||0); zi_.set(fu[0],fu[1]+N.fu.y+Math.max(0,zehe)*.1,fu[2]);pol_.set(s*(o.knie??.2)+Math.sin(fy)*.7,.05,Math.cos(fy*.7));gelenk(hz_,zi_,a.l1,a.l2,pol_);
+      setz('os'+S,um(basisIn(MX,dv_.copy(G_).sub(hz_),Q_).multiply(a.B1),hz_,N.os)); setz('us'+S,um(basisIn(MX,dv_.copy(N_).sub(G_),Q_).multiply(a.B2),G_,N.us)); setz('fu'+S,um(dreh_(MX,zehe,s*.04+fy,0),N_,N.fu));
       // Arme: das Schlüsselbein hebt sich mit
-      const b=r['a'+S],Z=v3(...ha),sz0=g['oa'+S].clone().applyMatrix4(MB),ri=Z.clone().sub(sz0).normalize(),MS=MB.clone().multiply(um(new T.Matrix4().makeRotationFromEuler(new T.Euler(0,-s*klemm(ri.z,-.3,1)*.22,s*klemm(ri.y+.25,0,1.2)*.42)),g['sch'+S],g['sch'+S]));setz('sch'+S,MS);
-      const sz=g['oa'+S].clone().applyMatrix4(MS),[ell,hd,q]=gelenk(sz,Z,b.l1,b.l2,ri.y>.5?v3(s*.9,-.1,-.25):v3(s*.55,-.7,-.55)); setz('oa'+S,um(basis(ell.clone().sub(sz),q).multiply(b.B1),sz,g['oa'+S])); const MU=um(basis(hd.clone().sub(ell),q).multiply(b.B2),ell,g['ua'+S]);setz('ua'+S,MU);
-      const w=(o['drehH'+S]??0),dH=g['mit'+S].clone().sub(g['ua'+S]).normalize(),MA=MU.clone().multiply(um(new T.Matrix4().makeRotationAxis(dH,s*w),g['ha'+S],g['ha'+S]));setz('ha'+S,MA);
-      const gr=(o['griff'+S]??o.griff??.45)*1.5-.45,ka=g['kur'+S],MF=MA.clone().multiply(um(new T.Matrix4().makeRotationAxis(ka,gr),g['fi'+S],g['fi'+S]));setz('fi'+S,MF);setz('fj'+S,MF.multiply(um(new T.Matrix4().makeRotationAxis(ka,gr*1.25+.1),g['fj'+S],g['fj'+S]))); } }
+      const b=r['a'+S];zi_.set(ha[0],ha[1],ha[2]);sz_.copy(N.oa).applyMatrix4(MB);ri_.copy(zi_).sub(sz_).normalize(); um(dreh_(MX,0,-s*klemm(ri_.z,-.3,1)*.22,s*klemm(ri_.y+.25,0,1.2)*.42),N.sch,N.sch);setz('sch'+S,MS.multiplyMatrices(MB,MX));
+      sz_.copy(N.oa).applyMatrix4(MS); ri_.y>.5?pol_.set(s*.9,-.1,-.25):pol_.set(s*.55,-.7,-.55); gelenk(sz_,zi_,b.l1,b.l2,pol_); setz('oa'+S,um(basisIn(MX,dv_.copy(G_).sub(sz_),Q_).multiply(b.B1),sz_,N.oa)); setz('ua'+S,um(basisIn(MU,dv_.copy(N_).sub(G_),Q_).multiply(b.B2),G_,N.ua));
+      setz('ha'+S,MA.multiplyMatrices(MU,um(MX.makeRotationAxis(N.dH,s*(o['drehH'+S]??0)),N.ha,N.ha)));
+      const gr=(o['griff'+S]??o.griff??.45)*1.5-.45;setz('fi'+S,MF.multiplyMatrices(MA,um(MX.makeRotationAxis(N.kur,gr),N.fi,N.fi)));setz('fj'+S,MF.multiply(um(MX.makeRotationAxis(N.kur,gr*1.25+.1),N.fj,N.fj))); } }
   // Ein Körper im Bild; Knochen werden direkt gesetzt
   function figur(){ netz(); const sk=new T.Skeleton(KN.map(()=>new T.Bone()));sk.computeBoneTexture();sk.update=()=>{}; const m=new T.SkinnedMesh(G[0][0],undefined);m.bindMode='detached';m.bind(sk,new T.Matrix4());m.matrixAutoUpdate=false;m.castShadow=true;m.receiveShadow=true; m.haltung=o=>{haltung(o,sk.boneMatrices);sk.boneTexture.needsUpdate=true;}; m.frei=()=>sk.dispose(); return m; }
   // Alltagskleidung für erfundene Leute und derselbe Körper ohne Helm

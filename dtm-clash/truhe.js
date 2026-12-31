@@ -66,5 +66,5 @@ const Truhe=(()=>{
     // Kamera: Truhe rückt nach dem Öffnen nach unten und macht Platz für die Karte
     B.beben=Math.max(0,B.beben-dt); const e=B.ruhig?0:B.beben*B.beben*.5; B.hoch=(B.hoch??0)+((hoch?1:0)-(B.hoch??0))*(1-Math.exp(-dt*6)); const weit=eng?9.4:8.2; cam.fov=eng?44:34; cam.aspect=w/h; cam.position.set((Math.random()-.5)*e,3.1+(Math.random()-.5)*e,weit+B.hoch*(eng?1.8:1.4)); cam.lookAt(0,1,0); cam.setViewOffset(w,h,0,-Math.round(h*(.05+.25*B.hoch)),w,h); v.r.render(B.s,cam); }
   function zu(){ if(!B)return; B.g.weg(); B.s.background?.dispose?.(); B.s.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!Array.isArray(o.material)){o.material.map?.dispose();o.material.dispose();}}); B=null; }
-  return {bild,hat:a=>a in bilder,fehlt:a=>{bilder[a]='';},auf,oeffnen,stoss,lauf,zu,get an(){return !!B;},FARBE};
+  return {baue,bild,hat:a=>a in bilder,fehlt:a=>{bilder[a]='';},auf,oeffnen,stoss,lauf,zu,get an(){return !!B;},FARBE};
 })();
