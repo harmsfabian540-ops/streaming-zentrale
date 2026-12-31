@@ -125,3 +125,4 @@ Alle von Sketchfab, vereinfacht und neu lackiert, nur privat und nicht-kommerzie
 - `karte.js`: Länderumrisse aus Natural Earth (gemeinfrei).
 - `landleben.js`: Leben auf der 3D-Karrierekarte (Verkehr, Rennautos, Schiffe, Windräder, Wahrzeichen, Tiere, Ballons, Streckenausstattung). Wird von `landkarte.js` aufgerufen, Kleines ist nur in der Nähe sichtbar
 - `boxenplatz.js`: Umgebung der Boxenteam-Seite (Garage, Nachbarboxen, bemalter Boden, Ampel), wird von `boxenteam.js` aufgerufen
+- `ausbau.js`, `ausbau.css`: Seite Teamzentrale mit sechs Gebäuden als 3D-Modell, je zehn Ausbauten (5 und 10 groß), Preise, Wirkung und Umrechnung alter Spielstände
