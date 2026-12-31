@@ -10,3 +10,6 @@
 .p-meter{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:100%;max-width:520px}.p-meter>div{background:rgba(6,10,44,.8);border-radius:9px;padding:7px 9px;color:#fff;min-width:0}.p-meter small{display:block;font:500 12px/1.2 Saira;color:#d6defc;margin-bottom:3px}.p-meter b{font:italic 800 21px/1 var(--kopf);display:flex;gap:5px;align-items:center;min-height:26px}.p-meter .gesicht{width:26px;height:26px}.p-meter .balken{height:6px;margin-top:3px}.p-meter .gut{color:#6ff5ad;font-size:18px}.p-meter .mies{color:#ff8a72;font-size:18px}.p-nr{font:700 16px var(--kopf);color:#d6defc}
 @media(max-height:560px) and (orientation:landscape),(min-width:900px){.t-pult.zentr{max-height:100%}.presse .t-kopf{right:min(430px,48vw)}}
 @media(prefers-reduced-motion:reduce){.termin{animation:none}}
+
+.hz{display:flex;gap:3px;margin-left:10px;padding:4px;border-radius:24px;background:rgba(6,10,44,.78)}.t-kopf .hz button{width:40px;height:36px;padding:0;border-radius:20px;background:none;color:#a9b5e2;display:grid;place-items:center}.hz svg{width:21px;height:21px}.t-kopf .hz .an{background:#fff;color:#14205c}
+@media(max-width:560px){.lage.zentrale .t-titel small,.zentrale .t-titel small{display:none}.hz{margin-left:7px}.t-kopf .hz button{flex:none}.zentrale .t-kopf{align-items:center}.hz{flex:none}}
