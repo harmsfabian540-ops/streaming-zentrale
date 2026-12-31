@@ -126,7 +126,7 @@ const Land=(()=>{ const T=THREE,PI=Math.PI,klemm=(v,a=0,b=1)=>Math.max(a,Math.mi
   function auf(w,u){ const l=m.wege[w],q=klemm(u)*(l.length-1),i=Math.min(l.length-2,Math.floor(q)),a=l[i],b=l[i+1],f=q-i,x=misch(a[0],b[0],f),z=misch(a[1],b[1],f),e=l[Math.min(l.length-1,i+3)],c=l[Math.max(0,i-2)];const ry=Math.atan2(e[0]-c[0],e[1]-c[1]);return {x:x-Math.cos(ry)*.115,z:z+Math.sin(ry)*.115,y:m.eben(x,z)+.055,ry}; }
   const laenge=w=>{const [a,b]=[m.wege[w][0],m.wege[w].at(-1)];return Math.hypot(a[0]-b[0],a[1]-b[1]);};
   function stell(w,u,dt){ const g=m,L=laenge(w),U=.08+.86*u,p=auf(w,U),h=auf(w,U-1.9*GR/L),v_=auf(w,U+GR/L); g.zug.position.set(p.x,p.y,p.z);g.zug.rotation.set(-Math.atan2(v_.y-p.y,GR),p.ry,0,'YXZ'); g.auf.position.copy(g.zug.position);g.auf.rotation.set(-Math.atan2(p.y-h.y,1.9*GR),Math.atan2(p.x-h.x,p.z-h.z),0,'YXZ'); const d=g.alt?Math.hypot(p.x-g.alt[0],p.z-g.alt[1]):0;g.alt=[p.x,p.z];g.tempo=dt?d/dt:0;for(const r of g.raeder)r.rotation.x=(r.rotation.x+Math.min(d/.17/GR,1.2))%6.2832; g.zug.position.y+=g.tempo>1?.004*Math.sin(g.t*31):0; return p; }
-  return {
+  return { teile,
     get da(){return !!m?.fertig;}, get m(){return m;}, get faehrt(){return !!m?.fahrt;},
     schluessel:null, arbeit:null,
     // Schritt für Schritt aufbauen, damit nichts hängt. Liefert true, wenn alles steht

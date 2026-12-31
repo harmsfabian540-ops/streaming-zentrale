@@ -99,7 +99,7 @@ const Werk=(()=>{
       // Einbau: altes Teil hebt ab, neues senkt sich in seiner Farbe
       W.ein+=dt;W.plus+=dt; let hub=0,gr=1; if(W.ein<1.1){ const x=W.ein; if(x<.35){hub=weich(x/.35)*1.1;gr=1-weich(x/.35)*.95;} else { if(W.sel!==W.neuSel){W.sel=W.neuSel;farbe.set(FARBE[W.sel]);} const q=klemm((x-.35)/.5); hub=1.1*(1-q)**2;gr=.05+.95*weich(q); if(q>=1&&!W.da){W.da=true;funken(40);W.landung?.();} } } else if(W.sel!==W.neuSel&&W.ist===W.soll){W.sel=W.neuSel;farbe.set(FARBE[W.sel]);}
       if(W.plus<.7)gr*=1+.13*Math.sin(W.plus/.7*Math.PI)*(ruhig?0:1);
-      if(W.ist==='alles'){W.sz=(W.sz||0)+(ruhig?0:dt);W.scan=ruhig?.55:(.5-.5*Math.cos(klemm((W.sz*.13%1)*1.25,0,1)*Math.PI*2))*weich(W.u);for(const k in TE_)TE_[k].g.uniforms.k.value=.55+.2*Math.sin(t*2.2);}
+      if(W.ist==='alles'){W.sz??=1;if(W.scanZu!=null){W.scan+=(W.scanZu-W.scan)*(1-Math.exp(-dt*16));W.sz=Math.acos(klemm(1-2*W.scan,-1,1));W.scanR=(W.scanR??0)-dt;if(!W.scanH&&W.scanR<0)W.scanZu=null;}else{if(!ruhig)W.sz+=dt*.075;W.scan=.5-.5*Math.cos(W.sz);}for(const k in TE_)TE_[k].g.uniforms.k.value=.55+.2*Math.sin(t*2.2);}
       mat.farbe.color.copy(farbe); const e=weich(W.u),b=W.ist; glanz.uniforms.k.value=e*(.4+.14*Math.sin(t*2.6)+(W.plus<.9?1.1*(1-W.plus/.9):0)); glanzK.uniforms.k.value=glanz.uniforms.k.value*.95;
       klappe.position.set(0,0,0);klappe.rotation.set(0,0,0);innen.position.set(0,0,0);schein.position.set(0,0,0);klappe.scale.setScalar(1);
       if(b==='motor'){ const y=h0-.02; klappe.position.set(0,y,z0);innen.position.set(0,-y,-z0);klappe.rotation.x=(vorn?-1:1)*1.12*e; mg.position.y=.31+(vorn?.09:marke==='porsche'?.98:.16)*weich(klemm(W.u*1.6-.6))+hub; mg.scale.setScalar(gr); }
@@ -114,6 +114,8 @@ const Werk=(()=>{
     W.einbau=sel=>{W.neuSel=sel;W.ein=0;W.da=false;}; W.stufe=()=>{W.plus=0;funken(50);};
     W.sofortZu=()=>{W.soll=null;W.u=0;schalten(null);};
     // Kamera je Bereich: Drehung des Autos, Höhenwinkel, Blickpunkt, gezeigte Breite in Metern
+    // Für das Ziehen mit dem Finger: linkes und rechtes Ende des Scannerwegs, unten und oben
+    W.torWeg=()=>[M.zA-.15,M.zE+.15,1.78]; W.schieb=(z,fest)=>{W.scanZu=klemm(z,0,1);W.scanH=fest;W.scanR=5;};
     W.blick=()=>({alles:[-.72+.42*Math.sin(W.t*.21)+(W.dreh||0),.34,[0,.55,0],5.35],motor:vorn?[-.55,.66,[0,.72,(z0+z1)/2+.05],2.5]:marke==='porsche'?[Math.PI-.6,.5,[0,1.12,-1.75],2.7]:[Math.PI-.5,.72,[0,.82,(z0+z1)/2],2.4],getriebe:[Math.PI-.85,.5,[0,.42,ge.z-.1],2.7],heck:[Math.PI-.62,.26,[0,M.fl[1]+.2,M.fl[0]-.35],2.9],front:[-.62,.26,[0,.32,M.zE-.1],2.9],bremse:[-1.12,.2,[M.xv+.1,.4,M.rv+.42],1.95],fahrwerk:[-.8,.42,[0,.42,.1],4.1]})[W.soll];
     W.weg=()=>{schalten(null);if(alle){for(const c of nurInnen.values())c.dispose();for(const k in TE_){TE_[k].m.dispose();TE_[k].g.dispose();}W.tor.traverse(o=>o.geometry?.dispose());W.led.dispose();W.vh.dispose();a.remove(alle,W.tor);}for(const c of klone.values())c.dispose();for(const k in mat)mat[k].dispose();glanz.dispose();glanzK.dispose();geistM.dispose();for(const G of [raum,gg,fg])G.traverse(o=>o.geometry?.dispose());pg.dispose();fun.material.dispose();for(const G of [klappe,geist,raum,gg,fg,fun])a.remove(G);rad.remove(abG,bg);};
     schalten(null); return W; }
