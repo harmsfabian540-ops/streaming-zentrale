@@ -143,7 +143,7 @@ const Sim = (() => {
         for(let k=1;k<Z;k++){const o=kreis[(c.kp-k+Z)%Z],g=vorne(o,c);if(g>c.lang+8)break;if((park||rein)&&o.zustand==='box'&&!o.gehalten&&o.v<.1&&Math.abs(o.lat)>14)continue;if(o.zustand==='box'&&Math.abs(o.lat-c.lat)<2.3)v=Math.min(v,g<c.lang+1.4?Math.max(0,o.v-1):o.v+2);}
         // Einparken erst, wenn der Nachbar draußen ist
         if(park&&x<c.boxPos&&lauf.some(o=>o!==c&&o.zustand==='box'&&o.gehalten&&Math.abs(o.lat)>12&&nah(o,c)>-7&&nah(o,c)<9)&&(c.wart=(c.wart||0)+dt)<2.5) v=0;
-        if(!c.gehalten&&x>=c.boxPos){ v=0; c.v=0; c.standT-=dt; const frei=!lauf.some(o=>o!==c&&o.zustand==='box'&&Math.abs(o.lat)<13.4&&nah(o,c)>-15&&nah(o,c)<6||o!==c&&o.zustand==='box'&&(o.gehalten?Math.abs(o.lat)>12.2:o.v>.3)&&nah(o,c)>-8&&nah(o,c)<(o.gehalten?11:7)); if(c.standT<=0&&frei){ c.gehalten=true; c.wart=0; c.reifen=c.box||c.reifen; c.wear=0; c.schaden=0; c.box=null; c.stopps++; c.versuch=2; meldung(r,'box',c,c.standzeit.toFixed(1)); } }
+        if(!c.gehalten&&x>=c.boxPos){ v=0; c.v=0; c.standT-=dt; const frei=!lauf.some(o=>o!==c&&o.zustand==='box'&&Math.abs(o.lat)<13.4&&nah(o,c)>-15&&nah(o,c)<6||o!==c&&o.zustand==='box'&&(o.gehalten?Math.abs(o.lat)>12.2:o.v>.3)&&nah(o,c)>-8&&nah(o,c)<(o.gehalten?11:7)); if(c.standT<=0&&frei){ c.gehalten=true; c.wart=0; c.boxBest=Math.min(c.boxBest||99,c.standzeit); c.reifen=c.box||c.reifen; c.wear=0; c.schaden=0; c.box=null; c.stopps++; c.versuch=2; meldung(r,'box',c,c.standzeit.toFixed(1)); } }
         if(c.gehalten&&x>B&&x<S.L/2&&Math.abs(c.lat)<7.3){ c.zustand='renn'; c.bogen=0; }
       } else {
         const ruhe=still(r),gz=imGelb(r,c); if(r.sc>0){ const a=r.scAuto; v=Math.min(v,vor||!a?36:a.d-c.d<13?a.v*.97:34); } if(r.rot)v=Math.min(v,20+r.rot.t*5); if(gz)v*=.88;

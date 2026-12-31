@@ -35,6 +35,7 @@ const Talente=K=>{ const T=THREE,PI=Math.PI,v3=(x=0,y=0,z=0)=>new T.Vector3(x,y,
   const preis=(n,i)=>(meister(i)?2:1)*(tal(n).s===BAUM[i][1]?1:2), offen=(n,i)=>meister(i)?im(n,BAUM[i][1])>=BRAUCHT:NETZ.some(([p,q])=>q===i&&(ART.includes(p)||hat(n,p))||p===i&&hat(n,q));
   const geht=(n,i)=>!!tal(n).s&&!!st().fahrer[n]&&hat(n,i)<max(i)&&offen(n,i)&&frei(n)>=preis(n,i), punktDa=()=>st().paar.some(n=>frei(n)>0&&(!tal(n).s||IDS.some(i=>geht(n,i))));
   const fuer=n=>({...tal(n).t});
+  const extra=(n,p)=>{mein(n).x+=p;};
   // Nach dem Rennen: in der Karriere zählt die Akte mit, im Duell gibt es einen Punkt fürs Ankommen
   function rennen(l,saison){ const t=[]; for(const c of l){ const n=c.fahrer.nr; if(!saison)mein(n).x++; const p=saison&&c.endplatz<=3&&c.zustand!=='aus'?2:1; t.push(`${nach(n)}: +${p} ${p===1?'Talentpunkt':'Talentpunkte'}`); } return t; }
   // ================= Seite =================
@@ -73,4 +74,4 @@ const Talente=K=>{ const T=THREE,PI=Math.PI,v3=(x=0,y=0,z=0)=>new T.Vector3(x,y,
     talKauf(i){ const n=an(); if(!BAUM[i]||!geht(n,i))return; const t=mein(n),p=preis(n,i),erst=!t.t[i]; t.a+=p;t.t[i]=(t.t[i]||0)+1; if(erst){ const v=NETZ.find(([a,q])=>q===i&&(ART.includes(a)||t.t[a]))||NETZ.find(([a,q])=>a===i&&t.t[q]); t.z=v?v[1]===i?[v[0],i]:[v[1],i]:null; if(!K.ruhig&&t.z)fahrt={i,u:0}; } if(S)S.jub=2.4; K.ton('box'); if(meister(i)){K.konfetti();K.ton('sieg');} K.speichern();neu(); if(!fahrt)$(`.tal-k[data-i="${i}"]`)?.classList.add('neu'); },
     talNeu(){ const n=an(),t=mein(n); if(st().muenzen<PREIS||!t.a)return; st().muenzen-=PREIS;Object.assign(t,{s:null,t:{},a:0,z:null});fahrt=null;knoten=null;K.ton('karte');K.speichern();K.zeichne(); },
     talAuf(n){ wahl=+n;knoten=null;K.auf(); } };
-  return {html,bild,weg,neu,taten,fuer,frei,rennen,punktDa,BAUM,STIL,GESAMT,get S(){return S;}}; };
+  return {extra,html,bild,weg,neu,taten,fuer,frei,rennen,punktDa,BAUM,STIL,GESAMT,get S(){return S;}}; };

@@ -139,7 +139,7 @@ main.werk{background:linear-gradient(180deg,rgba(5,8,26,.55),transparent 160px)}
 /* 3D-Porträts auf allen Fahrerkarten */
 .k3{display:block}.k3 img{animation:k3 .25s both}@keyframes k3{from{opacity:0}}
 .karte.fk .bild{height:148px;display:block}.karte.fk .bild .k3{position:absolute;inset:0}.karte.fk .bild .k3 img{position:absolute;right:-6px;bottom:-14px;margin:0;width:auto;height:160px;filter:drop-shadow(-6px 6px 8px rgba(4,8,28,.45))}
-.karte.fk .bild svg.helm{position:absolute;right:14px;bottom:4px;margin:0;width:104px;height:98px}
+.karte.fk .bild .helm{position:absolute;right:14px;bottom:4px;margin:0;width:104px;height:98px}
 .fk-nr{position:absolute;left:4px;bottom:-22px;font:italic 800 104px/1 var(--kopf);color:rgba(255,255,255,.16)}
 .karte.fk .fk-r{padding:9px 0 0 9px;background:none;gap:6px}.fk-r .flagge{box-shadow:0 1px 4px rgba(0,0,0,.5)}
 .karte.fk .bild::before{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--g);z-index:1}

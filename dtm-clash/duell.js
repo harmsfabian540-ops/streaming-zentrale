@@ -1,0 +1,16 @@
+// Team-Duell: die zwei eigenen Fahrer (oder zwei Spieler) treten in jedem Karriererennen in vier Disziplinen gegeneinander an.
+// Stand in st.saison.td={p:{nr:Punkte},n:Rennen}. Gewertet wird nur, was im Rennen passiert ist, kein Zufall
+const Teamduell=K=>{ const st=()=>K.st(),td=()=>st().saison?.td, nach=n=>K.F(n).name.split(' ').slice(1).join(' '), name=n=>{const s=st(),i=s.paar.indexOf(n);return s.zwei&&i>=0?s.namen[i]:nach(n);};
+  const D=[['Im Ziel vorn',2,'<path d="M5 21V4M5 4h13l-3 4.500 3 4.500H5"/>',(a,b)=>b.p-a.p],['Startplatz',1,'<path d="M4 19V9h5v10M10 19V5h5v14M16 19v-7h4v7"/>',(a,b)=>b.start-a.start],['Schnellste Runde',1,'<circle cx="12" cy="13.500" r="7.500"/><path d="M12 13.500V9M10 3h4M12 3v3"/>',(a,b)=>(b.beste||1e6)-(a.beste||1e6)],['Bester Stopp',1,'<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3"/><path d="M12 3.500V9M12 15v5.500M3.500 12H9M15 12h5.500"/>',(a,b)=>(b.box||1e6)-(a.box||1e6)]];
+  function werten(m){ const [a,b]=m.map(c=>({p:c.zustand==='aus'?99:c.endplatz,start:c.start,beste:c.beste,box:c.boxBest})); return D.map(([,w,,f])=>{const d=f(a,b);return d>.0005?[w,0]:d<-.0005?[0,w]:[0,0];}); }
+  // Nach dem Rennen: zählt in der Saison mit. Liefert den Block für die Ergebnisseite und Zeilen für die Liste
+  function rennen(m,saison){ const [x,y]=m.map(c=>c.fahrer.nr),w=werten(m),pa=w.reduce((s,q)=>s+q[0],0),pb=w.reduce((s,q)=>s+q[1],0),zeilen=[]; let S=null;
+    if(saison){ const t=st().saison.td??={p:{},n:0},v=[t.p[x]||0,t.p[y]||0]; t.p[x]=v[0]+pa;t.p[y]=v[1]+pb;t.n++;S={v,n:[t.p[x],t.p[y]]};
+      if(st().saison.r>=16&&!t.aus){ t.aus=true; const [i,j]=S.n,g=i>j?x:j>i?y:null; if(g){st().muenzen+=500;K.punkt(g,2);zeilen.push(`${name(g)} gewinnt das Team-Duell der Saison ${Math.max(i,j)} zu ${Math.min(i,j)}: +500 Münzen, +2 Talentpunkte`);K.neuigkeit(`${name(g)} gewinnt das Team-Duell.`,`${Math.max(i,j)} zu ${Math.min(i,j)} nach 16 Rennen gegen ${name(g===x?y:x)}`,{nr:[g],art:'team'});} else zeilen.push('Das Team-Duell der Saison endet unentschieden'); } }
+    return {html:html([x,y],w,[pa,pb],S),zeilen}; }
+  const teil=(a,b)=>a+b?a/(a+b)*100:50;
+  function html([x,y],w,[pa,pb],S){ const kopf=(n,i,p,o)=>`<div class="td-f f${i} ${p>o?'vorn':''}">${K.helm(K.F(n))}<span>${K.esc(name(n))}</span><b>${p}</b></div>`;
+    return `<section class="td" aria-label="Team-Duell">${kopf(x,0,pa,pb)}<div class="td-m"><h3>${pa===pb?'Unentschieden':`${K.esc(name(pa>pb?x:y))} gewinnt`}</h3><div class="td-d">${D.map(([t,p,s],i)=>`<i class="${w[i][0]?'a':w[i][1]?'b':''}" style="--k:${i}" role="img" aria-label="${t}: ${w[i][0]?name(x):w[i][1]?name(y):'keiner'}" title="${t}"><svg viewBox="0 0 24 24">${s}</svg><small>${t.split(' ').at(-1).replace('vorn','Ziel')}</small></i>`).join('')}</div></div>${kopf(y,1,pb,pa)}${S?`<div class="td-s"><b>${S.n[0]}</b><div><i style="--von:${teil(...S.v)}%;--bis:${teil(...S.n)}%"></i><span>Team-Duell der Saison</span></div><b>${S.n[1]}</b></div>`:''}</section>`; }
+  // Kurzer Satz vor dem Start
+  function funk(){ const t=td(); if(!t?.n)return ''; const [x,y]=st().paar,a=t.p[x]||0,b=t.p[y]||0; return a===b?`Im Team-Duell steht es ${a} zu ${b}. Heute zählt es!`:`Team-Duell: ${name(a>b?x:y)} führt ${Math.max(a,b)} zu ${Math.min(a,b)}. Hol auf, ${name(a>b?y:x)}!`; }
+  return {rennen,funk}; };

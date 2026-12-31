@@ -47,7 +47,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:7px 6px;t
 @media(max-height:560px){.pult{grid-template-columns:1fr 1fr}.pult .pkopf{grid-column:1/-1}#stand{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
-.karte .bild svg.helm{width:92px;height:86px;stroke:none;margin-top:14px;filter:drop-shadow(0 5px 4px rgba(0,0,0,.35))}.dlg .gross svg.helm{width:160px;height:150px;stroke:none}.helm{display:block;width:100%}
+.karte .bild .helm{width:92px;height:86px;stroke:none;margin-top:14px;filter:drop-shadow(0 5px 4px rgba(0,0,0,.35))}.dlg .gross .helm{width:160px;height:150px;stroke:none}.helm{display:block;width:100%}
 input{width:100%;font:600 18px Saira,sans-serif;padding:10px 12px;border:2px solid #b7c2ee;border-radius:6px;background:#fff;color:var(--tinte);user-select:text;-webkit-user-select:text}input:focus{outline:3px solid var(--cyan);border-color:var(--blau)}
 .marken{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}.marken button{background:#fff;color:var(--tinte);border-radius:6px;padding:4px}.marken .an{background:var(--blau);color:#fff}
 .lacke{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.lacke button{border-radius:6px;box-shadow:inset 0 0 0 1px #0003}.lacke .an{outline:4px solid var(--rot);outline-offset:1px}.dlg .wahlb{background:linear-gradient(#3f66f2,#0f2396)}
