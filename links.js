@@ -4,10 +4,10 @@
    (apple-app-site-association) und der Eigenschaften in Wikidata.
    Ändert ein Dienst seine Adressen, muss nur diese Datei angepasst werden. */
 const DIENSTE = {
-  netflix: { name: 'Netflix',     farbe: '#d3101c', notfallIds: [8],   passt: /^netflix/i },
-  rtl:     { name: 'RTL+',        farbe: '#6d3df0', notfallIds: [298], passt: /^rtl ?(\+|plus)/i },
-  prime:   { name: 'Prime Video', farbe: '#0a6ed1', notfallIds: [9],   passt: /^(amazon )?prime video/i },
-  disney:  { name: 'Disney+',     farbe: '#1a3fae', notfallIds: [337], passt: /^disney ?(\+|plus)/i },
+  netflix: { name: 'Netflix',     farbe: '#8f3b40', notfallIds: [8],   passt: /^netflix/i },
+  rtl:     { name: 'RTL+',        farbe: '#66559a', notfallIds: [298], passt: /^rtl ?(\+|plus)/i },
+  prime:   { name: 'Prime Video', farbe: '#35719c', notfallIds: [9],   passt: /^(amazon )?prime video/i },
+  disney:  { name: 'Disney+',     farbe: '#3a5094', notfallIds: [337], passt: /^disney ?(\+|plus)/i },
 };
 
 /* Gehört ein TMDB-Anbieter zu einem meiner Dienste?

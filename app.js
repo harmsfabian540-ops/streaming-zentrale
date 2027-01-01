@@ -257,7 +257,7 @@ async function zeigeAlle(v, ich) {
 }
 let mehrLaden = null;
 
-const FARBEN = ['#e8433f', '#0f8f86', '#f08a24', '#3d63dd', '#b8327f', '#4f8f2f', '#7a4fd0', '#c9541d'];
+const FARBEN = ['#3d5580', '#3f6f78', '#66559a', '#35719c', '#4d5f7a', '#4f7564', '#3a5094', '#7a5c72'];
 const gruss = () => { const d = new Date(), h = d.getHours(), t = d.toLocaleDateString('de-DE', { weekday: 'long' }); return h < 5 ? 'Noch wach? Respekt.' : `${t}${h < 11 ? 'morgen' : h < 14 ? 'mittag' : h < 18 ? 'nachmittag' : 'abend'}, bester Platz im Haus.`; };
 
 /* Plakat-Karussell: Das mittlere Plakat ist groß und färbt den Hintergrund. */
