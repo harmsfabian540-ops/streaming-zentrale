@@ -16,7 +16,7 @@ Windows-Programm, modern, clean, kreativ. Soll in ein eigenes GitHub-Projekt, ge
 - **Management:** fragt alle 3 Stunden, ob es den PC prüfen soll. Ja: prüfen, Ergebnis melden, Aufträge für den Handwerker anlegen. Nein: nach 3 Stunden wieder fragen.
 - **Handwerker:** Liste mit Aufträgen. Der Nutzer klickt einen an, der Handwerker erledigt ihn mit vollen Rechten (PC sauberer, schneller).
 
-### Vorschlag zur Sicherheit (vom Nutzer noch nicht bestätigt)
+### Sicherheitsregeln (vom Nutzer bestätigt)
 - Management liest nur, Änderungen macht nur der Handwerker nach Klick
 - Vor Systemänderungen Wiederherstellungspunkt anlegen
 - Persönliche Dateien nie ohne Extra-Nachfrage löschen
